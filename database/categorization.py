@@ -22,6 +22,7 @@ def assign_categories(conn, food_item: Dict[str, Any]):
     WHERE foodId = ?
     ''', (food_item['fdcId'],))
     nutrients = [{'nutrientName': row[0], 'amount': row[1], 'unitName': row[2]} for row in cursor.fetchall()]
+# maybe try this line if the above does not work:     nutrients = cursor.fetchall()
 
     assign_food_group(conn, cursor, food_item, description)
     assign_nutrient_content(conn, cursor, food_item, nutrients)
@@ -286,10 +287,10 @@ def assign_nutrient_content(conn, cursor, food_item: Dict[str, Any], nutrients: 
     
     for category, (nutrient, threshold, unit, basis) in thresholds.items():
         nutrient_data = next((n for n in nutrients if n['nutrientName'] == nutrient), None)
-        print(f"Checking {category}: {nutrient_data}")  # Debug print
+        #print(f"Checking {category}: {nutrient_data}")  # Debug print
         if nutrient_data:
             value = nutrient_data['amount']
-            print(f"{category}: {value} {unit} (threshold: {threshold})")  # Debug print
+            #print(f"{category}: {value} {unit} (threshold: {threshold})")  # Debug print
             
             # Adjust value to per 100g basis if necessary
             if 'per 100' not in food_item.get('servingSizeUnit', '').lower():

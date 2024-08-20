@@ -1,16 +1,17 @@
+import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime
-from database.config import DB_NAME
+from database.config import get_db_path
 from database.api import fetch_food_details
 
-@contextmanager
-def db_connection():
-    conn = sqlite3.connect(DB_NAME)
-    try:
-        yield conn
-    finally:
-        conn.close()
+def db_connection(test=False):
+    if test or os.environ.get('TESTING') == 'True':
+        db_path = get_db_path(test=True)
+    else:
+        db_path = get_db_path(test=False)
+    print(f"Using database: {db_path}")
+    return sqlite3.connect(db_path)
 
 def create_database():
     with db_connection() as conn:

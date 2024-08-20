@@ -40,6 +40,7 @@ build/
 *.egg-info/
 
 # Project-specific
+setup_test_database.py
 test_food_data.db
 food_data.db
 cache/

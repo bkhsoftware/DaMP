@@ -1,31 +1,29 @@
-# performance_tests/run_all_tests.py
+import os
+os.environ['TESTING'] = 'True'
 
-from setup_test_database import setup_test_database
-import test_execution_time
-import test_batch_processing
-import test_database_queries
-import test_memory_usage
-import test_stress
-import test_profiling
+from database.setup_test_database import setup_test_database
+from performance_tests import test_execution_time, test_batch_processing, test_database_queries, test_memory_usage, test_stress, test_profiling
+from database.models import db_connection
 
 def run_all_tests():
     print("Setting up test database...")
     setup_test_database()
 
+    conn = db_connection()
     print("\nRunning execution time test...")
-    test_execution_time.test_categorization_time()
+    test_execution_time.test_categorization_time(conn)
 
     print("\nRunning batch processing test...")
-    test_batch_processing.test_batch_processing()
+    test_batch_processing.test_batch_processing(conn)
 
     print("\nRunning database query test...")
-    test_database_queries.test_database_queries()
+    test_database_queries.test_database_queries(conn)
 
     print("\nRunning memory usage test...")
-    test_memory_usage.memory_intensive_operation()
+    test_memory_usage.memory_intensive_operation(conn)
 
     print("\nRunning stress test...")
-    test_stress.stress_test(1000)
+    test_stress.stress_test(conn, 1000)
 
     print("\nRunning profiling test...")
     test_profiling.main()

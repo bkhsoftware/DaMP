@@ -1,8 +1,8 @@
-# performance_tests/setup_test_database.py
+# setup_test_database.py
 
-import sqlite3
+#import sqlite3
 import random
-from config import TEST_DB_NAME
+from database.models import db_connection
 
 def create_tables(conn):
     cursor = conn.cursor()
@@ -17,19 +17,6 @@ def create_tables(conn):
         dataType TEXT,
         publicationDate TEXT,
         lastUpdated TEXT
-    )
-    ''')
-
-    # Create nutrients table
-    cursor.execute('''
-    CREATE TABLE IF NOT EXISTS nutrients (
-        id INTEGER PRIMARY KEY,
-        foodId INTEGER,
-        nutrientId INTEGER,
-        nutrientName TEXT,
-        nutrientValue REAL,
-        unitName TEXT,
-        FOREIGN KEY (foodId) REFERENCES foods (id)
     )
     ''')
 
@@ -53,40 +40,61 @@ def create_tables(conn):
     )
     ''')
 
-    conn.commit()
+    # Create nutrients table
+    cursor.execute('''
+    CREATE TABLE IF NOT EXISTS nutrients (
+        id INTEGER PRIMARY KEY,
+        foodId INTEGER,
+        nutrientId INTEGER,
+        nutrientName TEXT,
+        nutrientValue REAL,
+        unitName TEXT,
+        FOREIGN KEY (foodId) REFERENCES foods (id)
+    )
+    ''')
 
-def generate_test_data(conn, num_foods=200):
+    conn.commit()
+    print("Test database has been set up with all necessary tables.")
+
+def insert_sample_data(conn):
     cursor = conn.cursor()
     
-    food_categories = ['Fruits', 'Vegetables', 'Grains', 'Proteins', 'Dairy']
-    nutrients = ['Protein', 'Fat', 'Carbohydrates', 'Fiber', 'Sugar', 'Sodium']
-    
-    for i in range(num_foods):
-        # Insert food
-        fdcId = 100000 + i
-        description = f"Test Food {i}"
-        category = random.choice(food_categories)
-        cursor.execute('''
-        INSERT INTO foods (fdcId, description, foodCategory, dataType, publicationDate, lastUpdated)
-        VALUES (?, ?, ?, ?, ?, ?)
-        ''', (fdcId, description, category, 'Test', '2023-01-01', '2023-01-01'))
-        
-        # Insert nutrients
-        for nutrient in nutrients:
-            nutrient_value = random.uniform(0, 100)
-            cursor.execute('''
-            INSERT INTO nutrients (foodId, nutrientId, nutrientName, nutrientValue, unitName)
-            VALUES (?, ?, ?, ?, ?)
-            ''', (fdcId, random.randint(1000, 9999), nutrient, nutrient_value, 'g'))
-    
+    # Insert sample food
+    cursor.execute('''
+    INSERT OR REPLACE INTO foods (fdcId, description, foodCategory, dataType, publicationDate, lastUpdated)
+    VALUES (?, ?, ?, ?, ?, ?)
+    ''', (12345, 'Organic Banana', 'Fruits', 'Test', '2023-01-01', '2023-01-01'))
+
+    # Insert sample nutrients
+    nutrients = [
+        (12345, 1003, 'Protein', 1.1, 'g'),
+        (12345, 1004, 'Fat', 0.3, 'g'),
+        (12345, 1007, 'Sodium, Na', 1, 'mg'),
+        (12345, 1005, 'Carbohydrates', 22.8, 'g'),
+    ]
+    cursor.executemany('''
+    INSERT INTO nutrients (foodId, nutrientId, nutrientName, nutrientValue, unitName)
+    VALUES (?, ?, ?, ?, ?)
+    ''', nutrients)
+
+    # Insert some test categories
+    categories = [
+        ('Fruits', 'Edible fruits'),
+        ('Vegetables', 'Edible vegetables'),
+        ('High Protein', 'High in protein content'),
+        ('Low Sodium', 'Low in sodium content'),
+        ('Vegan', 'Contains no animal products'),
+        ('Organic', 'Organically produced'),
+    ]
+    cursor.executemany('INSERT OR IGNORE INTO categories (name, description) VALUES (?, ?)', categories)
+
     conn.commit()
 
 def setup_test_database():
-    conn = sqlite3.connect(TEST_DB_NAME)
+    conn = db_connection(test=True)
     create_tables(conn)
-    generate_test_data(conn)
-    conn.close()
-    print(f"Test database '{TEST_DB_NAME}' has been set up with test data.")
+    insert_sample_data(conn)
+    print(f"Test database has been set up with sample data.")
 
 if __name__ == "__main__":
     setup_test_database()

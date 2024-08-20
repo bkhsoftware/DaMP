@@ -1,5 +1,6 @@
 import cProfile
 from database.categorization import assign_categories
+from database.models import db_connection
 
 def profile_function(func):
     def wrapper(*args, **kwargs):
@@ -12,8 +13,9 @@ def profile_function(func):
 
 @profile_function
 def main():
-    for i in range(1000):
-        assign_categories({"fdcId": i, "description": f"Food {i}", "ingredients": f"ingredient {i}"})
+    with db_connection(test=True) as conn:
+        for i in range(1000):
+            assign_categories(conn, {"fdcId": i, "description": f"Food {i}", "ingredients": f"ingredient {i}"})
 
 if __name__ == "__main__":
     main()
