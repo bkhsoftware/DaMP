@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Virtual Environment
+venv/
+env/
+*.env
+
+# Database
+*.db
+*.sqlite3
+
+# IDE-specific files
+.vscode/
+.idea/
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Personal TODO
+TODO/
+
+# Personal old code
+deprecated/
+
+# Test coverage
+.coverage
+htmlcov/
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+
+# Project-specific
+test_food_data.db
+food_data.db
+cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Other
+*.bak
+*.swp
+*.swo

@@ -1,0 +1,49 @@
++-----------------------------------------------------------------------------------------------+
+|                           Meal Planning                                                       |
++-----------------------------------------------------------------------------------------------+
+| [Search Recipes] [Filter Options] [Add New Recipe] [Import Recipe] [Save & Export] [Settings] |
+|                                    typing | photo   file | link                               |
++-----------------------------------------------------------------------------------------------+
+|                           **Today's Plan**                                                    |
+|                                                                                               |
+| Breakfast:                                                                                    |
+| [Recipe Title]                                                                                |
+| [Ingredients List]                                                                            |
+| [Nutritional Info]                                                                            |
+| [Add to Grocery List] [Edit] [Remove]                                                         |
+|                                                                                               |
+| Lunch:                                                                                        |
+| [Recipe Title]                                                                                |
+| [Ingredients List]                                                                            |
+| [Nutritional Info]                                                                            |
+| [Add to Grocery List] [Edit] [Remove]                                                         |
+|                                                                                               |
+| Dinner:                                                                                       |
+| [Recipe Title]                                                                                |
+| [Ingredients List]                                                                            |
+| [Nutritional Info]                                                                            |
+| [Add to Grocery List] [Edit] [Remove]                                                         |
+|                                                                                               |
+| Snacks:                                                                                       |
+| [Recipe Title]                                                                                |
+| [Ingredients List]                                                                            |
+| [Nutritional Info]                                                                            |
+| [Add to Grocery List] [Edit] [Remove]                                                         |
++-----------------------------------------------------------------------------------------------+
+|                           **Weekly Plan**                                                     |
+| [View Weekly Plan]                                                                            |
+|                                                                                               |
+| Monday: [Link to Meal Plan]                                                                   |
+| Tuesday: [Link to Meal Plan]                                                                  |
+| Wednesday: [Link to Meal Plan]                                                                |
+| Thursday: [Link to Meal Plan]                                                                 |
+| Friday: [Link to Meal Plan]                                                                   |
+| Saturday: [Link to Meal Plan]                                                                 |
+| Sunday: [Link to Meal Plan]                                                                   |
++-----------------------------------------------------------------------------------------------+
+|                       [Nutritional Summary]                                                   |
+| [Calories] [Proteins] [Carbs] [Fats]                                                          |
++-----------------------------------------------------------------------------------------------+
+| [Back to Profile] [Go to Settings]                                                            |
++-----------------------------------------------------------------------------------------------+
+
