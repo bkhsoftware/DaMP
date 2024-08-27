@@ -2,21 +2,22 @@ import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime
-from database.config import get_db_path
-from database.api import fetch_food_details
+from app.utils.config import DB_NAME, TEST_DB_NAME, logger
+from app.api.food_data_central import fetch_food_details
 
 def db_connection(test=False):
-    if test or os.environ.get('TESTING') == 'True':
-        db_path = get_db_path(test=True)
+    if test:
+        db_path = ':memory:'
     else:
-        db_path = get_db_path(test=False)
-    print(f"Using database: {db_path}")
-    return sqlite3.connect(db_path)
+        db_path = DB_NAME
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    return conn
 
 def create_database():
-    with db_connection() as conn:
+    conn = db_connection()
+    try:
         cursor = conn.cursor()
-
         cursor.execute('''
         CREATE TABLE IF NOT EXISTS foods (
             id INTEGER PRIMARY KEY,
@@ -28,7 +29,6 @@ def create_database():
             lastUpdated TEXT
         )
         ''')
-
         cursor.execute('''
         CREATE TABLE IF NOT EXISTS categories (
             id INTEGER PRIMARY KEY,
@@ -36,7 +36,6 @@ def create_database():
             description TEXT
         )
         ''')
-
         cursor.execute('''
         CREATE TABLE IF NOT EXISTS food_categories (
             food_id INTEGER,
@@ -46,10 +45,24 @@ def create_database():
             PRIMARY KEY (food_id, category_id)
         )
         ''')
-
-        # Create nutrients table (as before)
+        cursor.execute('''
+        CREATE TABLE IF NOT EXISTS nutrients (
+            id INTEGER PRIMARY KEY,
+            foodId INTEGER,
+            nutrientId INTEGER,
+            nutrientName TEXT,
+            nutrientValue REAL,
+            unitName TEXT,
+            FOREIGN KEY (foodId) REFERENCES foods (id)
+        )
+        ''')
         
         conn.commit()
+        logger.info("Database created successfully with all necessary tables.")
+    except sqlite3.Error as e:
+        logger.error(f"SQLite error occurred during database creation: {e}")
+        raise
+    finally:
         conn.close()
 
 def update_food_item(food_item):

@@ -12,17 +12,19 @@ DaMP (Diet and Meal Planner) is an application designed to provide optimal diet 
 
 ## Current Status
 
-- Database structure assembly is nearly complete
+- Database structure and food categorization system implemented
+- Test suite created with unit tests and performance tests
 - Basic UI mockups have been created for key screens
 
 ## Features
 
 - Food database with nutritional information
-- User profile management
-- Meal planning functionality
-- Recipe search and integration
-- Shopping list generation
-- Notification system
+- Food categorization system
+- User profile management (planned)
+- Meal planning functionality (in progress)
+- Recipe search and integration (planned)
+- Shopping list generation (planned)
+- Notification system (planned)
 
 ## Setup
 
@@ -32,8 +34,9 @@ DaMP (Diet and Meal Planner) is an application designed to provide optimal diet 
 
 ## Running Tests
 
-- To run unit tests: `pytest tests/`
-- To run performance tests: `python -m performance_tests.run_all_tests`
+- To run all tests: `pytest`
+- To run unit tests only: `pytest tests/`
+- To run performance tests: `pytest performance_tests/`
 
 ## Usage
 
@@ -57,4 +60,3 @@ See the file LICENSE
 - Add notification system
 - Conduct user testing and gather feedback
 - Prepare for initial release
-

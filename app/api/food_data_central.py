@@ -2,7 +2,7 @@ import requests
 import time
 import random
 from datetime import datetime, timedelta
-from .config import API_KEY, BASE_URL
+from app.utils.config import API_KEY, API_BASE_URL
 
 class RateLimiter:
     def __init__(self, max_calls, period=3600):

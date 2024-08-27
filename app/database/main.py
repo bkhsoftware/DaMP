@@ -1,9 +1,9 @@
 import logging
 from typing import List
-from database.api import fetch_food_data, get_or_fetch_data
-from database.models import create_database, update_food_item, db_connection
-from database.categorization import assign_multiple_categories
-from database.queries import query_vegan_foods
+from app.api.food_data_central import fetch_food_data, get_or_fetch_data
+from app.database.models import create_database, update_food_item, db_connection
+from app.database.categorization import assign_multiple_categories
+from app.database.queries import query_vegan_foods
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 

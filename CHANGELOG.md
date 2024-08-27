@@ -11,17 +11,23 @@ All notable changes to the DaMP project will be documented in this file.
 - Food categorization system
 - Unit tests and performance tests for database operations
 - UI mockups for key screens (Home, Meal Planner, Settings, User Profile)
+- Conftest.py with database fixtures for testing
 
 ### Changed
 - Refined database structure based on performance tests and code review
+- Improved test functions to use new database fixtures
+- Enhanced error handling in database operations
+
+### Fixed
+- Issues with database connections in performance tests
+- Bulk insertion and categorization in test functions
 
 ### In Progress
-- Implementing suggestions from database review (code organization, error handling, performance optimizations)
+- Implementing core meal planning algorithm
+- Developing user interface based on mockups
 
 ### Planned
 - Choose and set up frontend framework (React, Vue.js, or Svelte)
-- Implement core meal planning algorithm
-- Develop user interface based on mockups
 - Create recipe management system
 - Implement user authentication and profile management
 - Develop API endpoints for frontend-backend communication
@@ -33,4 +39,3 @@ All notable changes to the DaMP project will be documented in this file.
 ### Added
 - Initial project setup
 - Basic database structure for food items and categories
-

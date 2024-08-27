@@ -1,4 +1,4 @@
-from database.models import db_connection
+from app.database.models import db_connection
 
 def query_foods_excluding_allergens(conn, allergens_to_exclude):
     placeholders = ', '.join(['?' for _ in allergens_to_exclude])

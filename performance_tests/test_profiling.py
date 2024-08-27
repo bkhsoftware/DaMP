@@ -1,21 +1,29 @@
+import pytest
 import cProfile
-from database.categorization import assign_categories
-from database.models import db_connection
+import pstats
+import io
+from app.database.categorization import assign_categories
 
 def profile_function(func):
     def wrapper(*args, **kwargs):
-        profiler = cProfile.Profile()
-        try:
-            return profiler.runcall(func, *args, **kwargs)
-        finally:
-            profiler.print_stats(sort='cumulative')
+        pr = cProfile.Profile()
+        pr.enable()
+        result = func(*args, **kwargs)
+        pr.disable()
+        s = io.StringIO()
+        ps = pstats.Stats(pr, stream=s).sort_stats('cumulative')
+        ps.print_stats()
+        print(s.getvalue())
+        return result
     return wrapper
 
 @profile_function
-def main():
-    with db_connection(test=True) as conn:
-        for i in range(1000):
-            assign_categories(conn, {"fdcId": i, "description": f"Food {i}", "ingredients": f"ingredient {i}"})
+def categorize_multiple_foods(conn):
+    for i in range(1000):
+        assign_categories(conn, {"fdcId": i, "description": f"Food {i}", "ingredients": f"ingredient {i}"})
+
+def test_profiling(conn):
+    categorize_multiple_foods(conn)
 
 if __name__ == "__main__":
-    main()
+    pytest.main([__file__, '-v'])
