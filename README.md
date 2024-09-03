@@ -42,6 +42,65 @@ DaMP (Diet and Meal Planner) is an application designed to provide optimal diet 
 
 For detailed usage instructions, please refer to the [User Guide](docs/user_guide.md).
 
+## File and folder structure
+
+DaMP
+├── app
+│   ├── api
+│   │   ├── food_data_central.py
+│   │   └── __init__.py
+│   ├── database
+│   │   ├── categorization.py
+│   │   ├── __init__.py
+│   │   ├── main.py
+│   │   ├── models.py
+│   │   ├── operations.py
+│   │   ├── queries.py
+│   │   └── setup_test_database.py
+│   ├── __init__.py
+│   ├── recipes.py
+│   └── utils
+│       ├── config.py
+│       └── __init__.py
+├── app.py
+├── CHANGELOG.md
+├── conftest.py
+├── deprecated
+│   ├── database.py
+│   ├── lowercase_food_groups.py
+│   └── setup_test_database.py
+├── food_data.db
+├── __init__.py
+├── LICENSE
+├── performance_tests
+│   ├── conftest.py
+│   ├── __init__.py
+│   ├── run_all_tests.py
+│   ├── test_batch_processing.py
+│   ├── test_bulk_operations.py
+│   ├── test_database_queries.py
+│   ├── test_execution_time.py
+│   ├── test_memory_usage.py
+│   ├── test_profiling.py
+│   ├── test_stress.py
+│   └── utils.py
+├── README.md
+├── requirements.txt
+├── setup.py
+├── test_food_data.db
+├── tests
+│   ├── conftest.py
+│   ├── __init__.py
+│   ├── test_categorization.py
+│   ├── test_database.py
+│   └── test_integration.py
+└── TODO
+    ├── add_doc_strings.md
+    ├── consider_edge_cases.md
+    ├── performance-analysis.md
+    └── testing.md
+
+
 ## Contributing
 
 Contact bjorn.kenneth.holmstrom@gmail.com with the subject 'DaMP contribution request' if you'd like to contribute to the project.

@@ -204,7 +204,7 @@ def get_food_groups():
             'venison liver', 'venison ribs', 'venison roast', 'venison steaks',
         ],
         'Fish': [
-            'anchovy', 'barramundi', 'bass', 'catfish', 'caviar', 'cod', 'eelsalmon',
+            'anchovy', 'barramundi', 'bass', 'catfish', 'caviar', 'cod', 'eel','salmon',
             'fish', 'fish sauce', 'grouper', 'haddock', 'halibut', 'herring',
             'mackerel', 'mahi mahi', 'pollock', 'roe', 'sardine', 'seal', 'shark',
             'snapper', 'surimi', 'swordfish', 'tilapia', 'trout', 'tuna', 'walleye',
@@ -689,7 +689,7 @@ def assign_diet_types(conn: sqlite3.Connection, cursor: sqlite3.Cursor, food_ite
             else:
                 categories_to_insert.append((food_item['fdcId'], "Relaxed vegetarian"))
                 logger.debug(f"Assigned 'Relaxed vegetarian' to food item {food_item['fdcId']}")
-        elif not has_meat and (has_fish or has_seafood):
+        if not has_meat:
             categories_to_insert.append((food_item['fdcId'], "Pescatarian"))
             logger.debug(f"Assigned 'Pescatarian' to food item {food_item['fdcId']}")
 

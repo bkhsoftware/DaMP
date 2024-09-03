@@ -105,7 +105,7 @@ def test_assign_plant_based(mock_batch_insert, db_conn):
 def test_assign_diet_types(mock_batch_insert, db_conn):
     food_item = {'fdcId': 1, 'description': 'Vegan burger'}
     assign_diet_types(db_conn, db_conn.cursor, food_item, 'vegan burger', 'plant-based ingredients', [])
-    mock_batch_insert.assert_called_with(db_conn, db_conn.cursor, [(1, 'Strict vegetarian'), (1, 'Vegan'), (1, 'Lacto-Vegetarian')])
+    mock_batch_insert.assert_called_with(db_conn, db_conn.cursor, [(1, 'Strict vegetarian'), (1, 'Vegan'), (1, 'Lacto-Vegetarian'), (1,'Pescatarian')])
 
 @patch('app.database.categorization.batch_insert_categories')
 def test_assign_processing_level(mock_batch_insert, db_conn):
