@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from datetime import datetime
 from app.utils.config import DB_NAME, TEST_DB_NAME, logger
 from app.api.food_data_central import fetch_food_details
+from app.database.category_definitions import get_all_categories
 
 def db_connection(test=False):
     if test:
@@ -57,8 +58,15 @@ def create_database():
         )
         ''')
         
+        # Populate categories table
+        categories = get_all_categories()
+        cursor.executemany('''
+        INSERT OR REPLACE INTO categories (name, description)
+        VALUES (?, ?)
+        ''', [(cat['name'], cat['description']) for cat in categories])
+        
         conn.commit()
-        logger.info("Database created successfully with all necessary tables.")
+        logger.info("Database created successfully with all necessary tables and categories.")
     except sqlite3.Error as e:
         logger.error(f"SQLite error occurred during database creation: {e}")
         raise

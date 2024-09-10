@@ -1,60 +1,12 @@
 import pytest
-import sqlite3
 from app.database.categorization import (
     assign_categories, assign_food_group, assign_nutrient_content,
     assign_allergens, assign_life_stage, assign_plant_based,
     assign_diet_types, assign_processing_level, assign_preparation,
-    assign_special_categories 
+    assign_special_categories, assign_dairy_and_gluten
 )
-from app.database.models import db_connection, create_database
 from app.utils.config import NUTRIENT_THRESHOLDS
-
-@pytest.fixture(scope="function")
-def setup_categories(conn):
-    cursor = conn.cursor()
-    categories = [
-        "High Protein", "Low Sodium", "Contains Nuts", "Baby Food",
-        "Pescatarian", "Keto", "Minimally Processed", "Processed",
-        "Organic", "Fermented", "Fruits", "Vegetables", "Vegan",
-        "Whole Food Plant-Based", "Raw"
-    ]
-    for category in categories:
-        cursor.execute("INSERT OR IGNORE INTO categories (name) VALUES (?)", (category,))
-    conn.commit()
-
-@pytest.fixture(scope="module")
-def setup_test_data(conn):
-    cursor = conn.cursor()
-    
-    # Insert test food
-    cursor.execute('''
-    INSERT OR REPLACE INTO foods (fdcId, description, foodCategory, dataType, publicationDate, lastUpdated)
-    VALUES (?, ?, ?, ?, ?, ?)
-    ''', (12345, 'Organic Banana', 'Fruits', 'SR Legacy', '2021-10-28', '2023-05-15'))
-
-    # Insert test nutrients
-    nutrients = [
-        (12345, 1003, 'Protein', 1.1, 'g'),
-        (12345, 1007, 'Sodium', 1, 'mg'),
-        (12345, 1008, 'Carbohydrate, by difference', 22.8, 'g'),
-    ]
-    cursor.executemany('''
-    INSERT INTO nutrients (foodId, nutrientId, nutrientName, nutrientValue, unitName)
-    VALUES (?, ?, ?, ?, ?)
-    ''', nutrients)
-
-    # Insert test categories
-    categories = [
-        ('Fruits', 'Edible fruits'),
-        ('Vegetables', 'Edible vegetables'),
-        ('High Protein', 'High in protein content'),
-        ('Low Sodium', 'Low in sodium content'),
-        ('Vegan', 'Contains no animal products'),
-        ('Organic', 'Organically produced'),
-    ]
-    cursor.executemany('INSERT OR IGNORE INTO categories (name, description) VALUES (?, ?)', categories)
-
-    conn.commit()
+from .test_setup import test_db, db_cursor
 
 def test_assign_categories(conn):
     test_food = {
@@ -195,6 +147,39 @@ def test_assign_special_categories(conn, setup_categories):
     cursor.execute('SELECT c.name FROM food_categories fc JOIN categories c ON fc.category_id = c.id WHERE fc.food_id = 12352 AND c.name = "Fermented"')
     result = cursor.fetchone()
     assert result is not None, "Fermented category not assigned"
+
+def test_assign_dairy_and_gluten(conn):
+    # First, ensure the categories exist
+    cursor = conn.cursor()
+    cursor.executemany('INSERT OR IGNORE INTO categories (name) VALUES (?)', 
+                       [('Contains Dairy',), ('Contains Gluten',)])
+    conn.commit()
+
+    food_item = {'fdcId': 12353, 'description': 'Whole Wheat Bread with Milk'}
+    assign_dairy_and_gluten(conn, conn.cursor(), food_item, 'whole wheat bread with milk', 'wheat flour, milk, yeast, salt', [])
+    
+    cursor = conn.cursor()
+    
+    # Check all categories in the database
+    cursor.execute('SELECT name FROM categories')
+    all_categories = [row[0] for row in cursor.fetchall()]
+    print(f"All categories in database: {all_categories}")
+
+    # Check assigned categories
+    cursor.execute('SELECT c.name FROM food_categories fc JOIN categories c ON fc.category_id = c.id WHERE fc.food_id = 12353')
+    assigned_categories = [row[0] for row in cursor.fetchall()]
+    print(f"Assigned categories: {assigned_categories}")
+
+    assert "Contains Dairy" in assigned_categories, "Contains Dairy category not assigned"
+    assert "Contains Gluten" in assigned_categories, "Contains Gluten category not assigned"
+
+    # If the assertion fails, print more debug information
+    if "Contains Dairy" not in assigned_categories or "Contains Gluten" not in assigned_categories:
+        cursor.execute('SELECT * FROM food_categories WHERE food_id = 12353')
+        print(f"Raw food_categories entries: {cursor.fetchall()}")
+
+        cursor.execute('SELECT * FROM categories WHERE name IN ("Contains Dairy", "Contains Gluten")')
+        print(f"Categories table entries: {cursor.fetchall()}")
 
     # Add more test methods for other assignment functions...
 

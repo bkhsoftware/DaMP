@@ -1,13 +1,30 @@
 import pytest
-from app.database.models import db_connection
-from app.database.setup_test_database import create_tables, insert_sample_data
+from tests.test_setup import setup_test_database
 
-# Import the fixtures from the root conftest.py
-from conftest import conn, clear_tables
+@pytest.fixture(scope="session")
+def test_db():
+    conn = setup_test_database()
+    yield conn
+    conn.close()
 
-@pytest.fixture(scope="module")
-def setup_test_data(conn):
-    cursor = conn.cursor()
+@pytest.fixture(scope="function")
+def db_cursor(test_db):
+    cursor = test_db.cursor()
+    yield cursor
+    test_db.rollback()
+
+@pytest.fixture(scope="function")
+def clear_tables(test_db):
+    cursor = test_db.cursor()
+    cursor.execute("DELETE FROM food_categories")
+    cursor.execute("DELETE FROM nutrients")
+    cursor.execute("DELETE FROM foods")
+    test_db.commit()
+
+# You can keep the setup_test_data fixture if you need it for specific tests
+@pytest.fixture(scope="function")
+def setup_test_data(test_db):
+    cursor = test_db.cursor()
 
     # Insert test food
     cursor.execute('''
@@ -26,27 +43,4 @@ def setup_test_data(conn):
     VALUES (?, ?, ?, ?, ?)
     ''', nutrients)
 
-    # Insert test categories
-    categories = [
-        ('Fruits', 'Edible fruits'),
-        ('Vegetables', 'Edible vegetables'),
-        ('High Protein', 'High in protein content'),
-        ('Low Sodium', 'Low in sodium content'),
-        ('Vegan', 'Contains no animal products'),
-        ('Organic', 'Organically produced'),
-        ('Meat',''),
-        ('Dairy',''),
-        ('Grains',''),
-        ('Processed',''),
-        ('Fried',''),
-        ('Raw',''),
-        ('Cooked',''),
-        ('Deep-Fried',''),
-        ('Contains Peanuts',''),
-        ('Plant-Based',''),
-        ('Plant-Based (Processed)',''),
-        ('Whole Food Plant-Based','')
-    ]
-    cursor.executemany('INSERT OR IGNORE INTO categories (name, description) VALUES (?, ?)', categories)
-
-    conn.commit()
+    test_db.commit()

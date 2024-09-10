@@ -1,3 +1,5 @@
+import sqlite3
+from typing import List, Dict, Any
 from app.database.models import db_connection
 
 def query_foods_excluding_allergens(conn, allergens_to_exclude):
@@ -71,6 +73,7 @@ def query_foods_by_dietary_pattern(conn: sqlite3.Connection, dietary_pattern: st
     
     return [dict(zip([column[0] for column in cursor.description], row)) for row in results]
 
+
 def query_vegan_foods(conn, limit=None):
     query = '''
     SELECT f.*
@@ -88,4 +91,50 @@ def query_vegan_foods(conn, limit=None):
     results = cursor.fetchall()
     
     return results
+
+def query_suitable_foods(conn: sqlite3.Connection, dietary_restrictions: List[str]) -> List[Dict[str, Any]]:
+    """
+    Query foods that meet the given dietary restrictions.
+
+    Args:
+        conn (sqlite3.Connection): Database connection object
+        dietary_restrictions (List[str]): List of dietary restrictions to exclude
+
+    Returns:
+        List[Dict[str, Any]]: A list of suitable food items
+    """
+    placeholders = ', '.join(['?' for _ in dietary_restrictions])
+    query = f'''
+    SELECT DISTINCT f.*, n.nutrientName, n.nutrientValue, n.unitName
+    FROM foods f
+    LEFT JOIN nutrients n ON f.fdcId = n.foodId
+    WHERE f.id NOT IN (
+        SELECT fc.food_id
+        FROM food_categories fc
+        JOIN categories c ON fc.category_id = c.id
+        WHERE c.name IN ({placeholders})
+    )
+    '''
+    
+    cursor = conn.cursor()
+    cursor.execute(query, dietary_restrictions)
+    results = cursor.fetchall()
+    
+    # Group nutrients by food
+    foods = {}
+    for row in results:
+        fdcId = row['fdcId']
+        if fdcId not in foods:
+            foods[fdcId] = {
+                'fdcId': fdcId,
+                'description': row['description'],
+                'nutrients': []
+            }
+        foods[fdcId]['nutrients'].append({
+            'nutrientName': row['nutrientName'],
+            'amount': row['nutrientValue'],
+            'unitName': row['unitName']
+        })
+    
+    return list(foods.values())
 

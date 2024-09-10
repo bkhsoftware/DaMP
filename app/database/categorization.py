@@ -48,7 +48,8 @@ def assign_categories(conn: sqlite3.Connection, food_item: Dict[str, Any]):
             assign_diet_types,
             assign_processing_level,
             assign_preparation,
-            assign_special_categories
+            assign_special_categories,
+            assign_dairy_and_gluten
         ]
 
         for func in assignment_functions:
@@ -896,6 +897,61 @@ def assign_special_categories(conn: sqlite3.Connection, cursor: sqlite3.Cursor, 
         raise
     except Exception as e:
         logger.error(f"Unexpected error occurred while assigning special categories for item {food_item['fdcId']}: {e}")
+        raise
+
+def assign_dairy_and_gluten(conn: sqlite3.Connection, cursor: sqlite3.Cursor, food_item: Dict[str, Any],
+                            description: str, ingredients: str, nutrients: List[Dict[str, Any]]) -> None:
+    """
+    Assign 'Contains Dairy' and 'Contains Gluten' categories to a food item based on its description and ingredients.
+
+    Args:
+        conn (sqlite3.Connection): The database connection.
+        cursor (sqlite3.Cursor): The database cursor.
+        food_item (Dict[str, Any]): The food item data.
+        description (str): The lowercased description of the food item.
+        ingredients (str): The lowercased ingredients of the food item.
+        nutrients (List[Dict[str, Any]]): List of nutrients for the food item (not used in this function).
+
+    Returns:
+        None. Categories are inserted directly into the database.
+
+    Raises:
+        SQLiteError: If there's an issue with database operations.
+    """
+    logger.info(f"Assigning dairy and gluten categories for food item: {food_item['fdcId']}")
+    
+    try:
+        categories_to_insert: List[Tuple[int, str]] = []
+
+        # Dairy keywords
+        dairy_keywords = ['milk', 'cheese', 'yogurt', 'butter', 'cream', 'lactose', 'whey', 'casein']
+        
+        # Gluten keywords
+        gluten_keywords = ['wheat', 'barley', 'rye', 'oats', 'gluten', 'malt', 'brewer\'s yeast']
+
+        # Check for dairy
+        if any(keyword in description.lower() or keyword in ingredients.lower() for keyword in dairy_keywords):
+            categories_to_insert.append((food_item['fdcId'], "Contains Dairy"))
+            logger.debug(f"Assigned 'Contains Dairy' to food item {food_item['fdcId']}")
+
+        # Check for gluten
+        if any(keyword in description.lower() or keyword in ingredients.lower() for keyword in gluten_keywords):
+            categories_to_insert.append((food_item['fdcId'], "Contains Gluten"))
+            logger.debug(f"Assigned 'Contains Gluten' to food item {food_item['fdcId']}")
+
+        logger.debug(f"Categories to insert: {categories_to_insert}")
+
+        # Batch insert categories
+        if categories_to_insert:
+            batch_insert_categories(conn, cursor, categories_to_insert)
+
+        logger.info(f"Successfully assigned dairy and gluten categories for food item: {food_item['fdcId']}")
+
+    except sqlite3.Error as e:
+        logger.error(f"SQLite error occurred while assigning dairy and gluten categories for item {food_item['fdcId']}: {e}")
+        raise
+    except Exception as e:
+        logger.error(f"Unexpected error occurred while assigning dairy and gluten categories for item {food_item['fdcId']}: {e}")
         raise
 
 from typing import List, Dict, Any
