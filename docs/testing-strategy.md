@@ -5,7 +5,6 @@
 - Sync conflict resolution testing
 - User experience testing for clarity of local vs cloud storage options
 
-
 # Testing Strategy
 
 ## Overview
@@ -27,6 +26,8 @@ This document outlines the testing strategy for the DaMP (Diet and Meal Planner)
 - React components
 - Redux reducers and actions
 - API service functions
+- Test individual components of the P2P system (e.g., DHT implementation, encryption modules)
+- Implement mock peers for isolated testing of P2P functionality
 
 **Example**:
 ```
@@ -48,6 +49,8 @@ test('calculates calories correctly', () => {
 - Component interactions
 - API integration
 - Redux store integration with components
+- Test the interaction between P2P components and other parts of the application
+- Verify data synchronization between peers
 
 **Example**:
 
@@ -78,6 +81,8 @@ test('renders meal plans from Redux store', () => {
 - Creating and editing a meal plan
 - Generating a shopping list
 - Syncing data in online/offline scenarios
+- Test complete user journeys involving both P2P and centralized components
+- Verify data consistency across peers after synchronization
 
 **Example**:
 ```
@@ -110,6 +115,8 @@ describe('Meal Plan Creation', () => {
 - Run Lighthouse audits in CI/CD pipeline
 - Create custom scripts to measure API performance
 - Simulate slow network conditions
+- Measure and optimize P2P connection establishment time
+- Test system performance with varying numbers of peers
 
 ### 5. Security Testing
 
@@ -127,6 +134,8 @@ describe('Meal Plan Creation', () => {
 - Regular automated scans with OWASP ZAP
 - Manual penetration testing
 - Implement security checks in CI/CD pipeline
+- Conduct penetration testing specifically for the P2P network
+- Test the system's resistance to common P2P attacks (e.g., Sybil attacks, Eclipse attacks)
 
 ### 6. Accessibility Testing
 
@@ -176,6 +185,27 @@ test('Button is accessible', async () => {
 1. **Development**: Local environment for developers
 2. **Staging**: Mirror of production for final testing
 3. **Production**: Live environment
+
+## P2P Network Only Testing
+
+### Network Simulation Testing
+- Use network simulation tools to test the P2P system under various network conditions
+- Simulate large-scale P2P networks to test scalability and performance
+
+## Consent Management Testing
+
+- Test the user interface for consent management
+- Verify that user consent settings are correctly applied to data sharing
+
+## Hybrid Architecture Testing
+
+- Test the seamless transition between P2P operations and central services
+- Verify the system's behavior when central services are unavailable
+
+## Chaos Engineering
+
+- Simulate peer dropoffs and network partitions to test system resilience
+- Randomly degrade network conditions to ensure smooth operation under poor connectivity
 
 ## Continuous Integration / Continuous Deployment (CI/CD)
 - Use GitHub Actions for CI/CD pipeline

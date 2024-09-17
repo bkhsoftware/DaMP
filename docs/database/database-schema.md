@@ -1,94 +1,146 @@
 # Database Schema
 
-## Users
-- id: UUID (primary key)
-- email: STRING (unique)
-- password_hash: STRING
-- created_at: TIMESTAMP
-- updated_at: TIMESTAMP
+## Client-side Database (IndexedDB)
 
-## UserProfiles
+### MealPlans
 - id: UUID (primary key)
-- user_id: UUID (foreign key referencing Users)
+- userId: UUID
+- startDate: DATE
+- endDate: DATE
+- meals: JSON
+
+### Recipes
+- id: UUID (primary key)
+- name: STRING
+- ingredients: JSON
+- instructions: TEXT
+- nutritionalInfo: JSON
+
+### FoodItems
+- id: UUID (primary key)
+- name: STRING
+- category: STRING
+- nutritionalInfo: JSON
+
+### ShoppingLists
+- id: UUID (primary key)
+- userId: UUID
+- mealPlanId: UUID
+- items: JSON
+
+### PeerSync
+- id: UUID (primary key)
+- peerId: STRING
+- lastSyncTimestamp: TIMESTAMP
+- syncStatus: STRING
+
+### Foods Object Store
+- id: Integer (auto-incrementing)
+- fdcId: Integer
+- description: String
+- foodCategory: String
+- dataType: String
+- publicationDate: Date
+- lastUpdated: Date
+- localModified: Date (for tracking local changes)
+
+### Categories Object Store
+- id: Integer (auto-incrementing)
+- name: String
+- description: String
+
+### FoodCategories Object Store
+- id: Integer (auto-incrementing)
+- foodId: Integer
+- categoryId: Integer
+
+### Nutrients Object Store
+- id: Integer (auto-incrementing)
+- foodId: Integer
+- nutrientId: Integer
+- nutrientName: String
+- nutrientValue: Number
+- unitName: String
+
+### Users
+- id: UUID (primary key)
+- email: STRING
+- publicKey: STRING
+- privateKey: STRING (encrypted)
+- settings: JSON
+
+### UserProfiles
+- id: UUID (primary key)
+- userId: UUID
 - name: STRING
 - age: INTEGER
 - gender: STRING
 - height: FLOAT
 - weight: FLOAT
-- activity_level: STRING
-- health_goals: TEXT[]
-- created_at: TIMESTAMP
-- updated_at: TIMESTAMP
+- activityLevel: STRING
+- healthGoals: JSON
 
-## DietaryPreferences
-- id: UUID (primary key)
-- user_id: UUID (foreign key referencing Users)
-- preferences: TEXT[]
-- allergies: TEXT[]
-- excluded_ingredients: TEXT[]
-- created_at: TIMESTAMP
-- updated_at: TIMESTAMP
+### UserData Object Store (for user-specific data)
+- id: Integer (auto-incrementing)
+- userId: String
+- dataType: String (e.g., 'meal_plan', 'favorite')
+- data: Object (JSON-serializable)
+- lastUpdated: Date
 
-## MealPlans
-- id: UUID (primary key)
-- user_id: UUID (foreign key referencing Users)
-- start_date: DATE
-- end_date: DATE
-- created_at: TIMESTAMP
-- updated_at: TIMESTAMP
+### SyncLog Object Store
+- id: Integer (auto-incrementing)
+- entityType: String (e.g., 'food', 'category', 'nutrient')
+- entityId: Integer
+- action: String ('create', 'update', 'delete')
+- timestamp: Date
 
-## Meals
-- id: UUID (primary key)
-- meal_plan_id: UUID (foreign key referencing MealPlans)
-- date: DATE
-- type: STRING (breakfast, lunch, dinner, snack)
-- created_at: TIMESTAMP
-- updated_at: TIMESTAMP
+## Server-side Database (PostgreSQL)
 
-## Recipes
+### Users
 - id: UUID (primary key)
-- name: STRING
-- instructions: TEXT
-- created_at: TIMESTAMP
-- updated_at: TIMESTAMP
+- email: STRING (unique)
+- passwordHash: STRING
+- publicKey: STRING
+- createdAt: TIMESTAMP
+- updatedAt: TIMESTAMP
 
-## RecipeIngredients
+### AuthTokens
 - id: UUID (primary key)
-- recipe_id: UUID (foreign key referencing Recipes)
-- food_item_id: UUID (foreign key referencing FoodItems)
-- quantity: FLOAT
-- unit: STRING
-- created_at: TIMESTAMP
-- updated_at: TIMESTAMP
+- userId: UUID (foreign key referencing Users)
+- token: STRING
+- expiresAt: TIMESTAMP
 
-## FoodItems
-- id: UUID (primary key)
-- name: STRING
-- category: STRING
-- created_at: TIMESTAMP
-- updated_at: TIMESTAMP
+### AppVersions
+- id: INTEGER (primary key, auto-increment)
+- version: STRING
+- releaseDate: TIMESTAMP
+- updateRequired: BOOLEAN
 
-## NutritionalInfo
-- id: UUID (primary key)
-- food_item_id: UUID (foreign key referencing FoodItems)
-- nutrient: STRING
-- amount: FLOAT
-- unit: STRING
-- created_at: TIMESTAMP
-- updated_at: TIMESTAMP
 
-## ShoppingLists
-- id: UUID (primary key)
-- user_id: UUID (foreign key referencing Users)
-- meal_plan_id: UUID (foreign key referencing MealPlans)
-- created_at: TIMESTAMP
-- updated_at: TIMESTAMP
+### Foods Table
+- id: SERIAL PRIMARY KEY
+- fdc_id: INTEGER UNIQUE
+- description: TEXT
+- food_category: TEXT
+- data_type: TEXT
+- publication_date: DATE
+- last_updated: TIMESTAMP
 
-## ShoppingListItems
-- id: UUID (primary key)
-- shopping_list_id: UUID (foreign key referencing ShoppingLists)
-- food_item_id: UUID (foreign key referencing FoodItems)
-- quantity: FLOAT
-- unit: STRING
-- created_at: TIMESTAMP
-- updated_at: TIMESTAMP
+### Categories Table
+- id: SERIAL PRIMARY KEY
+- name: TEXT UNIQUE
+- description: TEXT
+
+### Food_Categories Table
+- food_id: INTEGER REFERENCES Foods(id)
+- category_id: INTEGER REFERENCES Categories(id)
+- PRIMARY KEY (food_id, category_id)
+
+### Nutrients Table
+- id: SERIAL PRIMARY KEY
+- food_id: INTEGER REFERENCES Foods(id)
+- nutrient_id: INTEGER
+- nutrient_name: TEXT
+- nutrient_value: REAL
+- unit_name: TEXT
+

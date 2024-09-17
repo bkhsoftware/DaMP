@@ -1,51 +1,4 @@
-# Brief component descriptions (detailed description below the brief)
-
-a. User Interface:
-   - Responsible for all user interactions
-   - Implements responsive design for cross-device compatibility
-   - Handles offline mode notifications
-
-b. Local Database:
-   - Stores user profiles, preferences, meal plans, and a subset of the food database
-   - Implements encryption for sensitive data
-
-c. Meal Planning Algorithm:
-   - Implements the MINLP solver for optimizing meal plans
-   - Runs entirely on the client-side for offline capability
-
-d. Data Encryption Module:
-   - Handles encryption and decryption of sensitive local data
-   - Manages encryption keys securely
-
-e. Offline Functionality Manager:
-   - Coordinates app behavior when offline
-   - Manages data caching for offline use
-
-f. Sync Manager:
-   - Handles data synchronization between local storage and cloud (when opted-in)
-   - Manages conflict resolution for data syncing
-
-g. API Gateway:
-   - Serves as the entry point for all client-server communications
-   - Handles request routing and basic request/response transformations
-
-h. User Authentication Service:
-   - Manages user authentication for cloud accounts
-   - Implements secure token-based authentication
-
-i. Data Sync Service:
-   - Manages the synchronization of user data to and from the cloud
-   - Implements efficient delta sync to minimize data transfer
-
-j. Food Database Service:
-   - Manages the master food database
-   - Provides updates to clients for local food databases
-
-k. Analytics Service:
-   - Collects and processes anonymized usage data (opt-in only)
-   - Generates insights for app improvement
-
-# DaMP Detailed Component Descriptions
+# DaMP Component Descriptions
 
 ## User Interface
 
@@ -65,6 +18,22 @@ Main components:
 - User Profile: For managing user information and preferences
 - Settings: For app configuration and theme selection
 
+## P2P Network Manager
+
+The P2P Network Manager is responsible for handling all peer-to-peer communications and data sharing.
+
+Key features:
+- Establishes and manages WebRTC connections between peers
+- Implements a Distributed Hash Table (DHT) for peer discovery and data location
+- Manages data sharing and synchronization between peers
+- Handles encryption and decryption of shared data
+
+Main components:
+- Connection Manager: Establishes and maintains peer connections
+- DHT Implementation: Manages the distributed hash table for the network
+- Data Sync Engine: Synchronizes data between peers
+- Encryption Module: Handles end-to-end encryption for shared data
+
 ## Local Database
 
 The local database is implemented using IndexedDB, with Dexie.js as a wrapper for easier management. It enables offline functionality and local data persistence.
@@ -74,6 +43,8 @@ Key features:
 - Implements versioning for conflict resolution during sync
 - Provides fast, asynchronous data access
 - Supports complex queries for efficient data retrieval
+- Manages local storage of user data and shared network data
+- Implements versioning for conflict resolution in P2P sync
 
 Main stores:
 - UserProfile: Stores user information and preferences
@@ -81,6 +52,8 @@ Main stores:
 - Recipes: Stores recipe information
 - ShoppingLists: Stores generated shopping lists
 - SyncQueue: Manages changes for synchronization with the server
+- NetworkPeers: Stores information about known peers
+- SharedData: Manages data shared across the P2P network
 
 ## Meal Planning Algorithm
 
@@ -132,19 +105,49 @@ Main components:
 The Sync Manager is responsible for keeping data consistent between the local database and the server.
 
 Key features:
-- Implements a bi-directional sync mechanism
+- Implements a bi-directional sync mechanism between local storage and P2P network
 - Handles conflict resolution using a version-based approach
-- Supports offline changes and background synchronization
+- Supports offline changes and background synchronization with peers
 - Provides sync status indicators to the user interface
 
 Main components:
-- Change Detector: Identifies local changes that need to be synced
-- Conflict Resolver: Manages and resolves conflicts between local and server data
+- P2P Sync Engine: Manages synchronization with the P2P network
+- Conflict Resolver: Manages and resolves conflicts between local and network data
 - Queue Manager: Manages the queue of changes to be synced
 - Network Monitor: Detects network status to initiate sync when online
-- Sync Executor: Performs the actual data synchronization with the server
+- Sync Executor: Performs the actual data synchronization with peers and central server
 
 The Sync Manager ensures that users have access to their latest data across all devices while maintaining a seamless offline experience.
+
+## Central Services Client
+
+A new component that interfaces with the remaining centralized services.
+
+Key features:
+- Manages communication with central authentication service
+- Handles initial peer discovery and network entry
+- Facilitates application updates
+- Provides fallback for critical operations when P2P network is unavailable
+
+Main components:
+- Auth Client: Interfaces with the central authentication service
+- Network Entry Manager: Handles initial peer discovery and network join
+- Update Manager: Manages application updates from the central server
+- Fallback Operations Handler: Manages critical operations via central server when necessary
+
+## User Consent Manager
+
+A new component to manage user consent for data sharing in the P2P network.
+
+Key features:
+- Presents clear information about P2P data sharing benefits and risks
+- Manages user consent for sharing specific types of data
+- Provides interfaces for users to review and modify their sharing settings
+
+Main components:
+- Consent UI: User interface for managing sharing preferences
+- Consent Store: Securely stores user consent information
+- Data Classifier: Categorizes data for selective sharing based on user preferences
 
 ## API Gateway
 

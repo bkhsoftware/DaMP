@@ -4,7 +4,7 @@ This document provides an overview of the DaMP (Diet and Meal Planner) applicati
 
 ## System Overview
 
-DaMP is designed as a Progressive Web Application (PWA) with a focus on local-first data management and optional cloud synchronization. 
+DaMP (Diet and Meal Planner) is a Progressive Web Application (PWA) that utilizes a hybrid Peer-to-Peer (P2P) architecture. This approach combines the benefits of decentralized P2P networks with a minimal central server for critical operations.
 
 For a comprehensive overview of the DaMP system architecture, including key features, data flow, and scalability considerations, refer to: 
 - [System Overview](./docs/architecture/system-overview.md).
@@ -17,17 +17,23 @@ For a comprehensive overview of the DaMP system architecture, including key feat
    - Data encryption for shared user data
    - Optional data sharing with clear user consent
 
-2. Central Services:
+2. Central Server (Hosted on Bahnhof, Sweden):
    - User authentication and management
    - Initial peer connection and network entry
    - Application updates distribution
    - Fallback for critical operations
+   - PostgreSQL Database: Stores authoritative food data, categories, and nutritional information
+   - Node.js API: Provides endpoints for data synchronization and user authentication
+   - Data Management Tools: For curating and updating the central dataset
 
 3. Client-Side Application:
    - Progressive Web App (PWA) for cross-platform compatibility
+   - React.js frontend
+   - IndexedDB for local data storage
    - Local-first data management with IndexedDB
    - Offline functionality
    - P2P network interface
+   - Synchronization module for central server and P2P updates
 
 4. Shared Components:
    - Meal planning algorithm (distributed version)
@@ -35,13 +41,17 @@ For a comprehensive overview of the DaMP system architecture, including key feat
 
 For detailed information on each component, refer to:
 - [Component Descriptions](./docs/architecture/component-descriptions.md)
+- [P2P API Design](./docs/p2p-api-design.md)
 
 ## Data Flow
 
 1. User data is primarily stored and processed locally on the client device.
 2. Optional: Encrypted user data is shared across the P2P network for backup and synchronization.
-3. Peers connect and share data directly when online.
-4. Central services provide authentication, initial connections, and critical operations.
+3. Clients periodically check for updates from the central server
+4. New or updated data is propagated to clients' IndexedDB
+5. Clients can share data updates peer-to-peer
+6. Central server provides authentication, initial connections, critical operations and the authoritative PostgreSQL database.
+7. User-generated data can be submitted to the central server for review and potential inclusion
 
 For a detailed explanation of data flow within the system, see [Data Flow](./docs/architecture/data-flow.md).
 
@@ -66,14 +76,23 @@ DaMP uses a hybrid database approach with a local-first strategy and optional cl
 - End-to-end encryption for all P2P data transfers
 - Optional data sharing with clear user consent
 - Encryption of shared user data, accessible only by the owner
+- Minimal data storage on the central server
 
 For more details on our security measures, refer to:
 - [Security Plan](./docs/security-plan.md)
 
 ## Deployment and DevOps
 
-The hybrid P2P approach significantly reduces server infrastructure needs. For details on our streamlined deployment process, refer to:
+The hybrid P2P approach significantly reduces server infrastructure needs. A minimal central server is hosted on Bahnhof in Sweden. For details on our deployment process, refer to:
 - [Deployment and DevOps Plan](./docs/deployment-devops-plan.md)
+
+## Database Schema
+
+- Central PostgreSQL: Stores core food data, categories, and nutritional information
+- Client IndexedDB: Mirrors central data structure with additional user-specific data
+
+For detailed database schema, refer to:
+- [Database Schema](./docs/database-schema.md)
 
 ## Scalability
 
@@ -155,22 +174,26 @@ For detailed information on our offline capabilities and sync mechanism, refer t
 
 ## Security
 
-Security is a top priority for DaMP. We have implemented a comprehensive security plan that covers data protection, authentication, API security, and more.
+## Security and Privacy
+
+- End-to-end encryption for P2P data transfers
+- Secure API endpoints for central server communication
+- Local encryption of sensitive user data in IndexedDB
+- Consent management for P2P data sharing
 
 For detailed information on our security measures and practices, refer to:
 - [Security Plan](./docs/security-plan.md)
 
 ## Testing Strategy
 
-DaMP employs a comprehensive testing strategy to ensure high-quality, reliable software. Our approach includes unit testing, integration testing, end-to-end testing, performance testing, and more.
-
-For detailed information on our testing approach, refer to:
+Our testing strategy encompasses both P2P network testing and traditional application testing. For more details, refer to:
 - [Testing Strategy](./docs/testing-strategy.md)
 
-## Deployment and DevOps
+## Deployment
 
-DaMP follows a robust deployment and DevOps strategy to ensure reliable, secure, and scalable operations. Our approach includes CI/CD pipelines, infrastructure as code, and comprehensive monitoring and alerting systems.
+The central PostgreSQL database and API are hosted on a server in Sweden (Bahnhof). Clients operate as PWAs, installable on various devices.
 
-For detailed information on our deployment and DevOps practices, refer to:
+For deployment details, refer to:
 - [Deployment and DevOps Plan](./docs/deployment-devops-plan.md)
+
 
