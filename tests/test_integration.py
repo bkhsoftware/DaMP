@@ -2,13 +2,11 @@ import pytest
 from app.database.models import db_connection
 from app.database.operations import bulk_insert_foods
 from app.database.categorization import assign_categories
-from app.database.setup_test_database import create_tables, insert_sample_data
+from tests.test_setup import setup_test_database
 
 @pytest.fixture(scope="module")
 def db_conn():
-    conn = db_connection(test=True)
-    create_tables(conn)
-    insert_sample_data(conn)
+    conn = setup_test_database()
     yield conn
     conn.close()
 

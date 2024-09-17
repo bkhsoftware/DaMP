@@ -89,21 +89,24 @@ def setup_test_database():
     VALUES (?, ?, ?, ?, ?)
     ''', nutrients)
     
-    # Assign categories
-    logger.debug("Assigning categories...")
-    for food in foods:
-        assign_categories(conn, food)
-    
-    # Insert additional categories if needed
-    additional_categories = [
+    # Insert all necessary categories
+    all_categories = [
         "High Protein", "Low Sodium", "Contains Nuts", "Baby Food",
         "Pescatarian", "Keto", "Minimally Processed", "Processed",
         "Organic", "Fermented", "Fruits", "Vegetables", "Vegan",
-        "Whole Food Plant-Based", "Raw", "Contains Dairy", "Contains Gluten"
+        "Whole Food Plant-Based", "Raw", "Contains Dairy", "Contains Gluten",
+        "Poultry", "Grains", "Fish", "High Fiber", "Low Fat", "Vegetarian",
+        "Fried", "Plant-Based", "Contains Peanuts", "Contains Soy",
+        "Contains Eggs", "Contains Shellfish", "Contains Tree Nuts"
     ]
-    logger.debug("Inserting additional categories...")
+    logger.debug("Inserting all categories...")
     cursor.executemany("INSERT OR IGNORE INTO categories (name) VALUES (?)", 
-                       [(category,) for category in additional_categories])
+                       [(category,) for category in all_categories])
+    
+    # Assign categories to sample foods
+    logger.debug("Assigning categories...")
+    for food in foods:
+        assign_categories(conn, food)
     
     conn.commit()
     logger.debug("Test database setup completed")

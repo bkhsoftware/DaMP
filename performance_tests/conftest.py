@@ -1,9 +1,9 @@
 import pytest
 from app.database.models import db_connection
-from app.database.setup_test_database import create_tables, insert_sample_data
+# from tests.test_setup.setup_test_database import create_tables, insert_sample_data
 
 # Import the fixtures from the root conftest.py
-from conftest import conn, clear_tables
+from conftest import test_db as conn, clear_tables
 
 @pytest.fixture(scope="function")
 def large_dataset(conn):
