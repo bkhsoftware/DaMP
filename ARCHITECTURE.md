@@ -11,14 +11,37 @@ For a comprehensive overview of the DaMP system architecture, including key feat
 
 ## Key Components
 
-DaMP consists of several key components that work together to provide a seamless user experience. For detailed descriptions of these components, including the user interface, local database, meal planning algorithm, and sync manager, refer to:
+1. P2P Network:
+   - WebRTC for peer connections
+   - Distributed Hash Table (DHT) for peer discovery and data location
+   - Data encryption for shared user data
+   - Optional data sharing with clear user consent
 
-- [User Interface](./docs/architecture/component-descriptions.md#user-interface)
-- [Local Database](./docs/architecture/component-descriptions.md#local-database)
-- [Meal Planning Algorithm](./docs/architecture/component-descriptions.md#meal-planning-algorithm)
-- [Sync Manager](./docs/architecture/component-descriptions.md#sync-manager)
+2. Central Services:
+   - User authentication and management
+   - Initial peer connection and network entry
+   - Application updates distribution
+   - Fallback for critical operations
+
+3. Client-Side Application:
+   - Progressive Web App (PWA) for cross-platform compatibility
+   - Local-first data management with IndexedDB
+   - Offline functionality
+   - P2P network interface
+
+4. Shared Components:
+   - Meal planning algorithm (distributed version)
+   - Data synchronization and conflict resolution
+
+For detailed information on each component, refer to:
+- [Component Descriptions](./docs/architecture/component-descriptions.md)
 
 ## Data Flow
+
+1. User data is primarily stored and processed locally on the client device.
+2. Optional: Encrypted user data is shared across the P2P network for backup and synchronization.
+3. Peers connect and share data directly when online.
+4. Central services provide authentication, initial connections, and critical operations.
 
 For a detailed explanation of data flow within the system, see [Data Flow](./docs/architecture/data-flow.md).
 
@@ -38,9 +61,19 @@ DaMP uses a hybrid database approach with a local-first strategy and optional cl
 - [Local Database ERD](./docs/database/diagrams/local-db-erd.png)
 - [Cloud Database ERD](./docs/database/diagrams/cloud-db-erd.png)
 
-## Security Considerations
+## Security and Privacy
 
-Security is a top priority in DaMP. For our approach to securing user data, see [Security](./docs/architecture/security.md).
+- End-to-end encryption for all P2P data transfers
+- Optional data sharing with clear user consent
+- Encryption of shared user data, accessible only by the owner
+
+For more details on our security measures, refer to:
+- [Security Plan](./docs/security-plan.md)
+
+## Deployment and DevOps
+
+The hybrid P2P approach significantly reduces server infrastructure needs. For details on our streamlined deployment process, refer to:
+- [Deployment and DevOps Plan](./docs/deployment-devops-plan.md)
 
 ## Scalability
 
@@ -48,7 +81,8 @@ Our scalability strategy is outlined in [Scalability](./docs/architecture/scalab
 
 ## Architecture Decision Records
 
-For key architectural decisions and their rationales, see our [ADRs](./docs/ADRs).
+For key architectural decisions, including the adoption of a hybrid P2P approach, refer to:
+- [Architecture Decision Records](./docs/ADRs/)
 
 ## Technology Stack
 
