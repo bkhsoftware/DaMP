@@ -4,6 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const { Pool } = require('pg');
+const Joi = require('joi');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -70,7 +71,7 @@ app.listen(port, () => {
 });
 
 // Create a new food
-app.post('/api/foods', async (req, res) => {
+app.post('/api/foods', validateFood, async (req, res) => {
   try {
     const { name, description } = req.body;
     const { rows } = await pool.query(
@@ -85,7 +86,7 @@ app.post('/api/foods', async (req, res) => {
 });
 
 // Update a food
-app.put('/api/foods/:id', async (req, res) => {
+app.put('/api/foods/:id', validateFood, async (req, res) => {
   try {
     const { id } = req.params;
     const { name, description } = req.body;
@@ -117,6 +118,21 @@ app.delete('/api/foods/:id', async (req, res) => {
     res.status(500).json({ error: 'An error occurred while deleting the food' });
   }
 });
+
+// Validation schema for food
+const foodSchema = Joi.object({
+  name: Joi.string().required(),
+  description: Joi.string().allow('').optional()
+});
+
+// Middleware for food validation
+function validateFood(req, res, next) {
+  const { error } = foodSchema.validate(req.body);
+  if (error) {
+    return res.status(400).json({ error: error.details[0].message });
+  }
+  next();
+}
 
 // Error handling middleware
 app.use((err, req, res, next) => {
