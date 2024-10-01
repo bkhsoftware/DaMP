@@ -117,3 +117,12 @@ app.delete('/api/foods/:id', async (req, res) => {
     res.status(500).json({ error: 'An error occurred while deleting the food' });
   }
 });
+
+// Error handling middleware
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({
+    error: 'An unexpected error occurred',
+    message: process.env.NODE_ENV === 'production' ? null : err.message
+  });
+});
