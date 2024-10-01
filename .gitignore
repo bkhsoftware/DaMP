@@ -52,3 +52,6 @@ cache/
 *.bak
 *.swp
 *.swo
+
+# Environment variables
+.env
