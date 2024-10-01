@@ -186,6 +186,21 @@ app.delete('/api/categories/:id', async (req, res) => {
   }
 });
 
+const nutrientSchema = Joi.object({
+  food_id: Joi.number().integer().required(),
+  nutrient_name: Joi.string().required(),
+  amount: Joi.number().required(),
+  unit: Joi.string().required()
+});
+
+function validateNutrient(req, res, next) {
+  const { error } = nutrientSchema.validate(req.body);
+  if (error) {
+    return res.status(400).json({ error: error.details[0].message });
+  }
+  next();
+}
+
 // GET all nutrients for a food
 app.get('/api/nutrients/:foodId', async (req, res) => {
   try {
