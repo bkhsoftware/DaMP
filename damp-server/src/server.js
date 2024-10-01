@@ -27,39 +27,6 @@ app.get('/', (req, res) => {
   res.json({ message: 'Welcome to the DaMP API' });
 });
 
-// Foods endpoint
-app.get('/api/foods', async (req, res) => {
-  try {
-    const { rows } = await pool.query('SELECT * FROM Foods LIMIT 100');
-    res.json(rows);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'An error occurred while fetching foods' });
-  }
-});
-
-// Categories endpoint
-app.get('/api/categories', async (req, res) => {
-  try {
-    const { rows } = await pool.query('SELECT * FROM Categories');
-    res.json(rows);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'An error occurred while fetching categories' });
-  }
-});
-
-// Nutrients endpoint
-app.get('/api/nutrients/:foodId', async (req, res) => {
-  try {
-    const { rows } = await pool.query('SELECT * FROM Nutrients WHERE food_id = $1', [req.params.foodId]);
-    res.json(rows);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'An error occurred while fetching nutrients' });
-  }
-});
-
 // Sync endpoint
 app.get('/api/sync/version', (req, res) => {
   // For now, just return a static version. In the future, this would be dynamic.
@@ -84,6 +51,17 @@ function validateFood(req, res, next) {
   }
   next();
 }
+
+// Foods endpoint
+app.get('/api/foods', async (req, res) => {
+  try {
+    const { rows } = await pool.query('SELECT * FROM Foods LIMIT 100');
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while fetching foods' });
+  }
+});
 
 // Create a new food
 app.post('/api/foods', validateFood, async (req, res) => {
@@ -147,6 +125,18 @@ function validateCategory(req, res, next) {
   next();
 }
 
+// Categories endpoint
+app.get('/api/categories', async (req, res) => {
+  try {
+    const { rows } = await pool.query('SELECT * FROM Categories');
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while fetching categories' });
+  }
+});
+
+
 // Create a new category
 app.post('/api/categories', validateCategory, async (req, res) => {
   try {
@@ -193,6 +183,143 @@ app.delete('/api/categories/:id', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'An error occurred while deleting the category' });
+  }
+});
+
+// GET all nutrients for a food
+app.get('/api/nutrients/:foodId', async (req, res) => {
+  try {
+    const { foodId } = req.params;
+    const { rows } = await pool.query('SELECT * FROM Nutrients WHERE food_id = $1', [foodId]);
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while fetching nutrients' });
+  }
+});
+
+// POST a new nutrient
+app.post('/api/nutrients', validateNutrient, async (req, res) => {
+  try {
+    const { food_id, nutrient_name, amount, unit } = req.body;
+    const { rows } = await pool.query(
+      'INSERT INTO Nutrients (food_id, nutrient_name, amount, unit) VALUES ($1, $2, $3, $4) RETURNING *',
+      [food_id, nutrient_name, amount, unit]
+    );
+    res.status(201).json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while creating the nutrient' });
+  }
+});
+
+// PUT (update) a nutrient
+app.put('/api/nutrients/:id', validateNutrient, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { food_id, nutrient_name, amount, unit } = req.body;
+    const { rows } = await pool.query(
+      'UPDATE Nutrients SET food_id = $1, nutrient_name = $2, amount = $3, unit = $4 WHERE id = $5 RETURNING *',
+      [food_id, nutrient_name, amount, unit, id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Nutrient not found' });
+    }
+    res.json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while updating the nutrient' });
+  }
+});
+
+// DELETE a nutrient
+app.delete('/api/nutrients/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { rowCount } = await pool.query('DELETE FROM Nutrients WHERE id = $1', [id]);
+    if (rowCount === 0) {
+      return res.status(404).json({ error: 'Nutrient not found' });
+    }
+    res.status(204).send();
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while deleting the nutrient' });
+  }
+});
+
+const foodCategorySchema = Joi.object({
+  food_id: Joi.number().integer().required(),
+  category_id: Joi.number().integer().required()
+});
+
+function validateFoodCategory(req, res, next) {
+  const { error } = foodCategorySchema.validate(req.body);
+  if (error) {
+    return res.status(400).json({ error: error.details[0].message });
+  }
+  next();
+}
+
+// Associate a food with a category
+app.post('/api/food-categories', validateFoodCategory, async (req, res) => {
+  try {
+    const { food_id, category_id } = req.body;
+    const { rows } = await pool.query(
+      'INSERT INTO food_categories (food_id, category_id) VALUES ($1, $2) RETURNING *',
+      [food_id, category_id]
+    );
+    res.status(201).json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while associating the food with the category' });
+  }
+});
+
+// Get all categories for a food
+app.get('/api/foods/:id/categories', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { rows } = await pool.query(
+      'SELECT c.* FROM categories c JOIN food_categories fc ON c.id = fc.category_id WHERE fc.food_id = $1',
+      [id]
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while fetching categories for the food' });
+  }
+});
+
+// Get all foods in a category
+app.get('/api/categories/:id/foods', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { rows } = await pool.query(
+      'SELECT f.* FROM foods f JOIN food_categories fc ON f.id = fc.food_id WHERE fc.category_id = $1',
+      [id]
+    );
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while fetching foods in the category' });
+  }
+});
+
+// Remove a food from a category
+app.delete('/api/food-categories', validateFoodCategory, async (req, res) => {
+  try {
+    const { food_id, category_id } = req.body;
+    const { rowCount } = await pool.query(
+      'DELETE FROM food_categories WHERE food_id = $1 AND category_id = $2',
+      [food_id, category_id]
+    );
+    if (rowCount === 0) {
+      return res.status(404).json({ error: 'Association not found' });
+    }
+    res.status(204).send();
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while removing the food from the category' });
   }
 });
 
