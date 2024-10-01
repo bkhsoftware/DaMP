@@ -16,6 +16,9 @@ DaMP (Diet and Meal Planner) is an application designed to provide optimal diet 
 - Core meal planning algorithm implemented
 - Comprehensive test suite with unit tests and performance tests
 - Basic UI mockups created for key screens
+- Basic API endpoints implemented for foods, categories, and nutrients
+- PostgreSQL database set up and connected to the application
+- Basic error handling and input validation implemented
 
 ## Features
 

@@ -3,13 +3,13 @@ Here's a detailed checklist for the next parts of the DaMP project:
 1. Central Server Setup
    - [x] Set up PostgreSQL database on Bahnhof server
      - [x] Install PostgreSQL
-     - [ ] Configure database security settings
+     - [x] Configure database security settings
      - [ ] Set up database backup system
    - [x] Create initial database schema
      - [x] Design and create 'foods' table
      - [x] Design and create 'categories' table
      - [x] Design and create 'nutrients' table
-     - [ ] Design and create 'food_categories' junction table
+     - [x] Design and create 'food_categories' junction table
    - [x] Develop basic Node.js API
      - [x] Set up Express.js server
      - [x] Create API endpoints for CRUD operations on foods

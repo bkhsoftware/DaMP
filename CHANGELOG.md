@@ -2,6 +2,22 @@
 
 All notable changes to the DaMP project will be documented in this file.
 
+
+## [0.3.0] - 2024-10-01
+
+### Added
+- Implemented basic API endpoints for foods, categories, and nutrients
+- Set up PostgreSQL database connection
+- Added input validation using Joi
+- Implemented basic error handling for API endpoints
+
+### Changed
+- Updated database schema to match existing food data structure
+- Refactored API endpoints to align with database schema
+
+### Fixed
+- Resolved issues with nutrient data insertion and retrieval
+
 ## [0.2.0] - 2024-09-10
 
 ### Added
