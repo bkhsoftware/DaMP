@@ -224,8 +224,8 @@ app.post('/api/nutrients', validateNutrient, async (req, res) => {
     );
     res.status(201).json(rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'An error occurred while creating the nutrient' });
+    console.error('Detailed error:', err);  // Add this line
+    res.status(500).json({ error: 'An error occurred while creating the nutrient', details: err.message });  // Modified this line
   }
 });
 
