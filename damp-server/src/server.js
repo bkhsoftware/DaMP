@@ -189,9 +189,10 @@ app.delete('/api/categories/:id', async (req, res) => {
 
 const nutrientSchema = Joi.object({
   food_id: Joi.number().integer().required(),
+  nutrient_id: Joi.number().integer().required(),
   nutrient_name: Joi.string().required(),
-  amount: Joi.number().required(),
-  unit: Joi.string().required()
+  nutrient_value: Joi.number().required(),
+  unit_name: Joi.string().required()
 });
 
 function validateNutrient(req, res, next) {
@@ -209,23 +210,23 @@ app.get('/api/nutrients/:foodId', async (req, res) => {
     const { rows } = await pool.query('SELECT * FROM Nutrients WHERE food_id = $1', [foodId]);
     res.json(rows);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'An error occurred while fetching nutrients' });
+    console.error('Detailed error:', err);
+    res.status(500).json({ error: 'An error occurred while fetching nutrients', details: err.message });
   }
 });
 
 // POST a new nutrient
 app.post('/api/nutrients', validateNutrient, async (req, res) => {
   try {
-    const { food_id, nutrient_name, amount, unit } = req.body;
+    const { food_id, nutrient_id, nutrient_name, nutrient_value, unit_name } = req.body;
     const { rows } = await pool.query(
-      'INSERT INTO Nutrients (food_id, nutrient_name, amount, unit) VALUES ($1, $2, $3, $4) RETURNING *',
-      [food_id, nutrient_name, amount, unit]
+      'INSERT INTO Nutrients (food_id, nutrient_id, nutrient_name, nutrient_value, unit_name) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [food_id, nutrient_id, nutrient_name, nutrient_value, unit_name]
     );
     res.status(201).json(rows[0]);
   } catch (err) {
-    console.error('Detailed error:', err);  // Add this line
-    res.status(500).json({ error: 'An error occurred while creating the nutrient', details: err.message });  // Modified this line
+    console.error('Detailed error:', err);
+    res.status(500).json({ error: 'An error occurred while creating the nutrient', details: err.message });
   }
 });
 
@@ -233,18 +234,18 @@ app.post('/api/nutrients', validateNutrient, async (req, res) => {
 app.put('/api/nutrients/:id', validateNutrient, async (req, res) => {
   try {
     const { id } = req.params;
-    const { food_id, nutrient_name, amount, unit } = req.body;
+    const { food_id, nutrient_id, nutrient_name, nutrient_value, unit_name } = req.body;
     const { rows } = await pool.query(
-      'UPDATE Nutrients SET food_id = $1, nutrient_name = $2, amount = $3, unit = $4 WHERE id = $5 RETURNING *',
-      [food_id, nutrient_name, amount, unit, id]
+      'UPDATE Nutrients SET food_id = $1, nutrient_id = $2, nutrient_name = $3, nutrient_value = $4, unit_name = $5 WHERE id = $6 RETURNING *',
+      [food_id, nutrient_id, nutrient_name, nutrient_value, unit_name, id]
     );
     if (rows.length === 0) {
       return res.status(404).json({ error: 'Nutrient not found' });
     }
     res.json(rows[0]);
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'An error occurred while updating the nutrient' });
+    console.error('Detailed error:', err);
+    res.status(500).json({ error: 'An error occurred while updating the nutrient', details: err.message });
   }
 });
 
@@ -258,8 +259,8 @@ app.delete('/api/nutrients/:id', async (req, res) => {
     }
     res.status(204).send();
   } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'An error occurred while deleting the nutrient' });
+    console.error('Detailed error:', err);
+    res.status(500).json({ error: 'An error occurred while deleting the nutrient', details: err.message });
   }
 });
 
