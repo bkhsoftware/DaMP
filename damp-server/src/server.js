@@ -37,10 +37,12 @@ app.listen(port, () => {
   console.log(`Server running on port ${port}`);
 });
 
-// Validation schema for food
 const foodSchema = Joi.object({
-  name: Joi.string().required(),
-  description: Joi.string().allow('').optional()
+  fdc_id: Joi.number().integer().optional(),
+  description: Joi.string().required(),
+  food_category: Joi.string().optional(),
+  data_type: Joi.string().optional(),
+  publication_date: Joi.date().optional()
 });
 
 // Middleware for food validation
@@ -63,13 +65,12 @@ app.get('/api/foods', async (req, res) => {
   }
 });
 
-// Create a new food
 app.post('/api/foods', validateFood, async (req, res) => {
   try {
-    const { name, description } = req.body;
+    const { fdc_id, description, food_category, data_type, publication_date } = req.body;
     const { rows } = await pool.query(
-      'INSERT INTO Foods (name, description) VALUES ($1, $2) RETURNING *',
-      [name, description]
+      'INSERT INTO Foods (fdc_id, description, food_category, data_type, publication_date) VALUES ($1, $2, $3, $4, $5) RETURNING *',
+      [fdc_id, description, food_category, data_type, publication_date]
     );
     res.status(201).json(rows[0]);
   } catch (err) {
@@ -82,10 +83,10 @@ app.post('/api/foods', validateFood, async (req, res) => {
 app.put('/api/foods/:id', validateFood, async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, description } = req.body;
+    const { fdc_id, description, food_category, data_type, publication_date } = req.body;
     const { rows } = await pool.query(
-      'UPDATE Foods SET name = $1, description = $2 WHERE id = $3 RETURNING *',
-      [name, description, id]
+      'UPDATE Foods SET fdc_id = $1, description = $2, food_category = $3, data_type = $4, publication_date = $5 WHERE id = $6 RETURNING *',
+      [fdc_id, description, food_category, data_type, publication_date, id]
     );
     if (rows.length === 0) {
       return res.status(404).json({ error: 'Food not found' });
