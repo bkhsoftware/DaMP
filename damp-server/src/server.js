@@ -68,3 +68,52 @@ app.get('/api/sync/version', (req, res) => {
 app.listen(port, () => {
   console.log(`Server running on port ${port}`);
 });
+
+// Create a new food
+app.post('/api/foods', async (req, res) => {
+  try {
+    const { name, description } = req.body;
+    const { rows } = await pool.query(
+      'INSERT INTO Foods (name, description) VALUES ($1, $2) RETURNING *',
+      [name, description]
+    );
+    res.status(201).json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while creating the food' });
+  }
+});
+
+// Update a food
+app.put('/api/foods/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, description } = req.body;
+    const { rows } = await pool.query(
+      'UPDATE Foods SET name = $1, description = $2 WHERE id = $3 RETURNING *',
+      [name, description, id]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Food not found' });
+    }
+    res.json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while updating the food' });
+  }
+});
+
+// Delete a food
+app.delete('/api/foods/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { rowCount } = await pool.query('DELETE FROM Foods WHERE id = $1', [id]);
+    if (rowCount === 0) {
+      return res.status(404).json({ error: 'Food not found' });
+    }
+    res.status(204).send();
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while deleting the food' });
+  }
+});
