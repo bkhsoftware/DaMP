@@ -1,6 +1,6 @@
 # DaMP: Diet and Meal Planner
 
-DaMP (Diet and Meal Planner) is an application designed to provide optimal diet plans based on nutritional data from various food sources. It presents meal schedules while considering factors such as daily calorie intake and recommended daily intake (RDI) of nutrients.
+DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provide optimal diet plans based on nutritional data from various food sources. It presents meal schedules while considering factors such as daily calorie intake and recommended daily intake (RDI) of nutrients.
 
 ## Project Goals
 
@@ -15,95 +15,46 @@ DaMP (Diet and Meal Planner) is an application designed to provide optimal diet 
 - Database structure and food categorization system implemented
 - Core meal planning algorithm implemented
 - Comprehensive test suite with unit tests and performance tests
-- Basic UI mockups created for key screens
-- Basic API endpoints implemented for foods, categories, and nutrients
+- Basic UI implemented for key screens (Home, Meal Planner, Recipes, Shopping List, User Profile)
+- API endpoints implemented for foods, categories, nutrients, meal plans, and user profiles
 - PostgreSQL database set up and connected to the application
-- Basic error handling and input validation implemented
+- Error handling and input validation implemented
+- Frontend built with React and Material-UI (MUI)
+- State management implemented with Redux Toolkit
+- Basic PWA functionality implemented
 
 ## Features
 
 - Food database with nutritional information
 - Food categorization system
 - Meal planning functionality
-- User profile management (planned)
-- Recipe search and integration (planned)
-- Shopping list generation (planned)
-- Notification system (planned)
+- User profile management
+- Recipe search and integration
+- Shopping list generation
+- Offline functionality (PWA)
 
 ## Setup
 
+### Backend
 1. Clone the repository
-2. Install required packages: `pip install -r requirements.txt`
-3. Run the database setup script: `python setup_database.py`
+2. Navigate to the `/damp-server` directory
+3. Install required packages: `npm install`
+4. Set up environment variables in a `.env` file
+5. Start the server: `npm start`
+
+### Frontend
+1. Navigate to the `/damp` directory
+2. Install required packages: `npm install`
+3. Start the development server: `npm start`
 
 ## Running Tests
 
-- To run all tests: `pytest`
-- To run unit tests only: `pytest tests/`
-- To run performance tests: `pytest performance_tests/`
+- To run backend tests: `npm test` in the `/damp-server` directory
+- To run frontend tests: `npm test` in the `/damp` directory
 
 ## Usage
 
 For detailed usage instructions, please refer to the [User Guide](docs/user_guide.md).
-
-## File and folder structure
-
-DaMP
-├── app
-│   ├── api
-│   │   ├── food_data_central.py
-│   │   └── __init__.py
-│   ├── database
-│   │   ├── categorization.py
-│   │   ├── __init__.py
-│   │   ├── main.py
-│   │   ├── models.py
-│   │   ├── operations.py
-│   │   ├── queries.py
-│   │   └── setup_test_database.py
-│   ├── __init__.py
-│   ├── recipes.py
-│   └── utils
-│       ├── config.py
-│       └── __init__.py
-├── app.py
-├── CHANGELOG.md
-├── conftest.py
-├── deprecated
-│   ├── database.py
-│   ├── lowercase_food_groups.py
-│   └── setup_test_database.py
-├── food_data.db
-├── __init__.py
-├── LICENSE
-├── performance_tests
-│   ├── conftest.py
-│   ├── __init__.py
-│   ├── run_all_tests.py
-│   ├── test_batch_processing.py
-│   ├── test_bulk_operations.py
-│   ├── test_database_queries.py
-│   ├── test_execution_time.py
-│   ├── test_memory_usage.py
-│   ├── test_profiling.py
-│   ├── test_stress.py
-│   └── utils.py
-├── README.md
-├── requirements.txt
-├── setup.py
-├── test_food_data.db
-├── tests
-│   ├── conftest.py
-│   ├── __init__.py
-│   ├── test_categorization.py
-│   ├── test_database.py
-│   └── test_integration.py
-└── TODO
-    ├── add_doc_strings.md
-    ├── consider_edge_cases.md
-    ├── performance-analysis.md
-    └── testing.md
-
 
 ## Contributing
 
@@ -115,11 +66,11 @@ See the file LICENSE
 
 ## Roadmap
 
-- Complete database structure and population
-- Implement core meal planning algorithm
-- Develop user interface based on mockups
-- Integrate recipe matching functionality
-- Implement shopping list generation
-- Add notification system
-- Conduct user testing and gather feedback
-- Prepare for initial release
+- Enhance offline functionality and sync mechanism
+- Implement user authentication and authorization
+- Improve UI/UX based on user feedback
+- Optimize performance for large datasets
+- Implement advanced meal planning algorithms
+- Add data visualization for nutritional information
+- Expand recipe database and matching functionality
+- Implement multi-language support

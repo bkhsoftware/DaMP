@@ -2,6 +2,28 @@
 
 All notable changes to the DaMP project will be documented in this file.
 
+## [0.4.0] - 2024-10-09
+
+### Added
+- Implemented frontend using React and Material-UI
+- Set up Redux for state management
+- Created basic PWA functionality
+- Implemented frontend routing
+- Added user profile management UI
+- Created meal planner interface
+- Implemented shopping list functionality
+- Added recipe search and viewing capability
+- Integrated frontend with backend API
+- Implemented basic offline functionality
+
+### Changed
+- Refactored backend to work with the new frontend
+- Updated API endpoints to match frontend requirements
+- Improved error handling and input validation
+
+### Fixed
+- Resolved CORS issues between frontend and backend
+- Fixed routing issues in the frontend application
 
 ## [0.3.0] - 2024-10-01
 

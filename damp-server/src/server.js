@@ -5,14 +5,29 @@ const cors = require('cors');
 const helmet = require('helmet');
 const { Pool } = require('pg');
 const Joi = require('joi');
+const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 
 const app = express();
 const port = process.env.PORT || 3000;
 
+const FRONTEND_URL_ = 'http://localhost:3001';
+
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: process.env.FRONTEND_URL,
+  credentials: true
+}));
 app.use(helmet());
 app.use(express.json());
+
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({
+    error: 'An unexpected error occurred',
+    message: process.env.NODE_ENV === 'production' ? null : err.message
+  });
+});
 
 // Database connection
 const pool = new Pool({
@@ -21,6 +36,17 @@ const pool = new Pool({
     rejectUnauthorized: false
   }
 });
+
+/* TODO: Once you have your SSL certificate and are ready for production, replace the above with this
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.NODE_ENV === 'production' ? {
+    rejectUnauthorized: true,
+    ca: fs.readFileSync('/path/to/server-ca.pem').toString(),
+    key: fs.readFileSync('/path/to/client-key.pem').toString(),
+    cert: fs.readFileSync('/path/to/client-cert.pem').toString(),
+  } : undefined
+});*/
 
 // Routes
 app.get('/', (req, res) => {
@@ -54,14 +80,147 @@ function validateFood(req, res, next) {
   next();
 }
 
+
+// TODO: Extend Joi validation to all endpoints
+/*
+const mealPlanSchema = Joi.object({
+  plan: Joi.object().required()
+});
+
+function validateMealPlan(req, res, next) {
+  const { error } = mealPlanSchema.validate(req.body);
+  if (error) return res.status(400).json({ error: error.details[0].message });
+  next();
+}
+
+app.post('/api/meal-plan', validateMealPlan, async (req, res) => {
+  // ...
+});*/
+
+// User registration
+app.post('/api/register', async (req, res) => {
+  try {
+    const { username, email, password } = req.body;
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const { rows } = await pool.query(
+      'INSERT INTO users (username, email, password) VALUES ($1, $2, $3) RETURNING id, username, email',
+      [username, email, hashedPassword]
+    );
+    res.status(201).json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred during registration' });
+  }
+});
+
+// User login
+app.post('/api/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const { rows } = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
+    if (rows.length === 0) return res.status(400).json({ error: 'Invalid email or password' });
+    
+    const validPassword = await bcrypt.compare(password, rows[0].password);
+    if (!validPassword) return res.status(400).json({ error: 'Invalid email or password' });
+
+    const token = jwt.sign({ userId: rows[0].id }, process.env.JWT_SECRET);
+    res.json({ token });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred during login' });
+  }
+});
+
 // Foods endpoint
 app.get('/api/foods', async (req, res) => {
   try {
-    const { rows } = await pool.query('SELECT * FROM Foods LIMIT 100');
-    res.json(rows);
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const offset = (page - 1) * limit;
+    const { rows, rowCount } = await pool.query('SELECT * FROM Foods LIMIT $1 OFFSET $2', [limit, offset]);
+    res.json({
+      foods: rows,
+      currentPage: page,
+      totalPages: Math.ceil(rowCount / limit)
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'An error occurred while fetching foods' });
+  }
+});
+
+// Meal Plan
+app.get('/api/meal-plan', async (req, res) => {
+  try {
+    const { rows } = await pool.query('SELECT * FROM meal_plans WHERE user_id = $1', [req.user.id]);
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while fetching meal plan' });
+  }
+});
+
+app.post('/api/meal-plan', async (req, res) => {
+  try {
+    const { plan } = req.body;
+    const { rows } = await pool.query(
+      'INSERT INTO meal_plans (user_id, plan) VALUES ($1, $2) RETURNING *',
+      [req.user.id, plan]
+    );
+    res.status(201).json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while creating meal plan' });
+  }
+});
+
+// Shopping List
+app.get('/api/shopping-list', async (req, res) => {
+  try {
+    const { rows } = await pool.query('SELECT * FROM shopping_lists WHERE user_id = $1', [req.user.id]);
+    res.json(rows);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while fetching shopping list' });
+  }
+});
+
+app.post('/api/shopping-list', async (req, res) => {
+  try {
+    const { items } = req.body;
+    const { rows } = await pool.query(
+      'INSERT INTO shopping_lists (user_id, items) VALUES ($1, $2) RETURNING *',
+      [req.user.id, items]
+    );
+    res.status(201).json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while creating shopping list' });
+  }
+});
+
+// User Profile
+app.get('/api/user-profile', async (req, res) => {
+  try {
+    const { rows } = await pool.query('SELECT id, username, email FROM users WHERE id = $1', [req.user.id]);
+    res.json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while fetching user profile' });
+  }
+});
+
+app.put('/api/user-profile', async (req, res) => {
+  try {
+    const { username, email } = req.body;
+    const { rows } = await pool.query(
+      'UPDATE users SET username = $1, email = $2 WHERE id = $3 RETURNING id, username, email',
+      [username, email, req.user.id]
+    );
+    res.json(rows[0]);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'An error occurred while updating user profile' });
   }
 });
 
