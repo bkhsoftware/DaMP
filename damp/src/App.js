@@ -1,17 +1,14 @@
 // src/App.js
 import React, { useState } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { Box, IconButton } from '@mui/material';
-import MenuIcon from '@mui/icons-material/Menu';
+import { Box, CssBaseline, ThemeProvider } from '@mui/material';
 import Header from './components/Layout/Header';
 import Footer from './components/Layout/Footer';
 import Sidebar from './components/Layout/Sidebar';
-import Home from './pages/Home';
-import MealPlanner from './pages/MealPlanner';
-import RecipeSearch from './pages/RecipeSearch';
-import ShoppingList from './pages/ShoppingList';
-import UserProfile from './pages/UserProfile';
-import ViewRecipe from './pages/ViewRecipe';
+import { routes, getRouteElement } from './routes';
+import RouteTransition from './components/RouteTransition';
+import NotFound from './pages/NotFound';
+import theme from './styles/theme';
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -21,32 +18,48 @@ function App() {
   };
 
   return (
-    <Router>
-      <Box sx={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
-        <Header />
-        <IconButton
-          color="inherit"
-          aria-label="open drawer"
-          onClick={toggleSidebar}
-          edge="start"
-          sx={{ m: 2 }}
-        >
-          <MenuIcon />
-        </IconButton>
-        <Sidebar open={sidebarOpen} onClose={toggleSidebar} />
-        <Box component="main" sx={{ flexGrow: 1, p: 3 }}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/meal-planner" element={<MealPlanner />} />
-            <Route path="/recipe-search" element={<RecipeSearch />} />
-            <Route path="/shopping-list" element={<ShoppingList />} />
-            <Route path="/profile" element={<UserProfile />} />
-            <Route path="/recipe/:id" element={<ViewRecipe />} />
-          </Routes>
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <Router>
+        <Box sx={{ 
+          display: 'flex', 
+          flexDirection: 'column', 
+          minHeight: '100vh',
+          bgcolor: 'background.default'
+        }}>
+          <Header onMenuClick={toggleSidebar} />
+          <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+          
+          <Box 
+            component="main" 
+            sx={{ 
+              flexGrow: 1, 
+              p: { xs: 2, sm: 3 },
+              mt: '64px', // Height of AppBar
+              width: '100%',
+              maxWidth: 'lg',
+              mx: 'auto'
+            }}
+          >
+            <RouteTransition>
+              <Routes>
+                {routes.map((route) => (
+                  <Route
+                    key={route.path}
+                    path={route.path}
+                    element={getRouteElement(route)}
+                  />
+                ))}
+                {/* 404 route must be last */}
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </RouteTransition>
+          </Box>
+          
+          <Footer />
         </Box>
-        <Footer />
-      </Box>
-    </Router>
+      </Router>
+    </ThemeProvider>
   );
 }
 

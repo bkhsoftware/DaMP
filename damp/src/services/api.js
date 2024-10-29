@@ -1,23 +1,50 @@
 // src/services/api.js
-import axios from 'axios';
+import { dbOperations } from '../db';
 
-const API_BASE_URL = process.env.REACT_APP_API_URL;
+// Replace HTTP requests with IndexedDB operations
+export const fetchRecipes = async () => {
+  const data = await dbOperations.getAllRecipes();
+  return { data };
+};
 
-const api = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
+export const fetchRecipeById = async (id) => {
+  const data = await dbOperations.getRecipeById(id);
+  return { data };
+};
 
-export const fetchRecipes = () => api.get('/recipes');
-export const fetchRecipeById = (id) => api.get(`/recipes/${id}`);
-export const fetchMealPlan = () => api.get('/meal-plan');
-export const fetchShoppingList = () => api.get('/shopping-list');
-export const fetchUserProfile = () => api.get('/user-profile');
+export const fetchMealPlan = async () => {
+  const data = await dbOperations.getMealPlan();
+  return { data: data[0] }; // Return first meal plan for now
+};
 
-export const updateMealPlan = (mealPlan) => api.put('/meal-plan', mealPlan);
-export const updateShoppingList = (shoppingList) => api.put('/shopping-list', shoppingList);
-export const updateUserProfile = (profile) => api.put('/user-profile', profile);
+export const updateMealPlan = async (mealPlan) => {
+  const data = await dbOperations.updateMealPlan(mealPlan);
+  return { data };
+};
 
-export default api;
+export const fetchUserProfile = async () => {
+  const data = await dbOperations.getUserProfile(1); // Default user ID
+  return { data };
+};
+
+export const updateUserProfile = async (profile) => {
+  const data = await dbOperations.updateUserProfile(profile);
+  return { data };
+};
+
+export const fetchShoppingList = async () => {
+  const data = await dbOperations.getShoppingList();
+  const shoppingList = data[0] || { items: [] };
+  return { data: shoppingList.items };
+};
+
+export const updateShoppingList = async (items) => {
+  const shoppingList = {
+    id: 1,
+    items: items,
+    updatedAt: new Date().toISOString()
+  };
+  const data = await dbOperations.updateShoppingList(shoppingList);
+  return { data: data.items };
+};
+
