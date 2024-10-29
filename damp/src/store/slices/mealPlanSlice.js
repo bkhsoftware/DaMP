@@ -1,48 +1,50 @@
 // src/store/slices/mealPlanSlice.js
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { fetchMealPlan, updateMealPlan } from '../../services/api';
+import { dbOperations } from '../../db';
 
-export const fetchMealPlanAsync = createAsyncThunk(
+export const fetchMealPlan = createAsyncThunk(
   'mealPlan/fetchMealPlan',
   async () => {
-    const response = await fetchMealPlan();
-    return response.data;
+    const mealPlan = await dbOperations.getMealPlan();
+    return mealPlan[0] || null;
   }
 );
 
-export const updateMealPlanAsync = createAsyncThunk(
+export const updateMealPlan = createAsyncThunk(
   'mealPlan/updateMealPlan',
   async (mealPlan) => {
-    const response = await updateMealPlan(mealPlan);
-    return response.data;
+    const updatedPlan = await dbOperations.updateMealPlan(mealPlan);
+    return updatedPlan;
   }
 );
 
 const mealPlanSlice = createSlice({
   name: 'mealPlan',
   initialState: {
-    plan: null,
+    currentPlan: null,
     status: 'idle',
-    error: null,
+    error: null
   },
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchMealPlanAsync.pending, (state) => {
+      .addCase(fetchMealPlan.pending, (state) => {
         state.status = 'loading';
       })
-      .addCase(fetchMealPlanAsync.fulfilled, (state, action) => {
+      .addCase(fetchMealPlan.fulfilled, (state, action) => {
         state.status = 'succeeded';
-        state.plan = action.payload;
+        state.currentPlan = action.payload;
+        state.error = null;
       })
-      .addCase(fetchMealPlanAsync.rejected, (state, action) => {
+      .addCase(fetchMealPlan.rejected, (state, action) => {
         state.status = 'failed';
         state.error = action.error.message;
       })
-      .addCase(updateMealPlanAsync.fulfilled, (state, action) => {
-        state.plan = action.payload;
+      .addCase(updateMealPlan.fulfilled, (state, action) => {
+        state.currentPlan = action.payload;
+        state.error = null;
       });
-  },
+  }
 });
 
 export default mealPlanSlice.reducer;

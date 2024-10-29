@@ -1,5 +1,5 @@
 // src/App.js
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import { Box, CssBaseline, ThemeProvider } from '@mui/material';
 import Header from './components/Layout/Header';
@@ -9,6 +9,7 @@ import { routes, getRouteElement } from './routes';
 import RouteTransition from './components/RouteTransition';
 import NotFound from './pages/NotFound';
 import theme from './styles/theme';
+import { initializeDatabase } from './db';
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -16,6 +17,10 @@ function App() {
   const toggleSidebar = () => {
     setSidebarOpen(!sidebarOpen);
   };
+
+  useEffect(() => {
+    initializeDatabase();
+  }, []);
 
   return (
     <ThemeProvider theme={theme}>
