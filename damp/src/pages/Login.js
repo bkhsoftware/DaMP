@@ -4,6 +4,7 @@ import { Container, Paper, Typography, TextField, Button, Box, Link, Alert, Circ
 import { Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { loginAsync, clearError } from '../store/slices/authSlice';
+import { testApiConfig } from '../utils/apiConfigTest';
 
 const Login = () => {
   const [formData, setFormData] = useState({
@@ -44,6 +45,10 @@ const Login = () => {
   const handleCloseSnackbar = () => {
     setShowSnackbar(false);
   };
+
+  useEffect(() => {
+    testApiConfig();
+  }, []);
 
   return (
     <Container maxWidth="sm">

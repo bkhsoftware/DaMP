@@ -52,6 +52,94 @@ DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provid
 - To run backend tests: `npm test` in the `/damp-server` directory
 - To run frontend tests: `npm test` in the `/damp` directory
 
+## File & folder structure
+.
+├── ARCHITECTURE.md
+├── CHANGELOG.md
+├── damp
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── public
+│   └── src
+│       ├── App.css
+│       ├── App.js
+│       ├── App.test.js
+│       ├── components
+│       │   ├── Layout
+│       │   │   ├── Footer.js
+│       │   │   ├── Header.js
+│       │   │   └── Sidebar.js
+│       │   ├── MealItem.js
+│       │   ├── PasswordStrength.js
+│       │   ├── ProtectedRoute.js
+│       │   ├── RecipeCard.js
+│       │   ├── RouteTransition.js
+│       │   └── VersionHistory.js
+│       ├── db
+│       │   └── index.js
+│       ├── index.css
+│       ├── index.js
+│       ├── logo.svg
+│       ├── pages
+│       │   ├── AboutFeedback.js
+│       │   ├── ForgotPassword.js
+│       │   ├── Home.js
+│       │   ├── Login.js
+│       │   ├── MealPlanner.js
+│       │   ├── NotFound.js
+│       │   ├── Nutrition.js
+│       │   ├── PrivacyPolicy.js
+│       │   ├── RecipeSearch.js
+│       │   ├── Register.js
+│       │   ├── Settings.js
+│       │   ├── ShoppingList.js
+│       │   ├── TermsOfService.js
+│       │   ├── UserProfile.js
+│       │   └── ViewRecipe.js
+│       ├── reportWebVitals.js
+│       ├── routes
+│       │   └── index.js
+│       ├── services
+│       │   ├── api.js
+│       │   └── authApi.js
+│       ├── service-worker.js
+│       ├── serviceWorkerRegistration.js
+│       ├── setupTests.js
+│       ├── store
+│       │   ├── index.js
+│       │   ├── slices
+│       │   │   ├── authSlice.js
+│       │   │   ├── mealPlanSlice.js
+│       │   │   ├── recipesSlice.js
+│       │   │   ├── shoppingListSlice.js
+│       │   │   └── userProfileSlice.js
+│       │   └── userSlice.js
+│       ├── styles
+│       │   └── theme.js
+│       └── utils
+│           └── errorHandler.js
+├── damp-server
+│   ├── create_tables.sql
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── scripts
+│   │   └── initDb.js
+│   └── src
+│       └── server.js
+├── docs
+│   ├── ADRs
+│   ├── architecture
+│   ├── database
+│   ├── design
+│   └── mockups
+├── eslintrc.js
+├── LICENSE
+├── README.md
+└── TODO
+
+24 directories, 148 files
+
+
 ## Usage
 
 For detailed usage instructions, please refer to the [User Guide](docs/user_guide.md).

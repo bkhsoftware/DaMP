@@ -1,7 +1,7 @@
 // src/services/authApi.js
 import axios from 'axios';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000/api';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3000';
 
 // Create axios instance with base configuration
 const authApi = axios.create({
@@ -23,24 +23,26 @@ authApi.interceptors.request.use((config) => {
 export const authService = {
   async login(credentials) {
     try {
-      const response = await authApi.post('/login', credentials);
+      const response = await authApi.post('/api/login', credentials); // Fixed endpoint
       if (response.data.token) {
         localStorage.setItem('authToken', response.data.token);
       }
       return response.data;
     } catch (error) {
+      console.log('Login error:', error.response || error);
       throw this.handleError(error);
     }
   },
 
   async register(userData) {
     try {
-      const response = await authApi.post('/register', userData);
+      const response = await authApi.post('/api/register', userData); // Fixed endpoint
       if (response.data.token) {
         localStorage.setItem('authToken', response.data.token);
       }
       return response.data;
     } catch (error) {
+      console.log('Registration error:', error.response || error);
       throw this.handleError(error);
     }
   },
@@ -52,7 +54,7 @@ export const authService = {
 
   async requestPasswordReset(email) {
     try {
-      const response = await authApi.post('/forgot-password', { email });
+      const response = await authApi.post('/api/forgot-password', { email }); // Fixed endpoint
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -61,7 +63,7 @@ export const authService = {
 
   async validateResetToken(token) {
     try {
-      const response = await authApi.get(`/reset-password/${token}/validate`);
+      const response = await authApi.get(`/api/reset-password/${token}/validate`); // Fixed endpoint
       return response.data;
     } catch (error) {
       throw this.handleError(error);
@@ -70,7 +72,7 @@ export const authService = {
 
   async resetPassword(token, newPassword) {
     try {
-      const response = await authApi.post(`/reset-password/${token}`, {
+      const response = await authApi.post(`/api/reset-password/${token}`, { // Fixed endpoint
         password: newPassword
       });
       return response.data;
@@ -81,20 +83,25 @@ export const authService = {
 
   handleError(error) {
     if (error.response) {
-      // Handle specific error cases
+      console.log('Error response:', error.response);
+      
       switch (error.response.status) {
         case 404:
           return new Error('Email not found');
         case 400:
-          return new Error(error.response.data.error || 'Invalid request');
+          return new Error(error.response.data.error || 'Invalid credentials');
         case 401:
-          return new Error('Invalid or expired reset token');
+          return new Error('Invalid or expired token');
+        case 500:
+          return new Error('Server error. Please try again later.');
         default:
           return new Error(error.response.data.error || 'An error occurred');
       }
     } else if (error.request) {
+      console.log('No response received:', error.request);
       return new Error('No response from server. Please try again.');
     }
+    console.log('Error:', error.message);
     return new Error('Request failed. Please try again.');
   }
 };

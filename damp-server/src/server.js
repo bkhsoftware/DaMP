@@ -16,10 +16,14 @@ const port = process.env.PORT || 3000;
 const FRONTEND_URL_ = 'http://localhost:3001';
 
 // Middleware
-app.use(cors({
-  origin: process.env.FRONTEND_URL,
-  credentials: true
-}));
+const corsOptions = {
+  origin: process.env.FRONTEND_URL || 'http://localhost:3001',
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+};
+
+app.use(cors(corsOptions));
 app.use(helmet());
 app.use(express.json());
 
@@ -50,6 +54,12 @@ const pool = new Pool({
   } : undefined
 });*/
 
+const debugLog = (message, data = {}) => {
+  if (process.env.NODE_ENV !== 'production') {
+    console.log(`[DEBUG] ${message}`, data);
+  }
+};
+
 // Routes
 app.get('/', (req, res) => {
   res.json({ message: 'Welcome to the DaMP API' });
@@ -61,9 +71,11 @@ app.get('/api/sync/version', (req, res) => {
   res.json({ version: '1.0', lastUpdated: new Date().toISOString() });
 });
 
-app.listen(port, () => {
-  console.log(`Server running on port ${port}`);
-});
+if (require.main === module) {
+  app.listen(port, () => {
+    console.log(`Server running on port ${port}`);
+  });
+}
 
 const foodSchema = Joi.object({
   fdc_id: Joi.number().integer().optional(),
@@ -118,17 +130,48 @@ app.post('/api/register', async (req, res) => {
 // User login
 app.post('/api/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
-    const { rows } = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
-    if (rows.length === 0) return res.status(400).json({ error: 'Invalid email or password' });
+    debugLog('Login attempt', { email: req.body.email });
     
+    const { email, password } = req.body;
+    
+    // Log the query we're about to execute
+    debugLog('Executing user query', { email });
+    
+    const { rows } = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
+    debugLog('Query results', { rowCount: rows.length });
+    
+    if (rows.length === 0) {
+      debugLog('No user found with email', { email });
+      return res.status(400).json({ error: 'Invalid email or password' });
+    }
+    
+    debugLog('User found, comparing passwords');
     const validPassword = await bcrypt.compare(password, rows[0].password);
-    if (!validPassword) return res.status(400).json({ error: 'Invalid email or password' });
+    debugLog('Password comparison result', { validPassword });
+    
+    if (!validPassword) {
+      debugLog('Invalid password');
+      return res.status(400).json({ error: 'Invalid email or password' });
+    }
 
-    const token = jwt.sign({ userId: rows[0].id }, process.env.JWT_SECRET);
-    res.json({ token });
+    const token = jwt.sign(
+      { userId: rows[0].id },
+      process.env.JWT_SECRET,
+      { expiresIn: '24h' }
+    );
+    debugLog('Login successful, token generated');
+
+    res.json({ 
+      token,
+      user: {
+        id: rows[0].id,
+        username: rows[0].username,
+        email: rows[0].email
+      }
+    });
   } catch (err) {
-    console.error(err);
+    debugLog('Login error:', err);
+    console.error('Login error:', err);
     res.status(500).json({ error: 'An error occurred during login' });
   }
 });
@@ -612,3 +655,5 @@ app.use((err, req, res, next) => {
     message: process.env.NODE_ENV === 'production' ? null : err.message
   });
 });
+
+module.exports = app;
