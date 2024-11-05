@@ -1,5 +1,6 @@
 // src/pages/RecipeSearch.js
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { 
   Grid, 
   TextField, 
@@ -17,13 +18,14 @@ import {
   InputAdornment,
   IconButton
 } from '@mui/material';
-import { Search, Clear } from '@mui/icons-material';
+import { Search, Clear, Add } from '@mui/icons-material';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchRecipesAsync } from '../store/slices/recipesSlice';
 import RecipeCard from '../components/RecipeCard';
 import { useTheme } from '@mui/material/styles';
 
 const RecipeSearch = () => {
+  const navigate = useNavigate();
   const theme = useTheme();
   const dispatch = useDispatch();
   const { list: recipes, status, error } = useSelector((state) => state.recipes);
@@ -82,6 +84,18 @@ const RecipeSearch = () => {
   return (
     <Grid container spacing={3}>
       {/* Search Bar */}
+      <Grid item xs={12}>
+        <Box display="flex" justifyContent="space-between" alignItems="center">
+          <Typography variant="h5">Recipes</Typography>
+          <Button
+            variant="contained"
+            startIcon={<Add />}
+            onClick={() => navigate('/recipes/new')}
+          >
+            Create Recipe
+          </Button>
+        </Box>
+      </Grid>
       <Grid item xs={12}>
         <TextField
           fullWidth

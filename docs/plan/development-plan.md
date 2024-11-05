@@ -11,9 +11,9 @@ Phase 1: Project Setup and Core PWA Development
    - [x] Configure ESLint and Prettier for code quality
 
 2. Basic PWA Functionality
-   - [ ] Implement the service worker for offline capability
+   - [x] Implement the service worker for offline capability
    - [ ] Set up app manifest for installability
-   - [ ] Configure caching strategies for static assets
+   - [x] Configure caching strategies for static assets
 
 3. User Interface Framework
    - [x] Choose and set up a UI component library (e.g., Material-UI)
@@ -71,7 +71,7 @@ Phase 1: Project Setup and Core PWA Development
    - [ ] Deploy to a hosting service
 
 14. Additional features:
-   - [ ] Implement recipe creation and editing
+   - [x] Implement recipe creation and editing
    - [ ] Add nutritional information calculation
    - [ ] Implement meal plan generation algorithm
 
@@ -81,9 +81,9 @@ Phase 1: Project Setup and Core PWA Development
    - [ ] Implement basic CRUD operations for local data
 
 16. API Integration
-   - [ ] Set up Axios or Fetch for API calls
-   - [ ] Create API service functions to interact with the backend
-   - [ ] Implement error handling for API calls
+   - [x] Set up Axios or Fetch for API calls
+   - [x] Create API service functions to interact with the backend
+   - [x] Implement error handling for API calls
 
 17. Basic Components
    - [ ] Create reusable UI components (buttons, inputs, cards, etc.)

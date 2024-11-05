@@ -22,6 +22,9 @@ DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provid
 - Frontend built with React and Material-UI (MUI)
 - State management implemented with Redux Toolkit
 - Basic PWA functionality implemented
+- IndexedDB implementation with Dexie.js for offline data storage ✨
+- Transaction support for reliable data operations ✨
+- Comprehensive error handling for database operations ✨
 
 ## Features
 
@@ -53,7 +56,7 @@ DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provid
 - To run frontend tests: `npm test` in the `/damp` directory
 
 ## File & folder structure
-.
+DaMP
 ├── ARCHITECTURE.md
 ├── CHANGELOG.md
 ├── damp
@@ -65,6 +68,7 @@ DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provid
 │       ├── App.js
 │       ├── App.test.js
 │       ├── components
+│       │   ├── DailyNutritionSummary.js
 │       │   ├── Layout
 │       │   │   ├── Footer.js
 │       │   │   ├── Header.js
@@ -116,29 +120,36 @@ DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provid
 │       │   └── userSlice.js
 │       ├── styles
 │       │   └── theme.js
-│       └── utils
-│           └── errorHandler.js
+│       ├── utils
+│       │   ├── apiConfigTest.js
+│       │   └── errorHandler.js
+│       └── workers
+│           └── mealPlannerWorker.js
 ├── damp-server
 │   ├── create_tables.sql
 │   ├── package.json
 │   ├── package-lock.json
 │   ├── scripts
-│   │   └── initDb.js
-│   └── src
-│       └── server.js
+│   │   ├── generateSecret.js
+│   │   ├── initDb.js
+│   │   ├── init.sql
+│   │   ├── test-endpoints.js
+│   │   └── test-login.js
+│   ├── src
+│   │   └── server.js
+│   └── tests
+│       └── auth.test.js
 ├── docs
 │   ├── ADRs
 │   ├── architecture
 │   ├── database
 │   ├── design
-│   └── mockups
+│   ├── mockups
+│   └── plan
 ├── eslintrc.js
 ├── LICENSE
 ├── README.md
 └── TODO
-
-24 directories, 148 files
-
 
 ## Usage
 

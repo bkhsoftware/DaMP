@@ -3,11 +3,14 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { Card, CardContent, CardMedia, Typography, List, ListItem, Divider, Rating, Box, TextField, Button, Chip, CircularProgress, Paper, Grid, IconButton, useTheme } from '@mui/material';
+import { ArrowBack } from '@mui/icons-material';
 import { Timer, Restaurant, LocalDining, Favorite, FavoriteBorder, Share, Print, ShoppingCart } from '@mui/icons-material';
 import { fetchRecipeByIdAsync } from '../store/slices/recipesSlice';
+import { useNavigate } from 'react-router-dom';
 
 const ViewRecipe = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const theme = useTheme();
   const { currentRecipe, status, error } = useSelector((state) => state.recipes);
@@ -36,6 +39,10 @@ const ViewRecipe = () => {
     // Implement review submission
     console.log('Submit review:', newReview);
     setNewReview({ rating: 0, comment: '' });
+  };
+
+  const handleClose = () => {
+    navigate('/recipes');
   };
 
   if (status === 'loading') {
@@ -104,6 +111,13 @@ const ViewRecipe = () => {
           <CardContent>
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
               <Typography variant="h4" component="h1">{recipe.title}</Typography>
+              <Button
+                onClick={handleClose}
+                startIcon={<ArrowBack />}
+                sx={{ mb: 2 }}
+              >
+                Back to Recipes
+              </Button>
               <Box>
                 <IconButton onClick={() => setIsFavorite(!isFavorite)}>
                   {isFavorite ? <Favorite color="error" /> : <FavoriteBorder />}

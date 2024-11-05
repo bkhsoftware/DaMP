@@ -2,6 +2,24 @@
 
 All notable changes to the DaMP project will be documented in this file.
 
+## [0.5.0] - 2024-10-15
+
+### Added
+- Implemented IndexedDB with Dexie.js for local data storage
+- Created database schema for offline-first functionality
+- Added comprehensive error handling for database operations
+- Implemented transaction support for data operations
+- Added data models for MealPlan, Recipe, and ShoppingList
+
+### Changed
+- Refactored database operations to use consistent error handling pattern
+- Updated database initialization process for better reliability
+- Improved sync queue mechanism for offline operations
+
+### Fixed
+- Resolved IndexedDB initialization issues
+- Fixed transaction handling in database operations
+
 ## [0.4.0] - 2024-10-09
 
 ### Added

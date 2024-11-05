@@ -1,350 +1,416 @@
 // src/db/index.js
 import Dexie from 'dexie';
 
-export const db = new Dexie('DaMPDatabase');
+// Class definitions for our models
+class MealPlan {
+  constructor(data) {
+    Object.assign(this, data);
+    this.createdAt = this.createdAt || new Date();
+    this.updatedAt = new Date();
+  }
 
-// Define database schema
-db.version(1).stores({
-  recipes: '++id, name, category, cuisine',
-  mealPlans: 'date, userId',
-  shoppingLists: '++id, userId, mealPlanId',
-  userProfiles: '++id, email',
-  foods: '++id, name, category',
-  nutrients: '++id, foodId, name, amount, unit',
-  categories: '++id, name',
-  nutritionGoals: 'userId, dailyCalories, protein, carbs, fat',
-  userDietaryPreferences: 'userId, restrictions, allergies'
-});
-
-// Add some initial data for testing
-const sampleData = {
-  recipes: [
-    {
-      id: 1,
-      name: 'Vegetarian Pasta',
-      category: 'dinner',
-      cuisine: 'italian',
-      ingredients: ['pasta', 'tomatoes', 'basil'],
-      instructions: 'Cook pasta, add sauce',
-      preparationTime: 20,
-      servings: 4
-    },
-    {
-      id: 2,
-      name: 'Breakfast Oatmeal',
-      category: 'breakfast',
-      cuisine: 'international',
-      ingredients: ['oats', 'milk', 'honey'],
-      instructions: 'Cook oats with milk, add honey',
-      preparationTime: 10,
-      servings: 1
-    }
-  ],
-  mealPlans: [
-    {
-      id: 1,
-      date: new Date().toISOString(),
-      meals: {
-        breakfast: { recipeId: 2, name: 'Breakfast Oatmeal' },
-        lunch: { recipeId: 1, name: 'Vegetarian Pasta' },
-        dinner: { recipeId: 1, name: 'Vegetarian Pasta' }
-      }
-    }
-  ],
-  shoppingLists: [
-    {
-      id: 1,
-      items: [
-        { id: 1, name: 'Pasta', quantity: '500g', category: 'Grains', checked: false },
-        { id: 2, name: 'Tomatoes', quantity: '4', category: 'Vegetables', checked: false },
-        { id: 3, name: 'Basil', quantity: '1 bunch', category: 'Herbs', checked: false },
-        { id: 4, name: 'Milk', quantity: '1L', category: 'Dairy', checked: false }
-      ],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    }
-  ],
-  foods: [
-    {
-      id: 1,
-      name: 'Chicken Breast',
-      category: 'protein',
-      tags: ['meat', 'lean protein'],
-      servingSize: '100g',
-      nutrition: {
-        calories: 165,
-        protein: 31,
-        carbs: 0,
-        fat: 3.6
-      }
-    },
-    {
-      id: 2,
-      name: 'Brown Rice',
-      category: 'grains',
-      tags: ['grain', 'carb', 'fiber'],
-      servingSize: '100g',
-      nutrition: {
-        calories: 111,
-        protein: 2.6,
-        carbs: 23,
-        fat: 0.9
-      }
-    },
-    {
-      id: 3,
-      name: 'Broccoli',
-      category: 'vegetables',
-      tags: ['vegetable', 'fiber', 'vitamin-c'],
-      servingSize: '100g',
-      nutrition: {
-        calories: 34,
-        protein: 2.8,
-        carbs: 7,
-        fat: 0.4
-      }
-    }
-  ],
-  
-  nutritionGoals: [
-    {
-      userId: 1,
-      dailyCalories: 2000,
-      protein: 150,
-      carbs: 200,
-      fat: 67
-    }
-  ],
-  
-  userDietaryPreferences: [
-    {
-      userId: 1,
-      restrictions: ['none'],
-      allergies: ['none']
-    }
-  ]
-};
-
-// Function to initialize the database with sample data
-export async function initializeDatabase() {
-  try {
-    // Check multiple collections to see if initialization is needed
-    const [foodCount, recipeCount, goalsCount] = await Promise.all([
-      db.foods.count(),
-      db.recipes.count(),
-      db.nutritionGoals.count()
-    ]);
-    
-    if (foodCount === 0 && recipeCount === 0 && goalsCount === 0) {
-      await db.transaction('rw', 
-        [db.recipes, db.mealPlans, db.shoppingLists, db.foods, 
-         db.nutritionGoals, db.userDietaryPreferences],
-        async () => {
-          // Clear any existing data first
-          await Promise.all([
-            db.recipes.clear(),
-            db.mealPlans.clear(),
-            db.shoppingLists.clear(),
-            db.foods.clear(),
-            db.nutritionGoals.clear(),
-            db.userDietaryPreferences.clear()
-          ]);
-
-          // Insert recipes without IDs to let them auto-increment
-          const recipes = sampleData.recipes.map(({ id, ...recipe }) => recipe);
-          await db.recipes.bulkAdd(recipes);
-
-          // Insert foods without IDs
-          const foods = sampleData.foods.map(({ id, ...food }) => food);
-          await db.foods.bulkAdd(foods);
-
-          // Insert shopping lists without IDs
-          const shoppingLists = sampleData.shoppingLists.map(({ id, ...list }) => list);
-          await db.shoppingLists.bulkAdd(shoppingLists);
-
-          // Add nutrition goals
-          await db.nutritionGoals.bulkAdd(sampleData.nutritionGoals);
-
-          // Add dietary preferences
-          await db.userDietaryPreferences.bulkAdd(sampleData.userDietaryPreferences);
-
-          console.log('Sample data loaded successfully');
-        }
-      ).catch(error => {
-        console.warn('Transaction failed, but the error was caught:', error);
-        // Individual error handling could go here
-      });
-    } else {
-      console.log('Database already contains data');
-    }
-  } catch (error) {
-    console.error('Error initializing database:', error);
-    // Log error but don't throw it to prevent app from crashing
+  static calculateNutrition(meals) {
+    return {
+      calories: 0,
+      protein: 0,
+      carbs: 0,
+      fat: 0
+    };
   }
 }
 
-// Helper functions for database operations
+class Recipe {
+  constructor(data) {
+    Object.assign(this, data);
+    this.createdAt = this.createdAt || new Date();
+    this.updatedAt = new Date();
+  }
+
+  calculateNutrition() {
+    return {
+      calories: 0,
+      protein: 0,
+      carbs: 0,
+      fat: 0
+    };
+  }
+}
+
+class ShoppingList {
+  constructor(data) {
+    Object.assign(this, data);
+    this.createdAt = this.createdAt || new Date();
+    this.updatedAt = new Date();
+    this.items = this.items || [];
+  }
+
+  addItem(item) {
+    this.items.push(item);
+    this.updatedAt = new Date();
+  }
+
+  removeItem(itemId) {
+    this.items = this.items.filter(item => item.id !== itemId);
+    this.updatedAt = new Date();
+  }
+}
+
+export class DaMPDatabase extends Dexie {
+  // Add tables as properties
+  mealPlans;
+  recipes;
+  shoppingLists;
+  userProfiles;
+  foods;
+  nutritionGoals;
+  dietaryPreferences;
+  syncQueue;
+  offlineActions;
+
+  constructor() {
+    super('DaMPDatabase');
+    
+    // Define tables and indexes
+    this.version(1).stores({
+      userProfiles: '++id, email',
+      mealPlans: '++id, userId, startDate, endDate',
+      recipes: '++id, name, category, cuisine, userId, createdAt',
+      foods: '++id, name, category, tags, servingSize',
+      shoppingLists: '++id, userId, mealPlanId, createdAt',
+      nutritionGoals: 'userId',
+      dietaryPreferences: 'userId',
+      syncQueue: '++id, type, data, timestamp',
+      offlineActions: '++id, action, entityType, entityId, data, timestamp'
+    });
+
+    // Define class mappings
+    this.mealPlans = this.table('mealPlans');
+    this.recipes = this.table('recipes');
+    this.shoppingLists = this.table('shoppingLists');
+
+    // Map classes after defining the tables
+    this.mealPlans.mapToClass(MealPlan);
+    this.recipes.mapToClass(Recipe);
+    this.shoppingLists.mapToClass(ShoppingList);
+  }
+}
+
+// Initialize the database
+export const initializeDatabase = async () => {
+  try {
+    // Delete existing database first (during development)
+    await Dexie.delete('DaMPDatabase');
+    
+    // Create and open new database
+    const db = new DaMPDatabase();
+    await db.open();
+    console.log('Database initialized successfully');
+    return true;
+  } catch (error) {
+    console.error('Failed to initialize database:', error);
+    throw error;
+  }
+};
+
+// Create database instance
+export const db = new DaMPDatabase();
+
+// Database operations
 export const dbOperations = {
-  // Recipes
-  async getAllRecipes() {
-    return await db.recipes.toArray();
-  },
-  
-  async getRecipeById(id) {
-    return await db.recipes.get(id);
-  },
-  
-  async addRecipe(recipe) {
-    return await db.recipes.add(recipe);
-  },
+  // Recipe operations
+  recipes: {
+    async add(recipe) {
+      try {
+        const id = await db.transaction('rw', db.recipes, async () => {
+          return await db.recipes.add(new Recipe(recipe));
+        });
+        const newRecipe = await db.recipes.get(id);
+        return { success: true, data: newRecipe };
+      } catch (error) {
+        console.error('Failed to add recipe:', error);
+        return { success: false, error };
+      }
+    },
 
-  // Meal Plans
-  async getMealPlan() {
-    try {
-      const today = new Date().toISOString().split('T')[0];
-      const mealPlan = await db.mealPlans.get(today);
-      return mealPlan ? [mealPlan] : [];
-    } catch (error) {
-      console.error('Error getting meal plan:', error);
-      throw error;
+    async update(id, recipe) {
+      try {
+        await db.transaction('rw', db.recipes, async () => {
+          await db.recipes.update(id, { ...recipe, updatedAt: new Date() });
+        });
+        const updatedRecipe = await db.recipes.get(id);
+        return { success: true, data: updatedRecipe };
+      } catch (error) {
+        console.error('Failed to update recipe:', error);
+        return { success: false, error };
+      }
+    },
+
+    async delete(id) {
+      try {
+        await db.transaction('rw', db.recipes, async () => {
+          await db.recipes.delete(id);
+        });
+        return { success: true };
+      } catch (error) {
+        console.error('Failed to delete recipe:', error);
+        return { success: false, error };
+      }
+    },
+
+    async getById(id) {
+      try {
+        const recipe = await db.recipes.get(id);
+        return { success: true, data: recipe };
+      } catch (error) {
+        console.error('Failed to get recipe:', error);
+        return { success: false, error };
+      }
+    },
+
+    async getAll(filters = {}) {
+      try {
+        let query = db.recipes.orderBy('createdAt');
+        
+        if (filters.category) {
+          query = query.filter(recipe => recipe.category === filters.category);
+        }
+        if (filters.cuisine) {
+          query = query.filter(recipe => recipe.cuisine === filters.cuisine);
+        }
+        
+        const recipes = await query.toArray();
+        return { success: true, data: recipes };
+      } catch (error) {
+        console.error('Failed to get recipes:', error);
+        return { success: false, error };
+      }
+    },
+
+    async search(term) {
+      try {
+        const recipes = await db.recipes
+          .filter(recipe => 
+            recipe.name.toLowerCase().includes(term.toLowerCase()) ||
+            recipe.tags.some(tag => tag.toLowerCase().includes(term.toLowerCase()))
+          )
+          .toArray();
+        return { success: true, data: recipes };
+      } catch (error) {
+        console.error('Failed to search recipes:', error);
+        return { success: false, error };
+      }
     }
   },
 
-  async updateMealPlan(mealPlan) {
-    try {
-      const today = new Date().toISOString().split('T')[0];
-      await db.mealPlans.put({
-        ...mealPlan,
-        date: today,
-        userId: 1,
-        updatedAt: new Date().toISOString()
-      });
-      return mealPlan;
-    } catch (error) {
-      console.error('Error updating meal plan:', error);
-      throw error;
-    }
-  },
+  // Meal Plan operations
+  mealPlans: {
+    async add(mealPlan) {
+      try {
+        const id = await db.transaction('rw', db.mealPlans, async () => {
+          return await db.mealPlans.add(new MealPlan(mealPlan));
+        });
+        const newMealPlan = await db.mealPlans.get(id);
+        return { success: true, data: newMealPlan };
+      } catch (error) {
+        console.error('Failed to add meal plan:', error);
+        return { success: false, error };
+      }
+    },
 
-  // User Profile
-  async getUserProfile(id) {
-    return await db.userProfiles.get(id);
-  },
-  
-  async updateUserProfile(profile) {
-    if (profile.id) {
-      await db.userProfiles.put(profile);
-    } else {
-      await db.userProfiles.add(profile);
+    async update(id, mealPlan) {
+      try {
+        await db.transaction('rw', db.mealPlans, async () => {
+          await db.mealPlans.update(id, { ...mealPlan, updatedAt: new Date() });
+        });
+        const updatedMealPlan = await db.mealPlans.get(id);
+        return { success: true, data: updatedMealPlan };
+      } catch (error) {
+        console.error('Failed to update meal plan:', error);
+        return { success: false, error };
+      }
+    },
+
+    async getByDateRange(startDate, endDate) {
+      try {
+        const plans = await db.mealPlans
+          .where('startDate')
+          .between(startDate, endDate)
+          .toArray();
+        return { success: true, data: plans };
+      } catch (error) {
+        console.error('Failed to get meal plans by date range:', error);
+        return { success: false, error };
+      }
+    },
+
+    async getCurrentPlan() {
+      try {
+        const today = new Date();
+        const plan = await db.mealPlans
+          .where('startDate')
+          .belowOrEqual(today)
+          .and(plan => plan.endDate >= today)
+          .first();
+        return { success: true, data: plan };
+      } catch (error) {
+        console.error('Failed to get current meal plan:', error);
+        return { success: false, error };
+      }
     }
-    return profile;
   },
 
   // Shopping List operations
-  async getShoppingList() {
-    const lists = await db.shoppingLists.toArray();
-    return lists;
-  },
-  
-  async getShoppingListById(id) {
-    return await db.shoppingLists.get(id);
-  },
-  
-  async updateShoppingList(shoppingList) {
-    if (shoppingList.id) {
-      await db.shoppingLists.put(shoppingList);
-    } else {
-      await db.shoppingLists.add(shoppingList);
-    }
-    return shoppingList;
-  },
-  
-  async deleteShoppingList(id) {
-    await db.shoppingLists.delete(id);
-  },
-
-  // New nutrition-related operations
-  async getAllFoodsWithNutrition() {
-    return await db.foods.toArray();
-  },
-
-  async getFoodsByCategory(category) {
-    return await db.foods.where('category').equals(category).toArray();
-  },
-
-  async searchFoodsByTags(tags) {
-    return await db.foods.filter(food => 
-      tags.some(tag => food.tags.includes(tag))
-    ).toArray();
-  },
-
-  async getUserNutritionGoals(userId) {
-    return await db.nutritionGoals.get(userId);
-  },
-
-  async updateUserNutritionGoals(userId, goals) {
-    return await db.nutritionGoals.put({
-      userId,
-      ...goals
-    });
-  },
-
-  async getUserDietaryPreferences(userId) {
-    return await db.userDietaryPreferences.get(userId);
-  },
-
-  async updateUserDietaryPreferences(userId, preferences) {
-    return await db.userDietaryPreferences.put({
-      userId,
-      ...preferences
-    });
-  },
-
-  async saveMealPlanWithNutrition(mealPlan) {
-    try {
-      const today = new Date().toISOString().split('T')[0]; // Get just the date part
-      
-      // Prepare the meal plan object
-      const mealPlanToSave = {
-        ...mealPlan,
-        date: today,
-        userId: 1, // Default user ID
-        updatedAt: new Date().toISOString()
-      };
-
-      // Try to get existing meal plan for today
-      const existingPlan = await db.mealPlans.get(today);
-
-      if (existingPlan) {
-        // Update existing plan
-        await db.mealPlans.put(mealPlanToSave);
-      } else {
-        // Add new plan
-        await db.mealPlans.add(mealPlanToSave);
+  shoppingLists: {
+    async add(list) {
+      try {
+        const id = await db.transaction('rw', db.shoppingLists, async () => {
+          return await db.shoppingLists.add(new ShoppingList(list));
+        });
+        const newList = await db.shoppingLists.get(id);
+        return { success: true, data: newList };
+      } catch (error) {
+        console.error('Failed to add shopping list:', error);
+        return { success: false, error };
       }
+    },
 
-      return today;
-    } catch (error) {
-      console.error('Error saving meal plan:', error);
-      throw error;
+    async update(id, list) {
+      try {
+        await db.transaction('rw', db.shoppingLists, async () => {
+          await db.shoppingLists.update(id, { ...list, updatedAt: new Date() });
+        });
+        const updatedList = await db.shoppingLists.get(id);
+        return { success: true, data: updatedList };
+      } catch (error) {
+        console.error('Failed to update shopping list:', error);
+        return { success: false, error };
+      }
+    },
+
+    async getCurrent() {
+      try {
+        const list = await db.shoppingLists
+          .orderBy('createdAt')
+          .last();
+        return { success: true, data: list };
+      } catch (error) {
+        console.error('Failed to get current shopping list:', error);
+        return { success: false, error };
+      }
     }
   },
 
-  async getMealPlanWithNutrition(mealPlanId) {
-    const mealPlan = await db.mealPlans.get(mealPlanId);
-    if (!mealPlan) return null;
+  // User Profile operations
+  userProfiles: {
+    async getOrCreate(userId) {
+      try {
+        let profile = await db.userProfiles.get(userId);
+        if (!profile) {
+          const id = await db.transaction('rw', db.userProfiles, async () => {
+            return await db.userProfiles.add({
+              userId,
+              createdAt: new Date(),
+              updatedAt: new Date()
+            });
+          });
+          profile = await db.userProfiles.get(id);
+        }
+        return { success: true, data: profile };
+      } catch (error) {
+        console.error('Failed to get or create user profile:', error);
+        return { success: false, error };
+      }
+    },
 
-    const nutrition = await db.mealNutrition
-      .where('mealPlanId')
-      .equals(mealPlanId)
-      .toArray();
+    async update(userId, data) {
+      try {
+        await db.transaction('rw', db.userProfiles, async () => {
+          await db.userProfiles.update(userId, { ...data, updatedAt: new Date() });
+        });
+        const updatedProfile = await db.userProfiles.get(userId);
+        return { success: true, data: updatedProfile };
+      } catch (error) {
+        console.error('Failed to update user profile:', error);
+        return { success: false, error };
+      }
+    }
+  },
 
-    return {
-      ...mealPlan,
-      nutrition: nutrition.reduce((acc, meal) => ({
-        ...acc,
-        [meal.mealType]: meal
-      }), {})
-    };
+  // Offline handling
+  offline: {
+    async queueAction(action, entityType, entityId, data) {
+      try {
+        const id = await db.offlineActions.add({
+          action,
+          entityType,
+          entityId,
+          data,
+          timestamp: new Date()
+        });
+        return { success: true, data: { id } };
+      } catch (error) {
+        console.error('Failed to queue offline action:', error);
+        return { success: false, error };
+      }
+    },
+
+    async getQueuedActions() {
+      try {
+        const actions = await db.offlineActions.toArray();
+        return { success: true, data: actions };
+      } catch (error) {
+        console.error('Failed to get queued actions:', error);
+        return { success: false, error };
+      }
+    },
+
+    async clearAction(id) {
+      try {
+        await db.offlineActions.delete(id);
+        return { success: true };
+      } catch (error) {
+        console.error('Failed to clear offline action:', error);
+        return { success: false, error };
+      }
+    }
+  },
+
+  // Sync operations
+  sync: {
+    async addToQueue(type, data) {
+      try {
+        const id = await db.syncQueue.add({
+          type,
+          data,
+          timestamp: new Date()
+        });
+        return { success: true, data: { id } };
+      } catch (error) {
+        console.error('Failed to add to sync queue:', error);
+        return { success: false, error };
+      }
+    },
+
+    async getSyncQueue() {
+      try {
+        const queue = await db.syncQueue.toArray();
+        return { success: true, data: queue };
+      } catch (error) {
+        console.error('Failed to get sync queue:', error);
+        return { success: false, error };
+      }
+    },
+
+    async clearSyncItem(id) {
+      try {
+        await db.syncQueue.delete(id);
+        return { success: true };
+      } catch (error) {
+        console.error('Failed to clear sync item:', error);
+        return { success: false, error };
+      }
+    }
   }
 };
+
+

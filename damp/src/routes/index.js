@@ -5,6 +5,8 @@ import RecipeSearch from '../pages/RecipeSearch';
 import ShoppingList from '../pages/ShoppingList';
 import UserProfile from '../pages/UserProfile';
 import ViewRecipe from '../pages/ViewRecipe';
+import CreateRecipe from '../pages/CreateRecipe';
+import EditRecipe from '../pages/EditRecipe';
 import Settings from '../pages/Settings';
 import Nutrition from '../pages/Nutrition';
 import AboutFeedback from '../pages/AboutFeedback';
@@ -73,6 +75,18 @@ export const routes = [
   {
     path: '/recipe/:id',
     component: ViewRecipe,
+    protected: true,
+    section: 'recipes'
+  },
+  {
+    path: '/recipes/new',
+    component: CreateRecipe,
+    protected: true,
+    section: 'recipes'
+  },
+  {
+    path: '/recipes/edit/:id',
+    component: EditRecipe,
     protected: true,
     section: 'recipes'
   },

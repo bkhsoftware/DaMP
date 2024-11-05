@@ -12,6 +12,27 @@ export const fetchRecipeById = async (id) => {
   return { data };
 };
 
+export const createRecipe = async (recipeData) => {
+  try {
+    await dbOperations.addRecipe(recipeData);
+    return { data: recipeData };
+  } catch (error) {
+    console.error('Error creating recipe:', error);
+    throw error;
+  }
+};
+
+export const updateRecipe = async (id, recipeData) => {
+  try {
+    const updatedRecipe = { ...recipeData, id };
+    await dbOperations.updateRecipe(updatedRecipe);
+    return { data: updatedRecipe };
+  } catch (error) {
+    console.error('Error updating recipe:', error);
+    throw error;
+  }
+};
+
 export const fetchMealPlan = async () => {
   const data = await dbOperations.getMealPlan();
   return { data: data[0] }; // Return first meal plan for now

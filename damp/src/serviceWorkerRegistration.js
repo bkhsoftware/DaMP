@@ -1,3 +1,52 @@
+// src/serviceWorkerRegistration.js
+import { Snackbar } from '@mui/material';
+import React from 'react';
+import { Button } from '@mui/material';
+
+const ServiceWorkerWrapper = () => {
+  const [showReload, setShowReload] = React.useState(false);
+  const [waitingWorker, setWaitingWorker] = React.useState(null);
+
+  const onSWUpdate = (registration) => {
+    setShowReload(true);
+    setWaitingWorker(registration.waiting);
+  };
+
+  const reloadPage = () => {
+    waitingWorker?.postMessage({ type: 'SKIP_WAITING' });
+    setShowReload(false);
+    window.location.reload();
+  };
+
+  React.useEffect(() => {
+    if ('serviceWorker' in navigator) {
+      register({
+        onUpdate: onSWUpdate,
+      });
+    }
+  }, []);
+
+  return (
+    <Snackbar
+      open={showReload}
+      message="A new version is available!"
+      onClick={reloadPage}
+      anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      action={
+        <Button
+          color="secondary"
+          size="small"
+          onClick={reloadPage}
+        >
+          Reload
+        </Button>
+      }
+    />
+  );
+};
+
+export default ServiceWorkerWrapper;
+
 // This optional code is used to register a service worker.
 // register() is not called by default.
 
