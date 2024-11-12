@@ -1,31 +1,116 @@
 // src/pages/ShoppingList.js
-import React, { useState } from 'react';
-import { Box, Paper, Typography, List, ListItem, ListItemIcon, ListItemText, ListItemSecondaryAction, Checkbox, IconButton, Button, TextField, Dialog, DialogTitle, DialogContent, DialogActions, FormControl, InputLabel, Select, MenuItem, Grid, Divider, useTheme } from '@mui/material';
-import { Delete, Edit, Add, Share, Print, Sort, FilterList } from '@mui/icons-material';
+import React, { useState, useEffect } from 'react';
+import { 
+  Box, 
+  Paper, 
+  Typography, 
+  List, 
+  ListItem, 
+  ListItemIcon, 
+  ListItemText, 
+  ListItemSecondaryAction, 
+  Checkbox, 
+  IconButton, 
+  Button, 
+  TextField, 
+  Dialog, 
+  DialogTitle, 
+  DialogContent, 
+  DialogActions, 
+  FormControl, 
+  InputLabel, 
+  Select, 
+  MenuItem, 
+  Grid, 
+  Divider, 
+  useTheme,
+  Chip,
+  Alert,
+  Snackbar,
+} from '@mui/material';
+import { 
+  Delete, 
+  Edit, 
+  Add, 
+  Share, 
+  Print, 
+  Sort, 
+  FilterList,
+  SaveAlt,
+  Refresh,
+} from '@mui/icons-material';
+import { useSelector } from 'react-redux';
 
 const categories = [
   'Fruits',
   'Vegetables',
   'Dairy',
-  'Meat',
+  'Meat & Seafood',
+  'Grains & Bread',
   'Pantry',
+  'Frozen',
   'Other'
 ];
 
-const ShoppingList = () => {
-  const theme = useTheme();
-  const [items, setItems] = useState([
-    { id: 1, name: 'Apples', quantity: '2 kg', category: 'Fruits', checked: true },
-    { id: 2, name: 'Spinach', quantity: '1 bunch', category: 'Vegetables', checked: true },
-    { id: 3, name: 'Almond Milk', quantity: '1 liter', category: 'Dairy', checked: false },
-    { id: 4, name: 'Chicken', quantity: '1.5 kg', category: 'Meat', checked: false },
-    { id: 5, name: 'Olive Oil', quantity: '500 ml', category: 'Pantry', checked: true }
-  ]);
+// Helper to extract shopping items from meal plan
+const extractShoppingItems = (mealPlan) => {
+  const items = new Map(); // Use Map to combine duplicate ingredients
 
+  Object.values(mealPlan.meals).forEach(meal => {
+    meal.foods.forEach(food => {
+      const key = food.name.toLowerCase();
+      if (items.has(key)) {
+        const existingItem = items.get(key);
+        // Combine quantities if possible
+        if (existingItem.unit === food.servingSize.split(' ')[1]) {
+          existingItem.quantity += parseFloat(food.servingSize.split(' ')[0]);
+        } else {
+          existingItem.additionalQuantities.push(food.servingSize);
+        }
+      } else {
+        const [quantity, unit] = food.servingSize.split(' ');
+        items.set(key, {
+          id: Date.now() + Math.random(),
+          name: food.name,
+          quantity: parseFloat(quantity),
+          unit: unit,
+          category: food.category || 'Other',
+          checked: false,
+          additionalQuantities: [],
+          fromMealPlan: true
+        });
+      }
+    });
+  });
+
+  return Array.from(items.values());
+};
+
+const ShoppingList = ({ mealPlan = null, embedded = false }) => {
+  const theme = useTheme();
+  const [items, setItems] = useState([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState(null);
-  const [newItem, setNewItem] = useState({ name: '', quantity: '', category: '' });
-  const [sortByCategory, setSortByCategory] = useState(false);
+  const [newItem, setNewItem] = useState({ name: '', quantity: '', unit: '', category: '' });
+  const [sortType, setSortType] = useState('added');
+  const [filterCategory, setFilterCategory] = useState('all');
+  const [snackbar, setSnackbar] = useState({ open: false, message: '', severity: 'info' });
+
+  // Load initial items or items from meal plan
+  useEffect(() => {
+    // If we're passed a meal plan, extract items from it
+    if (mealPlan) {
+      const mealPlanItems = extractShoppingItems(mealPlan);
+      // Merge with existing non-meal-plan items
+      const existingItems = items.filter(item => !item.fromMealPlan);
+      setItems([...existingItems, ...mealPlanItems]);
+      setSnackbar({
+        open: true,
+        message: 'Shopping list updated from meal plan',
+        severity: 'success'
+      });
+    }
+  }, [mealPlan]);
 
   const handleToggle = (id) => {
     setItems(items.map(item =>
@@ -35,7 +120,12 @@ const ShoppingList = () => {
 
   const handleEdit = (item) => {
     setEditItem(item);
-    setNewItem(item);
+    setNewItem({
+      name: item.name,
+      quantity: item.quantity,
+      unit: item.unit || '',
+      category: item.category
+    });
     setDialogOpen(true);
   };
 
@@ -45,17 +135,29 @@ const ShoppingList = () => {
 
   const handleAddItem = () => {
     setEditItem(null);
-    setNewItem({ name: '', quantity: '', category: '' });
+    setNewItem({ name: '', quantity: '', unit: '', category: 'Other' });
     setDialogOpen(true);
   };
 
   const handleSave = () => {
     if (editItem) {
       setItems(items.map(item =>
-        item.id === editItem.id ? { ...newItem, id: item.id } : item
+        item.id === editItem.id ? { 
+          ...item, 
+          name: newItem.name,
+          quantity: newItem.quantity,
+          unit: newItem.unit,
+          category: newItem.category
+        } : item
       ));
     } else {
-      setItems([...items, { ...newItem, id: Date.now(), checked: false }]);
+      setItems([...items, { 
+        ...newItem, 
+        id: Date.now(), 
+        checked: false,
+        additionalQuantities: [],
+        fromMealPlan: false
+      }]);
     }
     setDialogOpen(false);
   };
@@ -64,76 +166,127 @@ const ShoppingList = () => {
     setItems(items.filter(item => !item.checked));
   };
 
-  const handleSelectAll = () => {
-    const allChecked = items.every(item => item.checked);
-    setItems(items.map(item => ({ ...item, checked: !allChecked })));
-  };
-
   const handleShare = () => {
-    // Implement share functionality
-    console.log('Share list');
+    // TODO: Implement share functionality
+    setSnackbar({
+      open: true,
+      message: 'Sharing functionality coming soon!',
+      severity: 'info'
+    });
   };
 
   const handlePrint = () => {
     window.print();
   };
 
-  const sortedItems = sortByCategory
-    ? [...items].sort((a, b) => a.category.localeCompare(b.category))
-    : items;
+  // Get sorted and filtered items
+  const getFilteredAndSortedItems = () => {
+    let filteredItems = filterCategory === 'all' 
+      ? items 
+      : items.filter(item => item.category === filterCategory);
+
+    return filteredItems.sort((a, b) => {
+      switch (sortType) {
+        case 'category':
+          return a.category.localeCompare(b.category);
+        case 'name':
+          return a.name.localeCompare(b.name);
+        case 'status':
+          return a.checked === b.checked ? 0 : a.checked ? 1 : -1;
+        default: // 'added'
+          return 0; // maintain current order
+      }
+    });
+  };
+
+  const sortedItems = getFilteredAndSortedItems();
 
   return (
     <Box>
+      {!embedded && (
+        <Typography variant="h4" gutterBottom>
+          Shopping List
+        </Typography>
+      )}
+
       <Paper sx={{ p: 3, mb: 3 }}>
         <Grid container spacing={2} alignItems="center" sx={{ mb: 3 }}>
           <Grid item xs>
-            <Typography variant="h5">Shopping List</Typography>
+            <Box display="flex" gap={1}>
+              <Button
+                variant="contained"
+                startIcon={<Add />}
+                onClick={handleAddItem}
+              >
+                Add Item
+              </Button>
+              <Button
+                variant="outlined"
+                startIcon={<Share />}
+                onClick={handleShare}
+              >
+                Share
+              </Button>
+              <Button
+                variant="outlined"
+                startIcon={<Print />}
+                onClick={handlePrint}
+              >
+                Print
+              </Button>
+            </Box>
           </Grid>
           <Grid item>
-            <Button startIcon={<Share />} onClick={handleShare}>
-              Share
-            </Button>
-            <Button startIcon={<Print />} onClick={handlePrint}>
-              Print
-            </Button>
+            <FormControl sx={{ minWidth: 120, mr: 1 }}>
+              <InputLabel>Sort By</InputLabel>
+              <Select
+                value={sortType}
+                label="Sort By"
+                onChange={(e) => setSortType(e.target.value)}
+                size="small"
+              >
+                <MenuItem value="added">Added</MenuItem>
+                <MenuItem value="category">Category</MenuItem>
+                <MenuItem value="name">Name</MenuItem>
+                <MenuItem value="status">Status</MenuItem>
+              </Select>
+            </FormControl>
+            <FormControl sx={{ minWidth: 120 }}>
+              <InputLabel>Category</InputLabel>
+              <Select
+                value={filterCategory}
+                label="Category"
+                onChange={(e) => setFilterCategory(e.target.value)}
+                size="small"
+              >
+                <MenuItem value="all">All</MenuItem>
+                {categories.map(category => (
+                  <MenuItem key={category} value={category}>{category}</MenuItem>
+                ))}
+              </Select>
+            </FormControl>
           </Grid>
         </Grid>
 
-        <Grid container spacing={2} sx={{ mb: 3 }}>
-          <Grid item>
-            <Button
-              variant="contained"
-              startIcon={<Add />}
-              onClick={handleAddItem}
-            >
-              Add Item
-            </Button>
-          </Grid>
-          <Grid item>
-            <Button
-              variant="outlined"
-              startIcon={<Delete />}
-              onClick={handleRemoveChecked}
-            >
-              Remove Checked
-            </Button>
-          </Grid>
-          <Grid item>
-            <Button
-              variant="outlined"
-              startIcon={<Sort />}
-              onClick={() => setSortByCategory(!sortByCategory)}
-            >
-              {sortByCategory ? 'Sort by Added' : 'Sort by Category'}
-            </Button>
-          </Grid>
-        </Grid>
+        <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
+          <Typography variant="body2" color="text.secondary">
+            {items.filter(item => item.checked).length} of {items.length} items checked
+          </Typography>
+          <Button
+            size="small"
+            startIcon={<Delete />}
+            onClick={handleRemoveChecked}
+            disabled={!items.some(item => item.checked)}
+          >
+            Remove Checked
+          </Button>
+        </Box>
 
         <List>
           {sortedItems.map((item) => (
             <React.Fragment key={item.id}>
-              {sortByCategory && sortedItems.indexOf(item) === 0 || 
-               (sortByCategory && item.category !== sortedItems[sortedItems.indexOf(item) - 1].category) ? (
+              {sortType === 'category' && sortedItems.indexOf(item) === 0 || 
+               (sortType === 'category' && item.category !== sortedItems[sortedItems.indexOf(item) - 1].category) ? (
                 <ListItem>
                   <Typography variant="subtitle1" color="primary">
                     {item.category}
@@ -155,8 +308,32 @@ const ShoppingList = () => {
                   />
                 </ListItemIcon>
                 <ListItemText
-                  primary={item.name}
-                  secondary={`${item.quantity} - ${item.category}`}
+                  primary={
+                    <Box display="flex" alignItems="center" gap={1}>
+                      {item.name}
+                      {item.fromMealPlan && (
+                        <Chip 
+                          label="From Meal Plan" 
+                          size="small" 
+                          color="primary" 
+                          variant="outlined"
+                        />
+                      )}
+                    </Box>
+                  }
+                  secondary={
+                    <Box>
+                      {item.quantity} {item.unit}
+                      {item.additionalQuantities?.map((qty, i) => (
+                        <Chip
+                          key={i}
+                          label={qty}
+                          size="small"
+                          sx={{ ml: 1 }}
+                        />
+                      ))}
+                    </Box>
+                  }
                   sx={{
                     textDecoration: item.checked ? 'line-through' : 'none',
                   }}
@@ -190,12 +367,20 @@ const ShoppingList = () => {
                 onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
               />
             </Grid>
-            <Grid item xs={12}>
+            <Grid item xs={12} sm={6}>
               <TextField
                 fullWidth
                 label="Quantity"
                 value={newItem.quantity}
                 onChange={(e) => setNewItem({ ...newItem, quantity: e.target.value })}
+              />
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <TextField
+                fullWidth
+                label="Unit"
+                value={newItem.unit}
+                onChange={(e) => setNewItem({ ...newItem, unit: e.target.value })}
               />
             </Grid>
             <Grid item xs={12}>
@@ -221,12 +406,25 @@ const ShoppingList = () => {
           <Button 
             onClick={handleSave}
             variant="contained"
-            disabled={!newItem.name || !newItem.quantity || !newItem.category}
+            disabled={!newItem.name || !newItem.quantity}
           >
-            Save
+            {editItem ? 'Save' : 'Add'}
           </Button>
         </DialogActions>
       </Dialog>
+
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={6000}
+        onClose={() => setSnackbar({ ...snackbar, open: false })}
+      >
+        <Alert 
+          onClose={() => setSnackbar({ ...snackbar, open: false })} 
+          severity={snackbar.severity}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };

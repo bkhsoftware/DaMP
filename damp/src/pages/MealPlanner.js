@@ -1,7 +1,7 @@
-// src/pages/MealPlanner.js
 import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { 
+  Container,
   Grid, 
   Card, 
   CardContent, 
@@ -11,30 +11,106 @@ import {
   LinearProgress,
   Alert,
   Divider,
-  Box
+  Box,
+  Paper,
+  IconButton,
+  Collapse,
+  Tabs,
+  Tab,
+  Tooltip,
 } from '@mui/material';
-import MealItem from '../components/MealItem';
-import DailyNutritionSummary from '../components/DailyNutritionSummary';
-import { db, dbOperations } from '../db';
+import { 
+  RestartAlt, 
+  CalendarToday, 
+  ExpandMore, 
+  ExpandLess,
+  Restaurant,
+  Assessment,
+  ShoppingCart,
+  Edit
+} from '@mui/icons-material';
+import NutritionDisplay, { sampleNutritionGoals } from '../components/NutritionDisplay';
+import { DEFAULT_NUTRITION_GOALS } from '../constants/nutrition';
 import { fetchMealPlan, updateMealPlan } from '../store/slices/mealPlanSlice';
+import { useTheme } from '@mui/material/styles';
+import ShoppingList from './ShoppingList';
+
+// Simple meal display component
+const MealCard = ({ meal, title }) => {
+  const [expanded, setExpanded] = useState(false);
+
+  return (
+    <Card sx={{ mb: 2 }}>
+      <CardContent>
+        <Box display="flex" justifyContent="space-between" alignItems="center">
+          <Typography variant="h6">{title}</Typography>
+          <Box>
+            <IconButton size="small">
+              <Edit />
+            </IconButton>
+            <IconButton 
+              size="small" 
+              onClick={() => setExpanded(!expanded)}
+              sx={{ transform: expanded ? 'rotate(180deg)' : 'none' }}
+            >
+              <ExpandMore />
+            </IconButton>
+          </Box>
+        </Box>
+
+        <Box sx={{ mt: 1 }}>
+          {meal.foods.map((food, index) => (
+            <Typography key={index} variant="body2" color="text.secondary">
+              • {food.name} ({food.servingSize})
+            </Typography>
+          ))}
+        </Box>
+
+        <Collapse in={expanded}>
+          <Box sx={{ mt: 2 }}>
+            <Divider sx={{ my: 1 }} />
+            <Typography variant="subtitle2" gutterBottom>Quick Nutrition:</Typography>
+            <Grid container spacing={2}>
+              <Grid item xs={6} sm={3}>
+                <Typography variant="caption" color="text.secondary">Calories</Typography>
+                <Typography variant="body2">{meal.nutritionTotals.calories} kcal</Typography>
+              </Grid>
+              <Grid item xs={6} sm={3}>
+                <Typography variant="caption" color="text.secondary">Protein</Typography>
+                <Typography variant="body2">{meal.nutritionTotals.protein}g</Typography>
+              </Grid>
+              <Grid item xs={6} sm={3}>
+                <Typography variant="caption" color="text.secondary">Carbs</Typography>
+                <Typography variant="body2">{meal.nutritionTotals.carbs}g</Typography>
+              </Grid>
+              <Grid item xs={6} sm={3}>
+                <Typography variant="caption" color="text.secondary">Fat</Typography>
+                <Typography variant="body2">{meal.nutritionTotals.fat}g</Typography>
+              </Grid>
+            </Grid>
+          </Box>
+        </Collapse>
+      </CardContent>
+    </Card>
+  );
+};
 
 const MealPlanner = () => {
   const dispatch = useDispatch();
-  const { currentPlan, todaysPlan, status, error } = useSelector((state) => state.mealPlan);
+  const theme = useTheme();
+  const { currentPlan, status, error } = useSelector((state) => state.mealPlan);
   const [worker, setWorker] = useState(null);
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState('');
   const [generationError, setGenerationError] = useState(null);
-  const [snackbar, setSnackbar] = useState({ open: false, message: '' });
-  const [nutritionGoals, setNutritionGoals] = useState({
-    dailyCalories: 2000,
-    protein: 150,
-    carbs: 200,
-    fat: 67
-  });
+  const [currentView, setCurrentView] = useState('meals');
+  const [showNutrition, setShowNutrition] = useState(false);
+
+  // Temporary: Use sample goals until we implement user preferences
+  const [nutritionGoals, setNutritionGoals] = useState(sampleNutritionGoals);
 
   useEffect(() => {
-    // Initialize worker and load nutrition goals
+    // Initialize worker
     const mealPlannerWorker = new Worker(
       new URL('../workers/mealPlannerWorker.js', import.meta.url),
       { type: 'module' }
@@ -50,11 +126,7 @@ const MealPlanner = () => {
         
         case 'SUCCESS':
           setGenerating(false);
-          // Save the generated meal plan
-          dbOperations.saveMealPlanWithNutrition(payload)
-            .then(() => {
-              dispatch(fetchMealPlan());
-            });
+          dispatch(updateMealPlan(payload));
           break;
         
         case 'ERROR':
@@ -66,14 +138,6 @@ const MealPlanner = () => {
 
     setWorker(mealPlannerWorker);
 
-    // Load user's nutrition goals
-    dbOperations.getUserNutritionGoals(1)
-      .then(goals => {
-        if (goals) {
-          setNutritionGoals(goals);
-        }
-      });
-
     // Load current meal plan
     dispatch(fetchMealPlan());
 
@@ -81,188 +145,195 @@ const MealPlanner = () => {
     return () => mealPlannerWorker.terminate();
   }, [dispatch]);
 
-  const handleAddToGrocery = async (meal) => {
-    try {
-      // Get current shopping list or create new one
-      const lists = await dbOperations.getShoppingList();
-      const currentList = lists[0] || { items: [] };
-
-      // Add meal ingredients to shopping list
-      const newItems = meal.foods.map(food => ({
-        id: Date.now() + Math.random(), // simple unique id
-        name: food.name,
-        quantity: food.servingSize,
-        category: food.category,
-        checked: false
-      }));
-
-      const updatedList = {
-        ...currentList,
-        items: [...currentList.items, ...newItems],
-        updatedAt: new Date().toISOString()
-      };
-
-      await dbOperations.updateShoppingList(updatedList);
-      setSnackbar({ 
-        open: true, 
-        message: 'Items added to shopping list' 
-      });
-    } catch (error) {
-      console.error('Error adding to shopping list:', error);
-      setSnackbar({ 
-        open: true, 
-        message: 'Error adding items to shopping list' 
-      });
-    }
-  };
-
-  const handleEdit = (meal) => {
-    // For now, just log - we'll implement meal editing later
-    console.log('Edit meal:', meal);
-    setSnackbar({ 
-      open: true, 
-      message: 'Meal editing will be implemented soon' 
-    });
-  };
-
-  const handleRemove = async (meal) => {
-    try {
-      const updatedPlan = {
-        ...todaysPlan,
-        meals: {
-          ...todaysPlan.meals,
-          [meal.type]: null
-        }
-      };
-      await dbOperations.updateMealPlan(updatedPlan);
-      dispatch(fetchMealPlanAsync());
-      setSnackbar({ 
-        open: true, 
-        message: 'Meal removed from plan' 
-      });
-    } catch (error) {
-      console.error('Error removing meal:', error);
-      setSnackbar({ 
-        open: true, 
-        message: 'Error removing meal' 
-      });
-    }
-  };
-
   const handleGenerateMealPlan = async () => {
     try {
       setGenerating(true);
       setGenerationError(null);
       
-      const [foods, goals, preferences] = await Promise.all([
-        dbOperations.getAllFoodsWithNutrition(),
-        dbOperations.getUserNutritionGoals(1),
-        dbOperations.getUserDietaryPreferences(1)
-      ]);
+      // TODO: Replace with actual food database
+      const sampleFoods = [
+        // Breakfast foods
+        {
+          name: "Oatmeal",
+          servingSize: "1 cup",
+          standardServingSize: "1 cup",
+          categories: ["breakfast", "grains"],
+          nutrition: {
+            calories: 307,
+            protein: 10,
+            carbs: 55,
+            fat: 5,
+            fiber: 8,
+            sugar: 1,
+            sodium: 5,
+            potassium: 300,
+            calcium: 54,
+            iron: 3,
+            vitaminA: 0,
+            vitaminC: 0,
+            vitaminD: 0,
+            vitaminB12: 0
+          }
+        },
+        // Add more sample foods here...
+      ];
 
-      // Check if we have the necessary data
-      if (!foods || foods.length === 0) {
-        throw new Error('No foods available in the database');
-      }
-
-      if (!goals) {
-        throw new Error('Nutrition goals not set');
-      }
+      // TODO: Get user preferences from profile
+      const preferences = {
+        restrictions: [],
+        minimumScore: 70
+      };
 
       worker.postMessage({
         type: 'GENERATE_MEAL_PLAN',
         payload: { 
-          foods, 
-          goals: goals || {
-            // Default goals if none are set
-            dailyCalories: 2000,
-            protein: 150,
-            carbs: 200,
-            fat: 67
-          }, 
-          preferences: preferences || {
-            restrictions: [],
-            allergies: []
-          }
+          foods: sampleFoods,
+          goals: nutritionGoals,
+          preferences
         }
       });
     } catch (error) {
       setGenerating(false);
       setGenerationError(error.message);
-      setSnackbar({
-        open: true,
-        message: `Error: ${error.message}`
-      });
     }
   };
 
-  const handleCloseSnackbar = () => {
-    setSnackbar({ ...snackbar, open: false });
-  };
+  if (status === 'loading') {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="50vh">
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
-    <Grid container spacing={3}>
-      <Grid item xs={12}>
-        <Card>
-          <CardContent>
-            <Typography variant="h5" gutterBottom>Meal Planner</Typography>
-            
-            <Button 
-              variant="contained" 
-              color="primary" 
-              onClick={handleGenerateMealPlan}
-              disabled={generating}
-              sx={{ mb: 3 }}
-            >
-              {generating ? 'Generating...' : 'Generate New Meal Plan'}
-            </Button>
+    <Container maxWidth="lg">
+      <Box mb={4}>
+        <Paper sx={{ p: 3, mb: 3 }}>
+          <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+            <Box>
+              <Typography variant="h4" gutterBottom>Meal Planner</Typography>
+              <Typography variant="body1" color="text.secondary">
+                Generate and manage your personalized meal plans
+              </Typography>
+            </Box>
+            <Box>
+              <Button
+                variant="contained"
+                onClick={handleGenerateMealPlan}
+                disabled={generating}
+                startIcon={<RestartAlt />}
+                sx={{ mr: 2 }}
+              >
+                {generating ? 'Generating...' : 'Generate New Plan'}
+              </Button>
+              <Button
+                variant="outlined"
+                startIcon={<CalendarToday />}
+              >
+                View Calendar
+              </Button>
+            </Box>
+          </Box>
 
-            {generating && (
-              <Box sx={{ mb: 3 }}>
-                <LinearProgress />
-                <Typography color="textSecondary" sx={{ mt: 1 }}>
-                  {progress}
-                </Typography>
+          {/* Progress and error displays */}
+          {generating && (
+            <Box sx={{ mb: 3 }}>
+              <LinearProgress />
+              <Typography color="text.secondary" sx={{ mt: 1 }}>
+                {progress}
+              </Typography>
+            </Box>
+          )}
+
+          {(generationError || error) && (
+            <Alert severity="error" sx={{ mb: 3 }}>
+              {generationError || error}
+            </Alert>
+          )}
+        </Paper>
+
+        {currentPlan ? (
+          <>
+            <Paper sx={{ mb: 3 }}>
+              <Tabs
+                value={currentView}
+                onChange={(e, newValue) => setCurrentView(newValue)}
+                sx={{ borderBottom: 1, borderColor: 'divider' }}
+              >
+                <Tab 
+                  icon={<Restaurant />} 
+                  label="Meals" 
+                  value="meals"
+                />
+                <Tab 
+                  icon={<Assessment />} 
+                  label="Nutrition" 
+                  value="nutrition"
+                />
+                <Tab 
+                  icon={<ShoppingCart />} 
+                  label="Shopping List" 
+                  value="shopping"
+                />
+              </Tabs>
+            </Paper>
+
+            {currentView === 'meals' && (
+              <Box>
+                <Grid container spacing={3}>
+                  <Grid item xs={12} md={6}>
+                    <MealCard 
+                      meal={currentPlan.meals.breakfast} 
+                      title="Breakfast" 
+                    />
+                    <MealCard 
+                      meal={currentPlan.meals.lunch} 
+                      title="Lunch" 
+                    />
+                  </Grid>
+                  <Grid item xs={12} md={6}>
+                    <MealCard 
+                      meal={currentPlan.meals.dinner} 
+                      title="Dinner" 
+                    />
+                    <MealCard 
+                      meal={currentPlan.meals.snacks} 
+                      title="Snacks" 
+                    />
+                  </Grid>
+                </Grid>
               </Box>
             )}
 
-            {generationError && (
-              <Alert severity="error" sx={{ mb: 3 }}>
-                Error generating meal plan: {generationError}
-              </Alert>
+            {currentView === 'nutrition' && (
+              <NutritionDisplay 
+                mealPlan={currentPlan} 
+                goals={DEFAULT_NUTRITION_GOALS}
+              />
             )}
 
-            {todaysPlan?.meals && (
-              <>
-                {/* Daily Nutrition Summary */}
-                <DailyNutritionSummary
-                  nutritionTotals={todaysPlan.nutritionTotals}
-                  goals={nutritionGoals}
-                />
-
-                <Divider sx={{ my: 3 }} />
-
-                {/* Meals */}
-                <Grid container spacing={3}>
-                  {Object.entries(todaysPlan.meals).map(([mealType, meal]) => (
-                    <Grid item xs={12} key={mealType}>
-                      <MealItem
-                        title={mealType.charAt(0).toUpperCase() + mealType.slice(1)}
-                        ingredients={meal.foods}
-                        nutritionalInfo={meal.nutritionTotals}
-                        onAddToGrocery={() => handleAddToGrocery(meal)}
-                        onEdit={() => handleEdit(meal)}
-                        onRemove={() => handleRemove(meal)}
-                      />
-                    </Grid>
-                  ))}
-                </Grid>
-              </>
+            {currentView === 'shopping' && (
+              <Paper sx={{ p: 3 }}>
+                <Typography variant="h6">Shopping List</Typography>
+                 {currentView === 'shopping' && (
+                    <ShoppingList mealPlan={currentPlan} embedded={true} />
+                  )}
+              </Paper>
             )}
-          </CardContent>
-        </Card>
-      </Grid>
-    </Grid>
+          </>
+        ) : (
+          <Paper sx={{ p: 3, textAlign: 'center' }}>
+            <Typography variant="h6" gutterBottom>
+              No Meal Plan Generated
+            </Typography>
+            <Typography variant="body1" color="text.secondary">
+              Click the "Generate New Plan" button to create your personalized meal plan.
+            </Typography>
+          </Paper>
+        )}
+      </Box>
+    </Container>
   );
 };
 

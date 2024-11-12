@@ -13,7 +13,9 @@ DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provid
 ## Current Status
 
 - Database structure and food categorization system implemented
-- Core meal planning algorithm implemented
+- Core meal planning algorithm implemented with comprehensive nutritional calculations ✨
+- Detailed nutrition tracking and visualization ✨
+- Shopping list generation from meal plans with manual customization ✨
 - Comprehensive test suite with unit tests and performance tests
 - Basic UI implemented for key screens (Home, Meal Planner, Recipes, Shopping List, User Profile)
 - API endpoints implemented for foods, categories, nutrients, meal plans, and user profiles
@@ -22,18 +24,26 @@ DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provid
 - Frontend built with React and Material-UI (MUI)
 - State management implemented with Redux Toolkit
 - Basic PWA functionality implemented
-- IndexedDB implementation with Dexie.js for offline data storage ✨
-- Transaction support for reliable data operations ✨
-- Comprehensive error handling for database operations ✨
+- IndexedDB implementation with Dexie.js for offline data storage
+- Transaction support for reliable data operations
+- Comprehensive error handling for database operations
 
 ## Features
 
 - Food database with nutritional information
 - Food categorization system
-- Meal planning functionality
+- Advanced meal planning functionality with:
+  - Detailed nutritional analysis and tracking
+  - Meal scores and recommendations
+  - Shopping list generation
+  - Multiple view options (Meals, Nutrition, Shopping)
 - User profile management
 - Recipe search and integration
-- Shopping list generation
+- Shopping list management:
+  - Automatic generation from meal plans
+  - Manual item management
+  - Category organization
+  - Multiple sorting and filtering options
 - Offline functionality (PWA)
 
 ## Setup

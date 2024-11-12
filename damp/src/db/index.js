@@ -410,7 +410,173 @@ export const dbOperations = {
         return { success: false, error };
       }
     }
-  }
+  },
+
+  // Meal Plan operations
+  async getMealPlan(userId = 1) { // Default user ID for now
+    try {
+      const plans = await db.mealPlans
+        .where('userId')
+        .equals(userId)
+        .reverse()
+        .limit(1)
+        .toArray();
+
+      // Return sample data if no plan exists (for development)
+      if (plans.length === 0) {
+        return [{
+          id: 1,
+          userId: 1,
+          date: new Date().toISOString(),
+          meals: {
+            breakfast: {
+              foods: [
+                { name: "Oatmeal", servingSize: "1 cup" },
+                { name: "Banana", servingSize: "1 medium" },
+                { name: "Almonds", servingSize: "1 oz" }
+              ],
+              nutritionTotals: {
+                calories: 450,
+                protein: 15,
+                carbs: 65,
+                fat: 18,
+                fiber: 8,
+                sugar: 12,
+                sodium: 10,
+                potassium: 500,
+                calcium: 200,
+                iron: 4,
+                vitaminA: 100,
+                vitaminC: 10,
+                vitaminD: 0,
+                vitaminB12: 0
+              },
+              score: 85
+            },
+            lunch: {
+              foods: [
+                { name: "Chicken Breast", servingSize: "6 oz" },
+                { name: "Brown Rice", servingSize: "1 cup" },
+                { name: "Broccoli", servingSize: "1 cup" }
+              ],
+              nutritionTotals: {
+                calories: 550,
+                protein: 45,
+                carbs: 55,
+                fat: 12,
+                fiber: 6,
+                sugar: 3,
+                sodium: 400,
+                potassium: 800,
+                calcium: 100,
+                iron: 3,
+                vitaminA: 300,
+                vitaminC: 50,
+                vitaminD: 0,
+                vitaminB12: 0.5
+              },
+              score: 92
+            },
+            dinner: {
+              foods: [
+                { name: "Salmon", servingSize: "6 oz" },
+                { name: "Sweet Potato", servingSize: "1 medium" },
+                { name: "Spinach Salad", servingSize: "2 cups" }
+              ],
+              nutritionTotals: {
+                calories: 600,
+                protein: 42,
+                carbs: 45,
+                fat: 28,
+                fiber: 8,
+                sugar: 8,
+                sodium: 400,
+                potassium: 1200,
+                calcium: 200,
+                iron: 6,
+                vitaminA: 400,
+                vitaminC: 20,
+                vitaminD: 15,
+                vitaminB12: 1.5
+              },
+              score: 88
+            },
+            snacks: {
+              foods: [
+                { name: "Greek Yogurt", servingSize: "1 cup" },
+                { name: "Blueberries", servingSize: "1/2 cup" }
+              ],
+              nutritionTotals: {
+                calories: 200,
+                protein: 18,
+                carbs: 20,
+                fat: 5,
+                fiber: 2,
+                sugar: 10,
+                sodium: 60,
+                potassium: 300,
+                calcium: 200,
+                iron: 1,
+                vitaminA: 50,
+                vitaminC: 10,
+                vitaminD: 1,
+                vitaminB12: 0.4
+              },
+              score: 78
+            }
+          },
+          nutritionTotals: {
+            calories: 1800,
+            protein: 120,
+            carbs: 185,
+            fat: 63,
+            fiber: 24,
+            sugar: 33,
+            sodium: 870,
+            potassium: 2800,
+            calcium: 700,
+            iron: 14,
+            vitaminA: 850,
+            vitaminC: 90,
+            vitaminD: 16,
+            vitaminB12: 2.4
+          }
+        }];
+      }
+      
+      return plans;
+    } catch (error) {
+      console.error('Failed to get meal plan:', error);
+      throw error;
+    }
+  },
+
+  async updateMealPlan(mealPlan) {
+    try {
+      const id = await db.transaction('rw', db.mealPlans, async () => {
+        if (mealPlan.id) {
+          await db.mealPlans.update(mealPlan.id, {
+            ...mealPlan,
+            updatedAt: new Date()
+          });
+          return mealPlan.id;
+        } else {
+          return await db.mealPlans.add({
+            ...mealPlan,
+            userId: 1, // Default user ID for now
+            createdAt: new Date(),
+            updatedAt: new Date()
+          });
+        }
+      });
+      
+      const updatedPlan = await db.mealPlans.get(id);
+      return updatedPlan;
+    } catch (error) {
+      console.error('Failed to update meal plan:', error);
+      throw error;
+    }
+  },
 };
 
 

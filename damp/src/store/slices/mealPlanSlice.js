@@ -5,8 +5,8 @@ import { dbOperations } from '../../db';
 export const fetchMealPlan = createAsyncThunk(
   'mealPlan/fetchMealPlan',
   async () => {
-    const mealPlan = await dbOperations.getMealPlan();
-    return mealPlan[0] || null;
+    const plans = await dbOperations.getMealPlan();
+    return plans[0] || null;
   }
 );
 
@@ -40,9 +40,17 @@ const mealPlanSlice = createSlice({
         state.status = 'failed';
         state.error = action.error.message;
       })
+      .addCase(updateMealPlan.pending, (state) => {
+        state.status = 'loading';
+      })
       .addCase(updateMealPlan.fulfilled, (state, action) => {
+        state.status = 'succeeded';
         state.currentPlan = action.payload;
         state.error = null;
+      })
+      .addCase(updateMealPlan.rejected, (state, action) => {
+        state.status = 'failed';
+        state.error = action.error.message;
       });
   }
 });

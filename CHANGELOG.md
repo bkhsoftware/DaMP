@@ -2,6 +2,26 @@
 
 All notable changes to the DaMP project will be documented in this file.
 
+## [0.6.0] - 2024-10-16
+
+### Added
+- Enhanced meal planning algorithm with comprehensive nutritional calculations
+- Detailed nutrition display with progress tracking and meal scores
+- Integrated shopping list generation from meal plans
+- Tab-based meal plan interface (Meals, Nutrition, Shopping)
+- Consolidated shopping list functionality (standalone and meal plan integration)
+
+### Changed
+- Moved nutrition constants to shared constants file
+- Improved meal plan UI with collapsible meal cards
+- Enhanced shopping list UI with better categorization and sorting
+- Updated database operations to support enhanced meal plan structure
+
+### Fixed
+- Fixed database operations for meal plan storage and retrieval
+- Resolved component export/import inconsistencies
+- Improved error handling in meal plan generation
+
 ## [0.5.0] - 2024-10-15
 
 ### Added
