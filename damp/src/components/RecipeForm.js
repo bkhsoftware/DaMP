@@ -18,6 +18,7 @@ import {
   ListItemText,
   ListItemSecondaryAction,
   Alert,
+  useTheme,
 } from '@mui/material';
 import { Delete, Add, DragIndicator } from '@mui/icons-material';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
@@ -46,7 +47,63 @@ const MEAL_TYPES = [
   'Appetizer',
 ];
 
-const RecipeForm = ({ initialData, onSubmit, isEditing = false }) => {
+const RecipeForm = ({ initialData, onSubmit, onCancel, isEditing = false }) => {
+  const theme = useTheme();
+  const sectionColors = theme.palette.sections.recipes;
+  
+  // Style objects for consistent theming
+  const styles = {
+    textField: {
+      '& .MuiOutlinedInput-root': {
+        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+          borderColor: sectionColors.primary,
+        },
+        '&:hover .MuiOutlinedInput-notchedOutline': {
+          borderColor: sectionColors.secondary,
+        },
+      },
+      '& .MuiInputLabel-root.Mui-focused': {
+        color: sectionColors.primary,
+      }
+    },
+    select: {
+      '& .MuiOutlinedInput-root': {
+        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+          borderColor: sectionColors.primary,
+        }
+      },
+      '& .MuiInputLabel-root.Mui-focused': {
+        color: sectionColors.primary,
+      }
+    },
+    button: {
+      contained: {
+        backgroundColor: `${sectionColors.primary} !important`,
+        color: '#fff',
+        '&:hover': {
+          backgroundColor: `${sectionColors.secondary} !important`,
+        }
+      },
+      text: {
+        color: sectionColors.primary,
+        '&:hover': {
+          color: sectionColors.secondary,
+          backgroundColor: 'transparent'
+        }
+      }
+    },
+    chip: {
+      root: {
+        backgroundColor: sectionColors.primary,
+        color: '#fff',
+      },
+      outlined: {
+        color: sectionColors.primary,
+        borderColor: sectionColors.primary,
+      }
+    }
+  };
+
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -173,10 +230,6 @@ const RecipeForm = ({ initialData, onSubmit, isEditing = false }) => {
 
   return (
     <Paper className="p-6">
-      <Typography variant="h5" gutterBottom>
-        {isEditing ? 'Edit Recipe' : 'Create New Recipe'}
-      </Typography>
-
       <form onSubmit={handleSubmit}>
         <Grid container spacing={3}>
           {/* Basic Information */}
@@ -190,6 +243,7 @@ const RecipeForm = ({ initialData, onSubmit, isEditing = false }) => {
               error={!!errors.title}
               helperText={errors.title}
               required
+              sx={styles.textField}
             />
           </Grid>
 
@@ -202,6 +256,7 @@ const RecipeForm = ({ initialData, onSubmit, isEditing = false }) => {
               onChange={handleInputChange}
               multiline
               rows={3}
+              sx={styles.textField}
             />
           </Grid>
 
@@ -217,6 +272,7 @@ const RecipeForm = ({ initialData, onSubmit, isEditing = false }) => {
               error={!!errors.prepTime}
               helperText={errors.prepTime}
               required
+              sx={styles.textField}
             />
           </Grid>
 
@@ -250,7 +306,7 @@ const RecipeForm = ({ initialData, onSubmit, isEditing = false }) => {
 
           {/* Categories */}
           <Grid item xs={12} sm={4}>
-            <FormControl fullWidth required error={!!errors.difficulty}>
+            <FormControl fullWidth required error={!!errors.difficulty} sx={styles.select}>
               <InputLabel>Difficulty</InputLabel>
               <Select
                 name="difficulty"
@@ -259,9 +315,7 @@ const RecipeForm = ({ initialData, onSubmit, isEditing = false }) => {
                 label="Difficulty"
               >
                 {DIFFICULTY_LEVELS.map((level) => (
-                  <MenuItem key={level} value={level}>
-                    {level}
-                  </MenuItem>
+                  <MenuItem key={level} value={level}>{level}</MenuItem>
                 ))}
               </Select>
             </FormControl>
@@ -449,27 +503,19 @@ const RecipeForm = ({ initialData, onSubmit, isEditing = false }) => {
 
           {/* Tags */}
           <Grid item xs={12}>
-            <Typography variant="h6" gutterBottom>
-              Tags
-            </Typography>
-            <Box sx={{ mb: 2 }}>
+            <Box mb={2}>
               <TextField
                 label="Add Tag"
                 value={newTag}
                 onChange={(e) => setNewTag(e.target.value)}
-                onKeyPress={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    handleAddTag();
-                  }
-                }}
+                sx={styles.textField}
               />
               <Button
-                variant="outlined"
+                variant="contained"
                 onClick={handleAddTag}
                 startIcon={<Add />}
                 disabled={!newTag.trim()}
-                sx={{ ml: 1 }}
+                sx={{ ...styles.button.contained, ml: 1 }}
               >
                 Add Tag
               </Button>
@@ -480,6 +526,7 @@ const RecipeForm = ({ initialData, onSubmit, isEditing = false }) => {
                   key={tag}
                   label={tag}
                   onDelete={() => handleRemoveTag(tag)}
+                  sx={styles.chip.root}
                 />
               ))}
             </Box>
@@ -498,14 +545,18 @@ const RecipeForm = ({ initialData, onSubmit, isEditing = false }) => {
             />
           </Grid>
 
-          {/* Submit Button */}
-          <Grid item xs={12}>
+          {/* Submit Buttons */}
+          <Grid item xs={12} sx={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
+            <Button
+              onClick={onCancel}
+              sx={styles.button.text}
+            >
+              Cancel
+            </Button>
             <Button
               type="submit"
               variant="contained"
-              color="primary"
-              size="large"
-              fullWidth
+              sx={styles.button.contained}
             >
               {isEditing ? 'Update Recipe' : 'Create Recipe'}
             </Button>

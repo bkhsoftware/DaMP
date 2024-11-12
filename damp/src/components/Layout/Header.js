@@ -1,6 +1,7 @@
 // src/components/Layout/Header.js
 import React from 'react';
 import { AppBar, Toolbar, Typography, Button, IconButton, useTheme, useMediaQuery, Box, Menu, MenuItem, Avatar } from '@mui/material';
+import LogoSvg from './LogoSvg';
 import {
   Menu as MenuIcon,
   AccountCircle,
@@ -12,6 +13,15 @@ import { logoutAsync } from '../../store/slices/authSlice';
 
 const Header = ({ onMenuClick }) => {
   const theme = useTheme();
+  
+  // Colors from the logotype
+  const logoColors = {
+    diet: '#5fd3bc',  // teal
+    and: '#ff7f2a',   // orange
+    meal: '#e6e6e6',  // light grey
+    planner: '#ff8080' // pinkish
+  };
+
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const location = useLocation();
   const navigate = useNavigate();
@@ -49,12 +59,13 @@ const Header = ({ onMenuClick }) => {
 
   return (
     <AppBar 
-      position="fixed"
-      color={currentSection}
-      elevation={0}
+      position="fixed" 
+      elevation={0} 
       sx={{
+        bgcolor: '#f3e5f5', // Complementary lavender
         borderBottom: 1,
         borderColor: 'rgba(0, 0, 0, 0.12)',
+        color: 'text.primary' // This ensures good contrast for other text
       }}
     >
       <Toolbar>
@@ -69,31 +80,62 @@ const Header = ({ onMenuClick }) => {
           <MenuIcon />
         </IconButton>
 
-        <Typography 
-          variant="h6" 
-          component={Link} 
-          to="/"
-          sx={{ 
-            flexGrow: 1,
-            textDecoration: 'none',
-            color: 'inherit',
-            fontWeight: 700,
-          }}
-        >
-          DaMP
-        </Typography>
+        <Box display="flex" alignItems="center" component={Link} to="/" sx={{ 
+          textDecoration: 'none',
+          color: 'inherit',
+          mr: 3
+        }}>
+          <LogoSvg width={80} height={80} />
+          <Box sx={{ ml: 1, display: 'flex', flexDirection: 'column' }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 700, lineHeight: 1.2, color: 'grey' }}>
+              Diet and Meal Planner
+            </Typography>
+            <Typography variant="caption" sx={{ opacity: 0.8, color: 'text.primary' }}>
+              Making healthy eating easier
+            </Typography>
+          </Box>
+        </Box>
+
+        <Box sx={{ flexGrow: 1 }} />
 
         {isAuthenticated ? (
           <>
             {!isMobile && (
               <Box sx={{ display: 'flex', gap: 1 }}>
-                <Button color="inherit" component={Link} to="/meal-planner">
+                <Button 
+                  component={Link} 
+                  to="/meal-planner"
+                  sx={{ 
+                    color: 'text.primary',
+                    '&:hover': {
+                      color: theme.palette.sections.mealPlanner.primary 
+                    }
+                  }}
+                >
                   Meal Planner
                 </Button>
-                <Button color="inherit" component={Link} to="/recipes">
+                <Button 
+                  component={Link} 
+                  to="/recipes"
+                  sx={{ 
+                    color: 'text.primary',
+                    '&:hover': {
+                      color: theme.palette.sections.recipes.primary 
+                    }
+                  }}
+                >
                   Recipes
                 </Button>
-                <Button color="inherit" component={Link} to="/shopping">
+                <Button 
+                  component={Link} 
+                  to="/shopping"
+                  sx={{ 
+                    color: 'text.primary',
+                    '&:hover': {
+                      color: theme.palette.sections.shoppingList.primary 
+                    }
+                  }}
+                >
                   Shopping List
                 </Button>
               </Box>
@@ -106,7 +148,7 @@ const Header = ({ onMenuClick }) => {
               aria-controls="menu-appbar"
               aria-haspopup="true"
               onClick={handleProfileMenuOpen}
-              color="inherit"
+              sx={{ color: 'text.primary' }}
             >
               {user?.avatar ? (
                 <Avatar src={user.avatar} alt={user.name} />
@@ -114,38 +156,13 @@ const Header = ({ onMenuClick }) => {
                 <AccountCircle />
               )}
             </IconButton>
-            
-            <Menu
-              id="menu-appbar"
-              anchorEl={anchorEl}
-              anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'right',
-              }}
-              keepMounted
-              transformOrigin={{
-                vertical: 'top',
-                horizontal: 'right',
-              }}
-              open={Boolean(anchorEl)}
-              onClose={handleMenuClose}
-            >
-              <MenuItem onClick={handleProfile}>
-                <Box display="flex" alignItems="center" gap={1}>
-                  <AccountCircle />
-                  Profile
-                </Box>
-              </MenuItem>
-              <MenuItem onClick={handleLogout}>
-                <Box display="flex" alignItems="center" gap={1}>
-                  <ExitToApp />
-                  Logout
-                </Box>
-              </MenuItem>
-            </Menu>
           </>
         ) : (
-          <Button color="inherit" component={Link} to="/login">
+          <Button 
+            component={Link} 
+            to="/login"
+            sx={{ color: 'text.primary' }}
+          >
             Login
           </Button>
         )}

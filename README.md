@@ -27,6 +27,8 @@ DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provid
 - IndexedDB implementation with Dexie.js for offline data storage
 - Transaction support for reliable data operations
 - Comprehensive error handling for database operations
+- Integrated brand identity with custom logotype and consistent color theming ✨
+- Section-specific color schemes for improved navigation and user experience ✨
 
 ## Features
 
@@ -45,6 +47,11 @@ DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provid
   - Category organization
   - Multiple sorting and filtering options
 - Offline functionality (PWA)
+- Cohesive visual design:
+  - Custom logotype integration
+  - Section-specific color themes
+  - Consistent brand identity throughout the application
+
 
 ## Setup
 

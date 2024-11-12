@@ -88,6 +88,111 @@ const extractShoppingItems = (mealPlan) => {
 
 const ShoppingList = ({ mealPlan = null, embedded = false }) => {
   const theme = useTheme();
+  const sectionColors = theme.palette.sections.shoppingList;
+
+  // Define button styles using the section colors
+  const buttonStyles = {
+    contained: {
+      backgroundColor: `${sectionColors.primary} !important`,
+      color: '#fff',
+      '&:hover': {
+        backgroundColor: `${sectionColors.secondary} !important`,
+      }
+    },
+    outlined: {
+      color: `${sectionColors.primary} !important`,
+      borderColor: `${sectionColors.primary} !important`,
+      '&:hover': {
+        color: `${sectionColors.secondary} !important`,
+        borderColor: `${sectionColors.secondary} !important`,
+        backgroundColor: 'transparent !important'
+      }
+    },
+    text: {
+      color: `${sectionColors.primary} !important`,
+      '&:hover': {
+        color: `${sectionColors.secondary} !important`,
+        backgroundColor: 'transparent !important'
+      }
+    }
+  };
+
+  // Style objects for consistent theming
+  const styles = {
+    buttons: {
+      contained: {
+        bgcolor: sectionColors.primary,
+        color: 'white',
+        '&:hover': {
+          bgcolor: sectionColors.secondary,
+        },
+        '&:active': {
+          bgcolor: sectionColors.secondary,
+        },
+        '&.Mui-focused': {
+          bgcolor: sectionColors.secondary,
+        }
+      },
+      outlined: {
+        color: sectionColors.primary,
+        borderColor: sectionColors.primary,
+        '&:hover': {
+          color: sectionColors.secondary,
+          borderColor: sectionColors.secondary,
+          bgcolor: 'transparent',
+        },
+        '&:active': {
+          color: sectionColors.secondary,
+          borderColor: sectionColors.secondary,
+        },
+        '&.Mui-focused': {
+          color: sectionColors.secondary,
+          borderColor: sectionColors.secondary,
+        }
+      },
+      text: {
+        color: sectionColors.primary,
+        '&:hover': {
+          color: sectionColors.secondary,
+          bgcolor: 'transparent',
+        },
+        '&:active': {
+          color: sectionColors.secondary,
+        },
+        '&.Mui-focused': {
+          color: sectionColors.secondary,
+        }
+      }
+    },
+    formControls: {
+      '& .MuiOutlinedInput-root': {
+        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+          borderColor: sectionColors.primary,
+        },
+        '&:hover .MuiOutlinedInput-notchedOutline': {
+          borderColor: sectionColors.secondary,
+        },
+      },
+      '& .MuiInputLabel-root.Mui-focused': {
+        color: sectionColors.primary,
+      }
+    },
+    iconButton: {
+      color: sectionColors.primary,
+      '&:hover': {
+        color: sectionColors.secondary,
+      }
+    },
+    checkbox: {
+      '&.Mui-checked': {
+        color: sectionColors.primary,
+      },
+      '&:hover': {
+        color: sectionColors.secondary,
+      }
+    }
+  };
+
   const [items, setItems] = useState([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState(null);
@@ -217,6 +322,7 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
                 variant="contained"
                 startIcon={<Add />}
                 onClick={handleAddItem}
+                sx={buttonStyles.contained}
               >
                 Add Item
               </Button>
@@ -224,6 +330,7 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
                 variant="outlined"
                 startIcon={<Share />}
                 onClick={handleShare}
+                sx={buttonStyles.outlined}
               >
                 Share
               </Button>
@@ -231,13 +338,14 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
                 variant="outlined"
                 startIcon={<Print />}
                 onClick={handlePrint}
+                sx={buttonStyles.outlined}
               >
                 Print
               </Button>
             </Box>
           </Grid>
           <Grid item>
-            <FormControl sx={{ minWidth: 120, mr: 1 }}>
+            <FormControl sx={{ minWidth: 120, mr: 1, ...styles.formControls }}>
               <InputLabel>Sort By</InputLabel>
               <Select
                 value={sortType}
@@ -251,7 +359,7 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
                 <MenuItem value="status">Status</MenuItem>
               </Select>
             </FormControl>
-            <FormControl sx={{ minWidth: 120 }}>
+            <FormControl sx={{ minWidth: 120, ...styles.formControls }}>
               <InputLabel>Category</InputLabel>
               <Select
                 value={filterCategory}
@@ -277,6 +385,7 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
             startIcon={<Delete />}
             onClick={handleRemoveChecked}
             disabled={!items.some(item => item.checked)}
+            sx={buttonStyles.text}
           >
             Remove Checked
           </Button>
@@ -288,7 +397,7 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
               {sortType === 'category' && sortedItems.indexOf(item) === 0 || 
                (sortType === 'category' && item.category !== sortedItems[sortedItems.indexOf(item) - 1].category) ? (
                 <ListItem>
-                  <Typography variant="subtitle1" color="primary">
+                  <Typography variant="subtitle1" sx={{ color: sectionColors.primary }}>
                     {item.category}
                   </Typography>
                 </ListItem>
@@ -298,6 +407,9 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
                   bgcolor: item.checked ? 'action.hover' : 'background.paper',
                   borderRadius: 1,
                   mb: 1,
+                  '&:hover': {
+                    bgcolor: 'action.hover',
+                  },
                 }}
               >
                 <ListItemIcon>
@@ -305,6 +417,7 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
                     edge="start"
                     checked={item.checked}
                     onChange={() => handleToggle(item.id)}
+                    sx={styles.checkbox}
                   />
                 </ListItemIcon>
                 <ListItemText
@@ -315,8 +428,10 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
                         <Chip 
                           label="From Meal Plan" 
                           size="small" 
-                          color="primary" 
-                          variant="outlined"
+                          sx={{
+                            bgcolor: sectionColors.primary,
+                            color: 'white',
+                          }}
                         />
                       )}
                     </Box>
@@ -339,10 +454,18 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
                   }}
                 />
                 <ListItemSecondaryAction>
-                  <IconButton edge="end" onClick={() => handleEdit(item)}>
+                  <IconButton 
+                    edge="end" 
+                    onClick={() => handleEdit(item)}
+                    sx={styles.iconButton}
+                  >
                     <Edit />
                   </IconButton>
-                  <IconButton edge="end" onClick={() => handleDelete(item.id)}>
+                  <IconButton 
+                    edge="end" 
+                    onClick={() => handleDelete(item.id)}
+                    sx={styles.iconButton}
+                  >
                     <Delete />
                   </IconButton>
                 </ListItemSecondaryAction>
@@ -352,7 +475,6 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
         </List>
       </Paper>
 
-      {/* Add/Edit Item Dialog */}
       <Dialog open={dialogOpen} onClose={() => setDialogOpen(false)}>
         <DialogTitle>
           {editItem ? 'Edit Item' : 'Add New Item'}
@@ -365,6 +487,7 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
                 label="Item Name"
                 value={newItem.name}
                 onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
+                sx={styles.formControls}
               />
             </Grid>
             <Grid item xs={12} sm={6}>
@@ -373,6 +496,7 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
                 label="Quantity"
                 value={newItem.quantity}
                 onChange={(e) => setNewItem({ ...newItem, quantity: e.target.value })}
+                sx={styles.formControls}
               />
             </Grid>
             <Grid item xs={12} sm={6}>
@@ -381,10 +505,11 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
                 label="Unit"
                 value={newItem.unit}
                 onChange={(e) => setNewItem({ ...newItem, unit: e.target.value })}
+                sx={styles.formControls}
               />
             </Grid>
             <Grid item xs={12}>
-              <FormControl fullWidth>
+              <FormControl fullWidth sx={styles.formControls}>
                 <InputLabel>Category</InputLabel>
                 <Select
                   value={newItem.category}
@@ -402,11 +527,17 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
           </Grid>
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setDialogOpen(false)}>Cancel</Button>
+          <Button 
+            onClick={() => setDialogOpen(false)} 
+            sx={buttonStyles.text}
+          >
+            Cancel
+          </Button>
           <Button 
             onClick={handleSave}
             variant="contained"
             disabled={!newItem.name || !newItem.quantity}
+            sx={buttonStyles.contained}
           >
             {editItem ? 'Save' : 'Add'}
           </Button>
@@ -421,6 +552,12 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
         <Alert 
           onClose={() => setSnackbar({ ...snackbar, open: false })} 
           severity={snackbar.severity}
+          sx={{
+            ...(snackbar.severity === 'success' && {
+              bgcolor: sectionColors.primary,
+              color: 'white',
+            }),
+          }}
         >
           {snackbar.message}
         </Alert>

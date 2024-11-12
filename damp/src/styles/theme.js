@@ -220,7 +220,83 @@ const theme = createTheme({
           borderRadius: 8,
           textTransform: 'none',
           fontWeight: 500,
+          // Disable default hover background
+          '&:hover': {
+            backgroundColor: 'transparent',
+          }
         },
+        containedPrimary: {
+          '&.shopping-section': {
+            backgroundColor: sections.shoppingList.primary + ' !important',
+            '&:hover': {
+              backgroundColor: sections.shoppingList.secondary + ' !important',
+            }
+          },
+          '&.meal-planner-section': {
+            backgroundColor: sections.mealPlanner.primary + ' !important',
+            '&:hover': {
+              backgroundColor: sections.mealPlanner.secondary + ' !important',
+            }
+          },
+          '&.recipes-section': {
+            backgroundColor: sections.recipes.primary + ' !important',
+            '&:hover': {
+              backgroundColor: sections.recipes.secondary + ' !important',
+            }
+          }
+        },
+        outlinedPrimary: {
+          '&.shopping-section': {
+            color: sections.shoppingList.primary + ' !important',
+            borderColor: sections.shoppingList.primary + ' !important',
+            '&:hover': {
+              color: sections.shoppingList.secondary + ' !important',
+              borderColor: sections.shoppingList.secondary + ' !important',
+              backgroundColor: 'transparent !important',
+            }
+          },
+          '&.meal-planner-section': {
+            color: sections.mealPlanner.primary + ' !important',
+            borderColor: sections.mealPlanner.primary + ' !important',
+            '&:hover': {
+              color: sections.mealPlanner.secondary + ' !important',
+              borderColor: sections.mealPlanner.secondary + ' !important',
+              backgroundColor: 'transparent !important',
+            }
+          },
+          '&.recipes-section': {
+            color: sections.recipes.primary + ' !important',
+            borderColor: sections.recipes.primary + ' !important',
+            '&:hover': {
+              color: sections.recipes.secondary + ' !important',
+              borderColor: sections.recipes.secondary + ' !important',
+              backgroundColor: 'transparent !important',
+            }
+          }
+        },
+        textPrimary: {
+          '&.shopping-section': {
+            color: sections.shoppingList.primary + ' !important',
+            '&:hover': {
+              color: sections.shoppingList.secondary + ' !important',
+              backgroundColor: 'transparent !important',
+            }
+          },
+          '&.meal-planner-section': {
+            color: sections.mealPlanner.primary + ' !important',
+            '&:hover': {
+              color: sections.mealPlanner.secondary + ' !important',
+              backgroundColor: 'transparent !important',
+            }
+          },
+          '&.recipes-section': {
+            color: sections.recipes.primary + ' !important',
+            '&:hover': {
+              color: sections.recipes.secondary + ' !important',
+              backgroundColor: 'transparent !important',
+            }
+          }
+        }
       },
       variants: [
         {

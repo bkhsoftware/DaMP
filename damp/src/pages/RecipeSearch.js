@@ -1,6 +1,6 @@
 // src/pages/RecipeSearch.js
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Grid, 
   TextField, 
@@ -19,14 +19,65 @@ import {
   IconButton
 } from '@mui/material';
 import { Search, Clear, Add } from '@mui/icons-material';
+import { alpha } from '@mui/material/styles';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchRecipesAsync } from '../store/slices/recipesSlice';
 import RecipeCard from '../components/RecipeCard';
 import { useTheme } from '@mui/material/styles';
 
 const RecipeSearch = () => {
-  const navigate = useNavigate();
   const theme = useTheme();
+  const sectionColors = theme.palette.sections.recipes;
+  
+  const buttonStyles = {
+    contained: {
+      backgroundColor: `${sectionColors.primary} !important`,
+      color: '#fff',
+      '&:hover': {
+        backgroundColor: `${sectionColors.secondary} !important`,
+      }
+    },
+    outlined: {
+      color: `${sectionColors.primary} !important`,
+      borderColor: `${sectionColors.primary} !important`,
+      '&:hover': {
+        color: `${sectionColors.secondary} !important`,
+        borderColor: `${sectionColors.secondary} !important`,
+        backgroundColor: 'transparent !important'
+      }
+    },
+    text: {
+      color: `${sectionColors.primary} !important`,
+      '&:hover': {
+        color: `${sectionColors.secondary} !important`,
+        backgroundColor: 'transparent !important'
+      }
+    }
+  };
+
+  const formControlStyles = {
+    '& .MuiOutlinedInput-root': {
+      '&.Mui-focused fieldset': {
+        borderColor: sectionColors.primary
+      }
+    },
+    '& .MuiInputLabel-root.Mui-focused': {
+      color: sectionColors.primary
+    },
+    '& .MuiSlider-root': {
+      color: sectionColors.primary,
+      '& .MuiSlider-thumb:hover': {
+        boxShadow: `0px 0px 0px 8px ${alpha(sectionColors.primary, 0.16)}`
+      },
+      '& .MuiSlider-thumb.Mui-active': {
+        boxShadow: `0px 0px 0px 14px ${alpha(sectionColors.primary, 0.16)}`
+      }
+    }
+  };
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const dispatch = useDispatch();
   const { list: recipes, status, error } = useSelector((state) => state.recipes);
 
@@ -90,22 +141,28 @@ const RecipeSearch = () => {
           <Button
             variant="contained"
             startIcon={<Add />}
-            onClick={() => navigate('/recipes/new')}
+            onClick={() => navigate('/recipes/new', { state: { from: location.pathname } })}
+            sx={buttonStyles.contained}
           >
             Create Recipe
           </Button>
         </Box>
       </Grid>
+
       <Grid item xs={12}>
         <TextField
           fullWidth
           label="Search recipes"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
+          sx={formControlStyles}
           InputProps={{
             endAdornment: (
               <InputAdornment position="end">
-                <IconButton onClick={handleSearch}>
+                <IconButton 
+                  onClick={handleSearch}
+                  sx={{ color: sectionColors.primary }}
+                >
                   <Search />
                 </IconButton>
               </InputAdornment>
@@ -123,6 +180,7 @@ const RecipeSearch = () => {
               <Button 
                 startIcon={<Clear />}
                 onClick={handleClearFilters}
+                sx={buttonStyles.text}
               >
                 Clear Filters
               </Button>
@@ -130,7 +188,7 @@ const RecipeSearch = () => {
             
             <Grid container spacing={2}>
               <Grid item xs={12} sm={6}>
-                <FormControl fullWidth>
+                <FormControl fullWidth sx={formControlStyles}>
                   <InputLabel>Category</InputLabel>
                   <Select
                     value={category}
@@ -145,7 +203,7 @@ const RecipeSearch = () => {
               </Grid>
 
               <Grid item xs={12} sm={6}>
-                <FormControl fullWidth>
+                <FormControl fullWidth sx={formControlStyles}>
                   <InputLabel>Cuisine</InputLabel>
                   <Select
                     value={cuisine}
@@ -167,6 +225,7 @@ const RecipeSearch = () => {
                   valueLabelDisplay="auto"
                   min={0}
                   max={120}
+                  sx={formControlStyles['& .MuiSlider-root']}
                 />
               </Grid>
 
@@ -178,10 +237,16 @@ const RecipeSearch = () => {
                     value={currentIngredient}
                     onChange={(e) => setCurrentIngredient(e.target.value)}
                     onKeyPress={(e) => e.key === 'Enter' && handleAddIngredient()}
+                    sx={formControlStyles}
                     InputProps={{
                       endAdornment: (
                         <InputAdornment position="end">
-                          <Button onClick={handleAddIngredient}>Add</Button>
+                          <Button 
+                            onClick={handleAddIngredient}
+                            sx={buttonStyles.text}
+                          >
+                            Add
+                          </Button>
                         </InputAdornment>
                       )
                     }}
@@ -193,6 +258,16 @@ const RecipeSearch = () => {
                       key={ingredient}
                       label={ingredient}
                       onDelete={() => handleRemoveIngredient(ingredient)}
+                      sx={{
+                        bgcolor: sectionColors.primary,
+                        color: 'white',
+                        '& .MuiChip-deleteIcon': {
+                          color: 'white',
+                          '&:hover': {
+                            color: alpha('#fff', 0.7)
+                          }
+                        }
+                      }}
                     />
                   ))}
                 </Box>
@@ -208,7 +283,7 @@ const RecipeSearch = () => {
         <Grid container spacing={2}>
           {recipes.map((recipe) => (
             <Grid item xs={12} sm={6} md={4} key={recipe.id}>
-              <RecipeCard {...recipe} />
+              <RecipeCard {...recipe} sectionColors={sectionColors} />
             </Grid>
           ))}
         </Grid>

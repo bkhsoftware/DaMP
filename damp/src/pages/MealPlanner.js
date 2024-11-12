@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   Container,
   Grid, 
@@ -32,12 +33,21 @@ import {
 import NutritionDisplay, { sampleNutritionGoals } from '../components/NutritionDisplay';
 import { DEFAULT_NUTRITION_GOALS } from '../constants/nutrition';
 import { fetchMealPlan, updateMealPlan } from '../store/slices/mealPlanSlice';
-import { useTheme } from '@mui/material/styles';
+import { alpha, useTheme } from '@mui/material/styles';
 import ShoppingList from './ShoppingList';
 
 // Simple meal display component
 const MealCard = ({ meal, title }) => {
   const [expanded, setExpanded] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const theme = useTheme();
+  const sectionColors = theme.palette.sections.mealPlanner;
+
+  const handleEditMeal = () => {
+    // TODO: Implement meal editing
+    console.log('Edit meal:', meal);
+  };
 
   return (
     <Card sx={{ mb: 2 }}>
@@ -45,22 +55,41 @@ const MealCard = ({ meal, title }) => {
         <Box display="flex" justifyContent="space-between" alignItems="center">
           <Typography variant="h6">{title}</Typography>
           <Box>
-            <IconButton size="small">
+            <IconButton 
+              size="small"
+              onClick={handleEditMeal}
+              sx={{
+                color: sectionColors.primary,
+                '&:hover': {
+                  color: sectionColors.secondary,
+                }
+              }}
+            >
               <Edit />
             </IconButton>
             <IconButton 
               size="small" 
               onClick={() => setExpanded(!expanded)}
-              sx={{ transform: expanded ? 'rotate(180deg)' : 'none' }}
+              sx={{
+                color: sectionColors.primary,
+                '&:hover': {
+                  color: sectionColors.secondary,
+                }
+              }}
             >
-              <ExpandMore />
+              {expanded ? <ExpandLess /> : <ExpandMore />}
             </IconButton>
           </Box>
         </Box>
 
         <Box sx={{ mt: 1 }}>
           {meal.foods.map((food, index) => (
-            <Typography key={index} variant="body2" color="text.secondary">
+            <Typography 
+              key={index} 
+              variant="body2" 
+              color="text.secondary"
+              sx={{ mb: 0.5 }}
+            >
               • {food.name} ({food.servingSize})
             </Typography>
           ))}
@@ -96,8 +125,86 @@ const MealCard = ({ meal, title }) => {
 };
 
 const MealPlanner = () => {
-  const dispatch = useDispatch();
   const theme = useTheme();
+  const sectionColors = theme.palette.sections.mealPlanner;
+
+  const styles = {
+    buttons: {
+      contained: {
+        backgroundColor: `${sectionColors.primary} !important`,
+        color: '#fff',
+        '&:hover': {
+          backgroundColor: `${sectionColors.secondary} !important`,
+        }
+      },
+      outlined: {
+        color: sectionColors.primary,
+        borderColor: sectionColors.primary,
+        '&:hover': {
+          color: sectionColors.secondary,
+          borderColor: sectionColors.secondary,
+          backgroundColor: 'transparent'
+        }
+      },
+      text: {
+        color: sectionColors.primary,
+        '&:hover': {
+          color: sectionColors.secondary,
+          backgroundColor: 'transparent'
+        }
+      }
+    },
+    progress: {
+      '& .MuiLinearProgress-bar': {
+        backgroundColor: sectionColors.primary
+      }
+    },
+    slider: {
+      '& .MuiSlider-thumb': {
+        color: sectionColors.primary,
+      },
+      '& .MuiSlider-track': {
+        color: sectionColors.primary,
+      },
+      '& .MuiSlider-rail': {
+        color: alpha(sectionColors.primary, 0.2),
+      },
+      '&:hover': {
+        '& .MuiSlider-track': {
+          color: sectionColors.secondary,
+        },
+        '& .MuiSlider-thumb': {
+          color: sectionColors.secondary,
+        }
+      }
+    },
+    formControl: {
+      '& .MuiOutlinedInput-root': {
+        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+          borderColor: sectionColors.primary,
+        }
+      },
+      '& .MuiInputLabel-root.Mui-focused': {
+        color: sectionColors.primary,
+      }
+    },
+    tabs: {
+      '& .MuiTab-root': {
+        color: theme.palette.text.secondary,
+        '&.Mui-selected': {
+          color: sectionColors.primary,
+        },
+        '&:hover': {
+          color: sectionColors.secondary,
+        }
+      },
+      '& .MuiTabs-indicator': {
+        backgroundColor: sectionColors.primary,
+      }
+    },
+  };
+
+  const dispatch = useDispatch();
   const { currentPlan, status, error } = useSelector((state) => state.mealPlan);
   const [worker, setWorker] = useState(null);
   const [generating, setGenerating] = useState(false);
@@ -105,6 +212,10 @@ const MealPlanner = () => {
   const [generationError, setGenerationError] = useState(null);
   const [currentView, setCurrentView] = useState('meals');
   const [showNutrition, setShowNutrition] = useState(false);
+
+  const navigate = useNavigate();
+  const location = useLocation();
+
 
   // Temporary: Use sample goals until we implement user preferences
   const [nutritionGoals, setNutritionGoals] = useState(sampleNutritionGoals);
@@ -223,23 +334,23 @@ const MealPlanner = () => {
                 onClick={handleGenerateMealPlan}
                 disabled={generating}
                 startIcon={<RestartAlt />}
-                sx={{ mr: 2 }}
+                sx={{ ...styles.buttons.contained, mr: 2 }}
               >
                 {generating ? 'Generating...' : 'Generate New Plan'}
               </Button>
               <Button
                 variant="outlined"
                 startIcon={<CalendarToday />}
+                sx={styles.buttons.outlined}
               >
                 View Calendar
               </Button>
             </Box>
           </Box>
 
-          {/* Progress and error displays */}
           {generating && (
             <Box sx={{ mb: 3 }}>
-              <LinearProgress />
+              <LinearProgress sx={styles.progress} />
               <Typography color="text.secondary" sx={{ mt: 1 }}>
                 {progress}
               </Typography>
@@ -259,7 +370,7 @@ const MealPlanner = () => {
               <Tabs
                 value={currentView}
                 onChange={(e, newValue) => setCurrentView(newValue)}
-                sx={{ borderBottom: 1, borderColor: 'divider' }}
+                sx={styles.tabs}
               >
                 <Tab 
                   icon={<Restaurant />} 

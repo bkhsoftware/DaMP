@@ -2,6 +2,25 @@
 
 All notable changes to the DaMP project will be documented in this file.
 
+## [0.6.1] - 2024-10-17
+
+### Added
+- Integrated custom logotype into the application header
+- Added themed colors to header text matching the logotype design
+- Updated header background to match logotype style
+
+### Changed
+- Refreshed section-based theming with consistent color usage:
+  - Orange theme for Meal Planner section
+  - Green theme for Recipe section
+  - Blue theme for Shopping List section
+- Updated header layout with new logo and text styling
+- Enhanced UI consistency across sections with themed color schemes
+
+### Fixed
+- Corrected logotype SVG implementation for better visual quality
+- Fixed menu alignment in header with new logo integration
+
 ## [0.6.0] - 2024-10-16
 
 ### Added
