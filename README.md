@@ -29,6 +29,8 @@ DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provid
 - Comprehensive error handling for database operations
 - Integrated brand identity with custom logotype and consistent color theming ✨
 - Section-specific color schemes for improved navigation and user experience ✨
+- Advanced user profile management with health goals and profile pictures ✨
+- Comprehensive nutrition tracking system with trends and calendar view ✨
 
 ## Features
 
@@ -39,7 +41,17 @@ DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provid
   - Meal scores and recommendations
   - Shopping list generation
   - Multiple view options (Meals, Nutrition, Shopping)
-- User profile management
+- Enhanced user profile management:
+  - Profile picture upload and management
+  - Health goals tracking with categorized presets
+  - Diet type and physical metrics tracking
+  - Persistent profile data storage
+- Advanced nutrition tracking:
+  - Daily nutrition summaries and progress tracking
+  - Interactive trend analysis
+  - Calendar-based historical view
+  - Detailed vitamin and mineral tracking
+  - Meal scoring system
 - Recipe search and integration
 - Shopping list management:
   - Automatic generation from meal plans

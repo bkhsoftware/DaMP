@@ -3,10 +3,12 @@ import React from 'react';
 import { Grid, Card, CardContent, Typography, Button, Avatar, Box } from '@mui/material';
 import { Link } from 'react-router-dom';
 import { useTheme } from '@mui/material/styles';
+import { useSelector } from 'react-redux';
 
 const Home = () => {
   const theme = useTheme();
   const sections = theme.palette.sections;
+  const { profile } = useSelector((state) => state.userProfile);
 
   return (
     <Grid container spacing={3}>
@@ -14,12 +16,23 @@ const Home = () => {
         <Card>
           <CardContent>
             <Box display="flex" alignItems="center" gap={2}>
-              <Avatar alt="User" src="/static/images/avatar/1.jpg" />
-              <Typography variant="h5">Welcome, [User]!</Typography>
+              <Avatar 
+                alt={profile?.fullName} 
+                src={profile?.avatar} 
+                sx={{ 
+                  width: 56, 
+                  height: 56,
+                  border: `3px solid ${sections.profile.primary}`
+                }}
+              />
+              <Typography variant="h5" gutterBottom>
+                Welcome, {profile?.fullName || profile?.username || 'Guest'}!
+              </Typography>
             </Box>
           </CardContent>
         </Card>
       </Grid>
+
       <Grid item xs={12}>
         <Grid container spacing={2}>
           <Grid item xs={12} sm={4}>
@@ -67,6 +80,7 @@ const Home = () => {
         </Grid>
       </Grid>
       
+      {/* Today's Recommendations Card */}
       <Grid item xs={12}>
         <Card>
           <CardContent>
@@ -74,17 +88,6 @@ const Home = () => {
             {/* Here we can use the MealItem component */}
           </CardContent>
         </Card>
-      </Grid>
-
-      <Grid item xs={12}>
-        <Button 
-          component={Link} 
-          to="/about-feedback" 
-          variant="text" 
-          fullWidth
-        >
-          About & Feedback
-        </Button>
       </Grid>
     </Grid>
   );

@@ -46,14 +46,14 @@ const sections = {
     accent: brand.purple,
   },
   profile: {
-    primary: brand.purple,
-    secondary: brand.coral,
-    accent: brand.teal,
+    primary: '#BC5FD3',    // Purple from the logo
+    secondary: '#C87DDB',  // Lighter version for hover states
+    accent: '#9B4AAC'      // Darker version for accents
   },
   nutrition: {
-    primary: brand.coral,
-    secondary: brand.orange,
-    accent: brand.green,
+    primary: '#FF8080',    // Coral from the 'P'
+    secondary: '#FF9999',  // Lighter version for hover states
+    accent: '#FF6666'      // Darker version for accents
   },
 };
 

@@ -2,6 +2,31 @@
 
 All notable changes to the DaMP project will be documented in this file.
 
+## [0.7.0] - 2024-10-19
+
+### Added
+- Comprehensive user profile management:
+  - Profile picture upload and management
+  - Health goals system with categorized presets and custom goals
+  - Persistent profile changes using IndexedDB/Dexie.js
+  - Diet type selection and physical metrics tracking
+- Advanced nutrition tracking system:
+  - Daily nutrition summary with progress visualization
+  - Nutritional trends analysis with interactive charts
+  - Calendar view for historical nutrition data
+  - Meal scores and nutritional breakdowns
+  - Comprehensive vitamin and mineral tracking
+
+### Changed
+- Enhanced profile UI with Material-UI components and section-specific theming
+- Improved data persistence layer for better offline support
+- Updated nutrition visualization components for better user experience
+
+### Fixed
+- Resolved profile data persistence issues
+- Improved profile image handling and validation
+- Enhanced error handling in profile management
+
 ## [0.6.1] - 2024-10-17
 
 ### Added

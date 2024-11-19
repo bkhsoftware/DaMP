@@ -72,7 +72,7 @@ export class DaMPDatabase extends Dexie {
     
     // Define tables and indexes
     this.version(1).stores({
-      userProfiles: '++id, email',
+      userProfiles: '++id, userId, email, username, createdAt, updatedAt',
       mealPlans: '++id, userId, startDate, endDate',
       recipes: '++id, name, category, cuisine, userId, createdAt',
       foods: '++id, name, category, tags, servingSize',
@@ -87,6 +87,7 @@ export class DaMPDatabase extends Dexie {
     this.mealPlans = this.table('mealPlans');
     this.recipes = this.table('recipes');
     this.shoppingLists = this.table('shoppingLists');
+    this.userProfiles = this.table('userProfiles');
 
     // Map classes after defining the tables
     this.mealPlans.mapToClass(MealPlan);
@@ -98,12 +99,17 @@ export class DaMPDatabase extends Dexie {
 // Initialize the database
 export const initializeDatabase = async () => {
   try {
-    // Delete existing database first (during development)
-    await Dexie.delete('DaMPDatabase');
-    
-    // Create and open new database
     const db = new DaMPDatabase();
     await db.open();
+
+    // Remove this for production
+    // await Dexie.delete('DaMPDatabase');
+
+    const userCount = await db.userProfiles.where('userId').equals(1).count();
+    if (userCount === 0) {
+      await dbOperations.userProfile.getProfile(1);
+    }
+
     console.log('Database initialized successfully');
     return true;
   } catch (error) {
@@ -114,6 +120,14 @@ export const initializeDatabase = async () => {
 
 // Create database instance
 export const db = new DaMPDatabase();
+
+const serializeProfile = (profile) => {
+  return {
+    ...profile,
+    createdAt: profile.createdAt instanceof Date ? profile.createdAt.toISOString() : profile.createdAt,
+    updatedAt: profile.updatedAt instanceof Date ? profile.updatedAt.toISOString() : profile.updatedAt
+  };
+};
 
 // Database operations
 export const dbOperations = {
@@ -301,36 +315,71 @@ export const dbOperations = {
   },
 
   // User Profile operations
-  userProfiles: {
-    async getOrCreate(userId) {
+  userProfile: {
+    async getProfile(userId = 1) {
       try {
-        let profile = await db.userProfiles.get(userId);
+        let profile = await db.userProfiles.where('userId').equals(userId).first();
+        
         if (!profile) {
-          const id = await db.transaction('rw', db.userProfiles, async () => {
-            return await db.userProfiles.add({
-              userId,
-              createdAt: new Date(),
-              updatedAt: new Date()
-            });
+          profile = serializeProfile({
+            userId,
+            username: "DaMP User",
+            fullName: "New User",
+            email: "user@example.com",
+            dietType: "Balanced",
+            weight: 70,
+            height: 170,
+            healthGoals: ["Set your first goal"],
+            allergies: [],
+            preferences: {
+              theme: "light",
+              notifications: true,
+              language: "en"
+            },
+            avatar: null,
+            createdAt: new Date(),
+            updatedAt: new Date()
           });
+
+          const id = await db.userProfiles.add(profile);
           profile = await db.userProfiles.get(id);
         }
-        return { success: true, data: profile };
+
+        return { success: true, data: serializeProfile(profile) };
       } catch (error) {
-        console.error('Failed to get or create user profile:', error);
+        console.error('Failed to get user profile:', error);
         return { success: false, error };
       }
     },
 
-    async update(userId, data) {
+    async updateProfile(profileData) {
       try {
-        await db.transaction('rw', db.userProfiles, async () => {
-          await db.userProfiles.update(userId, { ...data, updatedAt: new Date() });
+        const dataToSave = serializeProfile({
+          ...profileData,
+          updatedAt: new Date()
         });
-        const updatedProfile = await db.userProfiles.get(userId);
-        return { success: true, data: updatedProfile };
+
+        if (!dataToSave.id) {
+          const id = await db.userProfiles.add(dataToSave);
+          const newProfile = await db.userProfiles.get(id);
+          return { success: true, data: serializeProfile(newProfile) };
+        }
+
+        await db.userProfiles.update(dataToSave.id, dataToSave);
+        const updatedProfile = await db.userProfiles.get(dataToSave.id);
+        return { success: true, data: serializeProfile(updatedProfile) };
       } catch (error) {
-        console.error('Failed to update user profile:', error);
+        console.error('Failed to update profile:', error);
+        return { success: false, error };
+      }
+    },
+
+    async deleteProfile(userId) {
+      try {
+        await db.userProfiles.where('userId').equals(userId).delete();
+        return { success: true };
+      } catch (error) {
+        console.error('Failed to delete profile:', error);
         return { success: false, error };
       }
     }

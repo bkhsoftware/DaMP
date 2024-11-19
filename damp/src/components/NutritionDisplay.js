@@ -19,25 +19,7 @@ import {
 } from '@mui/icons-material';
 import { NUTRIENT_GROUPS, MEAL_DISTRIBUTIONS } from '../constants/nutrition.js';
 
-// Sample data structure for testing
-const sampleNutritionGoals = {
-  calories: 2000,
-  protein: 150,
-  carbs: 225,
-  fat: 67,
-  fiber: 28,
-  sugar: 25,
-  sodium: 2300,
-  potassium: 3500,
-  calcium: 1000,
-  iron: 18,
-  vitaminA: 900,
-  vitaminC: 90,
-  vitaminD: 20,
-  vitaminB12: 2.4
-};
-
-const sampleMealPlan = {
+export const sampleMealPlan = {
   meals: {
     breakfast: {
       foods: [
@@ -137,23 +119,6 @@ const sampleMealPlan = {
   }
 };
 
-// Helper to format nutrient values
-const formatNutrientValue = (value, nutrient) => {
-  switch (nutrient) {
-    case 'calories':
-      return `${Math.round(value)} kcal`;
-    case 'sodium':
-    case 'potassium':
-      return `${Math.round(value)} mg`;
-    case 'vitaminD':
-      return `${value.toFixed(1)} mcg`;
-    case 'vitaminB12':
-      return `${value.toFixed(1)} mcg`;
-    default:
-      return `${Math.round(value)}g`;
-  }
-};
-
 // Component for individual nutrient progress
 const NutrientProgress = ({ label, current, target, unit, type = "standard" }) => {
   const theme = useTheme();
@@ -189,7 +154,7 @@ const NutrientProgress = ({ label, current, target, unit, type = "standard" }) =
         </Typography>
         <Box display="flex" alignItems="center" gap={1}>
           <Typography variant="body2" color="text.secondary">
-            {formatNutrientValue(current, label)} / {formatNutrientValue(target, label)}
+            {`${current.toFixed(1)}${unit} / ${target}${unit}`}
           </Typography>
           {icon}
         </Box>
@@ -254,7 +219,7 @@ const MealScoreDisplay = ({ score }) => {
 };
 
 // Main nutrition summary component
-const NutritionSummary = ({ mealPlan = sampleMealPlan, goals = sampleNutritionGoals }) => {
+const NutritionSummary = ({ mealPlan, goals }) => {
   const dailyTotals = Object.values(mealPlan.meals).reduce((totals, meal) => {
     Object.entries(meal.nutritionTotals).forEach(([nutrient, value]) => {
       totals[nutrient] = (totals[nutrient] || 0) + value;
@@ -278,6 +243,7 @@ const NutritionSummary = ({ mealPlan = sampleMealPlan, goals = sampleNutritionGo
                 label={nutrient}
                 current={dailyTotals[nutrient]}
                 target={goals[nutrient]}
+                unit={nutrient === 'calories' ? 'kcal' : 'g'}
                 type={nutrient === 'sugar' || nutrient === 'sodium' ? 'limit' : 'standard'}
               />
             ))}
@@ -293,8 +259,6 @@ const NutritionSummary = ({ mealPlan = sampleMealPlan, goals = sampleNutritionGo
 
 // Component for individual meal summary
 const MealSummary = ({ meal, mealType, goals }) => {
-  const theme = useTheme();
-  
   return (
     <Card sx={{ mb: 2 }}>
       <CardContent>
@@ -324,15 +288,14 @@ const MealSummary = ({ meal, mealType, goals }) => {
         {Object.entries(NUTRIENT_GROUPS).map(([groupKey, group]) => (
           <Box key={groupKey} sx={{ mb: 2 }}>
             {group.nutrients.map(nutrient => {
-              const targetPercentage = nutrient === 'calories' ? 
-                MEAL_DISTRIBUTIONS[mealType][nutrient] :
-                MEAL_DISTRIBUTIONS[mealType].calories;
+              const targetPercentage = MEAL_DISTRIBUTIONS[mealType][nutrient];
               return (
                 <NutrientProgress
                   key={nutrient}
                   label={nutrient}
                   current={meal.nutritionTotals[nutrient]}
                   target={goals[nutrient] * targetPercentage}
+                  unit={nutrient === 'calories' ? 'kcal' : 'g'}
                   type={nutrient === 'sugar' || nutrient === 'sodium' ? 'limit' : 'standard'}
                 />
               );
@@ -345,7 +308,7 @@ const MealSummary = ({ meal, mealType, goals }) => {
 };
 
 // Export both summary components
-export default function NutritionDisplay({ mealPlan = sampleMealPlan, goals = sampleNutritionGoals }) {
+export default function NutritionDisplay({ mealPlan, goals }) {
   return (
     <Grid container spacing={3}>
       <Grid item xs={12}>
@@ -360,4 +323,4 @@ export default function NutritionDisplay({ mealPlan = sampleMealPlan, goals = sa
   );
 }
 
-export { NutritionSummary, MealSummary, sampleMealPlan, sampleNutritionGoals };
+export { NutritionSummary, MealSummary  };

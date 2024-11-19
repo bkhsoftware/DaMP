@@ -30,7 +30,8 @@ import {
   ShoppingCart,
   Edit
 } from '@mui/icons-material';
-import NutritionDisplay, { sampleNutritionGoals } from '../components/NutritionDisplay';
+import NutritionDisplay from '../components/NutritionDisplay';
+import { sampleNutritionGoals } from '../data/sampleNutritionData';
 import { DEFAULT_NUTRITION_GOALS } from '../constants/nutrition';
 import { fetchMealPlan, updateMealPlan } from '../store/slices/mealPlanSlice';
 import { alpha, useTheme } from '@mui/material/styles';
