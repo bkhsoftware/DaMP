@@ -36,6 +36,14 @@ import { DEFAULT_NUTRITION_GOALS } from '../constants/nutrition';
 import { fetchMealPlan, updateMealPlan } from '../store/slices/mealPlanSlice';
 import { alpha, useTheme } from '@mui/material/styles';
 import ShoppingList from './ShoppingList';
+import {
+  selectCurrentPlan,
+  selectMealPlanStatus,
+  selectMealPlanError,
+  selectDailyNutritionTotals,
+  selectNutritionProgress,
+  selectMealPlanStats
+} from '../store/selectors/mealPlanSelectors';
 
 // Simple meal display component
 const MealCard = ({ meal, title }) => {
@@ -126,6 +134,15 @@ const MealCard = ({ meal, title }) => {
 };
 
 const MealPlanner = () => {
+  const currentPlan = useSelector(selectCurrentPlan);
+  const status = useSelector(selectMealPlanStatus);
+  const error = useSelector(selectMealPlanError);
+  const nutritionTotals = useSelector(selectDailyNutritionTotals);
+  const nutritionProgress = useSelector(state => 
+    selectNutritionProgress(state, nutritionGoals)
+  );
+  const mealPlanStats = useSelector(selectMealPlanStats);
+
   const theme = useTheme();
   const sectionColors = theme.palette.sections.mealPlanner;
 
@@ -206,7 +223,6 @@ const MealPlanner = () => {
   };
 
   const dispatch = useDispatch();
-  const { currentPlan, status, error } = useSelector((state) => state.mealPlan);
   const [worker, setWorker] = useState(null);
   const [generating, setGenerating] = useState(false);
   const [progress, setProgress] = useState('');

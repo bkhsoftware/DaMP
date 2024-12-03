@@ -39,7 +39,21 @@ import {
   SaveAlt,
   Refresh,
 } from '@mui/icons-material';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import {
+  addItem,
+  removeItem,
+  toggleItem,
+  updateItem,
+  removeCheckedItems,
+  updateFromMealPlan
+} from '../store/slices/shoppingListSlice';
+import {
+  selectFilteredAndSortedItems,
+  selectShoppingListStats,
+  selectShoppingListStatus,
+  selectShoppingListError
+} from '../store/selectors/shoppingListSelectors';
 
 const categories = [
   'Fruits',
@@ -87,6 +101,21 @@ const extractShoppingItems = (mealPlan) => {
 };
 
 const ShoppingList = ({ mealPlan = null, embedded = false }) => {
+  const dispatch = useDispatch();
+  const [filters, setFilters] = useState({
+    filterCategory: 'all',
+    filterChecked: undefined,
+    sortType: 'added',
+    searchTerm: ''
+  });
+
+  const items = useSelector(state => 
+    selectFilteredAndSortedItems(state, filters)
+  );
+  const stats = useSelector(selectShoppingListStats);
+  const status = useSelector(selectShoppingListStatus);
+  const error = useSelector(selectShoppingListError);
+
   const theme = useTheme();
   const sectionColors = theme.palette.sections.shoppingList;
 
@@ -193,7 +222,6 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
     }
   };
 
-  const [items, setItems] = useState([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editItem, setEditItem] = useState(null);
   const [newItem, setNewItem] = useState({ name: '', quantity: '', unit: '', category: '' });
@@ -206,69 +234,63 @@ const ShoppingList = ({ mealPlan = null, embedded = false }) => {
     // If we're passed a meal plan, extract items from it
     if (mealPlan) {
       const mealPlanItems = extractShoppingItems(mealPlan);
-      // Merge with existing non-meal-plan items
-      const existingItems = items.filter(item => !item.fromMealPlan);
-      setItems([...existingItems, ...mealPlanItems]);
+      dispatch(updateFromMealPlan(mealPlanItems));
+      
       setSnackbar({
         open: true,
         message: 'Shopping list updated from meal plan',
         severity: 'success'
       });
     }
-  }, [mealPlan]);
+  }, [mealPlan, dispatch]);
 
   const handleToggle = (id) => {
-    setItems(items.map(item =>
-      item.id === id ? { ...item, checked: !item.checked } : item
-    ));
+    dispatch(toggleItem(id));
   };
 
-  const handleEdit = (item) => {
-    setEditItem(item);
-    setNewItem({
-      name: item.name,
-      quantity: item.quantity,
-      unit: item.unit || '',
-      category: item.category
-    });
-    setDialogOpen(true);
+  const handleEdit = (updatedItem) => {
+    dispatch(updateItem(updatedItem));
   };
 
   const handleDelete = (id) => {
-    setItems(items.filter(item => item.id !== id));
+    dispatch(removeItem(id));
   };
 
-  const handleAddItem = () => {
-    setEditItem(null);
-    setNewItem({ name: '', quantity: '', unit: '', category: 'Other' });
-    setDialogOpen(true);
+  const handleAddItem = (newItem) => {
+    dispatch(addItem({
+      ...newItem,
+      id: Date.now(), // or use a proper ID generation method
+      checked: false
+    }));
   };
 
   const handleSave = () => {
     if (editItem) {
-      setItems(items.map(item =>
-        item.id === editItem.id ? { 
-          ...item, 
-          name: newItem.name,
-          quantity: newItem.quantity,
-          unit: newItem.unit,
-          category: newItem.category
-        } : item
-      ));
+      dispatch(updateItem({ 
+        ...editItem,
+        name: newItem.name,
+        quantity: newItem.quantity,
+        unit: newItem.unit,
+        category: newItem.category
+      }));
     } else {
-      setItems([...items, { 
+      dispatch(addItem({ 
         ...newItem, 
         id: Date.now(), 
         checked: false,
         additionalQuantities: [],
         fromMealPlan: false
-      }]);
+      }));
     }
     setDialogOpen(false);
   };
 
+  const handleRemoveItem = (id) => {
+    dispatch(removeItem(id));
+  };
+
   const handleRemoveChecked = () => {
-    setItems(items.filter(item => !item.checked));
+    dispatch(removeCheckedItems());
   };
 
   const handleShare = () => {

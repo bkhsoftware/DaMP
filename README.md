@@ -31,6 +31,9 @@ DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provid
 - Section-specific color schemes for improved navigation and user experience ✨
 - Advanced user profile management with health goals and profile pictures ✨
 - Comprehensive nutrition tracking system with trends and calendar view ✨
+- Enhanced performance with memoized Redux selectors ✨
+- Optimized recipe list rendering with virtualization ✨
+- Improved state management for large datasets ✨
 
 ## Features
 
@@ -101,13 +104,25 @@ DaMP
 │       │   ├── Layout
 │       │   │   ├── Footer.js
 │       │   │   ├── Header.js
+│       │   │   ├── LogoSvg.js
 │       │   │   └── Sidebar.js
 │       │   ├── MealItem.js
+│       │   ├── NetworkStatus.js
+│       │   ├── NutritionCalendar.js
+│       │   ├── NutritionDisplay.js
+│       │   ├── NutritionTrends.js
 │       │   ├── PasswordStrength.js
 │       │   ├── ProtectedRoute.js
 │       │   ├── RecipeCard.js
+│       │   ├── RecipeForm.js
 │       │   ├── RouteTransition.js
 │       │   └── VersionHistory.js
+│       ├── constants
+│       │   └── nutrition.js
+│       ├── contexts
+│       │   └── DatabaseContext.js
+│       ├── data
+│       │   └── sampleNutritionData.js
 │       ├── db
 │       │   └── index.js
 │       ├── index.css
@@ -115,6 +130,8 @@ DaMP
 │       ├── logo.svg
 │       ├── pages
 │       │   ├── AboutFeedback.js
+│       │   ├── CreateRecipe.js
+│       │   ├── EditRecipe.js
 │       │   ├── ForgotPassword.js
 │       │   ├── Home.js
 │       │   ├── Login.js

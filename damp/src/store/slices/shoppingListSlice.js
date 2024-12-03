@@ -25,7 +25,35 @@ const shoppingListSlice = createSlice({
     status: 'idle',
     error: null,
   },
-  reducers: {},
+  reducers: {
+    addItem: (state, action) => {
+      state.items.push(action.payload);
+    },
+    removeItem: (state, action) => {
+      state.items = state.items.filter(item => item.id !== action.payload);
+    },
+    toggleItem: (state, action) => {
+      const item = state.items.find(item => item.id === action.payload);
+      if (item) {
+        item.checked = !item.checked;
+      }
+    },
+    updateItem: (state, action) => {
+      const index = state.items.findIndex(item => item.id === action.payload.id);
+      if (index !== -1) {
+        state.items[index] = action.payload;
+      }
+    },
+    removeCheckedItems: (state) => {
+      state.items = state.items.filter(item => !item.checked);
+    },
+    updateFromMealPlan: (state, action) => {
+      // Remove existing meal plan items
+      const existingItems = state.items.filter(item => !item.fromMealPlan);
+      // Add new meal plan items
+      state.items = [...existingItems, ...action.payload];
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchShoppingListAsync.pending, (state) => {
@@ -44,5 +72,14 @@ const shoppingListSlice = createSlice({
       });
   },
 });
+
+export const { 
+  addItem, 
+  removeItem, 
+  toggleItem, 
+  updateItem, 
+  removeCheckedItems,
+  updateFromMealPlan
+} = shoppingListSlice.actions;
 
 export default shoppingListSlice.reducer;

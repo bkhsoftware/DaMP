@@ -2,6 +2,29 @@
 
 All notable changes to the DaMP project will be documented in this file.
 
+## [0.7.1] - 2024-10-20
+
+### Added
+- Implemented Redux selector memoization for improved performance
+  - Added memoized selectors for recipes
+  - Added memoized selectors for meal plans
+  - Added memoized selectors for shopping lists
+- Implemented virtualized scrolling for recipe list
+  - Added windowing for efficient rendering of large lists
+  - Implemented infinite scroll functionality
+  - Added optimized grid layout for recipe cards
+
+### Changed
+- Improved recipe search performance with optimized list rendering
+- Enhanced state management with centralized Redux selectors
+- Optimized shopping list state management
+- Updated pagination logic with custom hooks
+
+### Fixed
+- Resolved performance issues with large recipe lists
+- Fixed duplicate state management in shopping list
+- Improved scroll performance in recipe search
+
 ## [0.7.0] - 2024-10-19
 
 ### Added

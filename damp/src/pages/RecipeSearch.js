@@ -1,6 +1,9 @@
 // src/pages/RecipeSearch.js
-import React, { useState, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { FixedSizeGrid } from 'react-window';
+import AutoSizer from 'react-virtualized-auto-sizer';
+import InfiniteScroll from 'react-infinite-scroll-component';
 import { 
   Grid, 
   TextField, 
@@ -16,7 +19,8 @@ import {
   Slider,
   Chip,
   InputAdornment,
-  IconButton
+  IconButton,
+  CircularProgress
 } from '@mui/material';
 import { Search, Clear, Add } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
@@ -24,8 +28,41 @@ import { useSelector, useDispatch } from 'react-redux';
 import { fetchRecipesAsync } from '../store/slices/recipesSlice';
 import RecipeCard from '../components/RecipeCard';
 import { useTheme } from '@mui/material/styles';
+import { 
+  selectFilteredAndSortedRecipes, 
+  selectRecipeStatus, 
+  selectRecipeError 
+} from '../store/selectors/recipeSelectors';
+import { usePagination } from '../hooks/usePagination';
+import VirtualizedGrid from '../components/VirtualizedGrid';
 
 const RecipeSearch = () => {
+  const [filters, setFilters] = useState({
+    category: '',
+    cuisine: '',
+    searchTerm: '',
+    sortBy: '',
+    direction: 'asc'
+  });
+  const [page, setPage] = useState(1);
+  const ITEMS_PER_PAGE = 12;
+  const CARD_WIDTH = 350; // Approximate width of a recipe card
+  const CARD_HEIGHT = 400; // Approximate height of a recipe card
+  const GAP = 16; // Gap between cards
+
+  const recipes = useSelector(state => 
+    selectFilteredAndSortedRecipes(state, filters)
+  );
+  const status = useSelector(selectRecipeStatus);
+  const error = useSelector(selectRecipeError);
+
+  const {
+    paginatedItems: displayedRecipes,
+    hasMore,
+    loadMore,
+    reset: resetPagination
+  } = usePagination(recipes);
+
   const theme = useTheme();
   const sectionColors = theme.palette.sections.recipes;
   
@@ -79,7 +116,6 @@ const RecipeSearch = () => {
   const location = useLocation();
 
   const dispatch = useDispatch();
-  const { list: recipes, status, error } = useSelector((state) => state.recipes);
 
   // Filter states
   const [searchTerm, setSearchTerm] = useState('');
@@ -99,6 +135,15 @@ const RecipeSearch = () => {
       dispatch(fetchRecipesAsync());
     }
   }, [status, dispatch]);
+
+  // Reset pagination when filters change
+  useEffect(() => {
+    resetPagination();
+  }, [filters, resetPagination]);
+
+  const renderRecipeCard = useCallback((recipe) => (
+    <RecipeCard key={recipe.id} {...recipe} />
+  ), []);
 
   const handleAddIngredient = () => {
     if (currentIngredient && !ingredients.includes(currentIngredient)) {
@@ -131,6 +176,45 @@ const RecipeSearch = () => {
     setRating(0);
     setIngredients([]);
   };
+
+  const RecipeGridWithVirtualization = useCallback(
+    ({ width }) => {
+      const columnCount = Math.floor((width + GAP) / (CARD_WIDTH + GAP));
+      const rowCount = Math.ceil(recipes.length / columnCount);
+
+      const Cell = ({ columnIndex, rowIndex, style }) => {
+        const index = rowIndex * columnCount + columnIndex;
+        if (index >= recipes.length) return null;
+
+        const recipe = recipes[index];
+        
+        return (
+          <Box
+            style={{
+              ...style,
+              padding: GAP / 2,
+            }}
+          >
+            <RecipeCard {...recipe} />
+          </Box>
+        );
+      };
+
+      return (
+        <FixedSizeGrid
+          columnCount={columnCount}
+          columnWidth={CARD_WIDTH + GAP}
+          height={800} // You might want to adjust this
+          rowCount={rowCount}
+          rowHeight={CARD_HEIGHT + GAP}
+          width={width}
+        >
+          {Cell}
+        </FixedSizeGrid>
+      );
+    },
+    [recipes]
+  );
 
   return (
     <Grid container spacing={3}>
@@ -279,14 +363,35 @@ const RecipeSearch = () => {
 
       {/* Recipe Results */}
       <Grid item xs={12}>
-        <Typography variant="h6" gutterBottom>Results</Typography>
-        <Grid container spacing={2}>
-          {recipes.map((recipe) => (
-            <Grid item xs={12} sm={6} md={4} key={recipe.id}>
-              <RecipeCard {...recipe} sectionColors={sectionColors} />
-            </Grid>
-          ))}
-        </Grid>
+        {status === 'loading' && recipes.length === 0 ? (
+          <Box display="flex" justifyContent="center" p={4}>
+            <CircularProgress />
+          </Box>
+        ) : (
+          <Box height="800px">
+            <InfiniteScroll
+              dataLength={displayedRecipes.length}
+              next={loadMore}
+              hasMore={hasMore}
+              loader={
+                <Box display="flex" justifyContent="center" p={2}>
+                  <CircularProgress />
+                </Box>
+              }
+              endMessage={
+                <Box textAlign="center" p={2} color="text.secondary">
+                  No more recipes to load.
+                </Box>
+              }
+              scrollThreshold={0.9}
+            >
+              <VirtualizedGrid
+                items={displayedRecipes}
+                renderItem={renderRecipeCard}
+              />
+            </InfiniteScroll>
+          </Box>
+        )}
       </Grid>
     </Grid>
   );
