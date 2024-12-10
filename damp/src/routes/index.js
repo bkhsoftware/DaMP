@@ -1,20 +1,25 @@
 // src/routes/index.js
-import Home from '../pages/Home';
-import MealPlanner from '../pages/MealPlanner';
-import RecipeSearch from '../pages/RecipeSearch';
-import ShoppingList from '../pages/ShoppingList';
-import UserProfile from '../pages/UserProfile';
-import ViewRecipe from '../pages/ViewRecipe';
-import CreateRecipe from '../pages/CreateRecipe';
-import EditRecipe from '../pages/EditRecipe';
-import Settings from '../pages/Settings';
-import Nutrition from '../pages/Nutrition';
-import AboutFeedback from '../pages/AboutFeedback';
-import PrivacyPolicy from '../pages/PrivacyPolicy';
-import TermsOfService from '../pages/TermsOfService';
-import Login from '../pages/Login';
-import Register from '../pages/Register';
+import React, { lazy } from 'react';
+import RecipeSearchLoading from '../pages/RecipeSearchLoading';
+import MealPlannerSkeleton from '../components/MealPlannerSkeleton';
+import ProfileSkeleton from '../components/ProfileSkeleton';
 import ProtectedRoute from '../components/ProtectedRoute';
+
+const Home = lazy(() => import('../pages/Home'));
+const MealPlanner = lazy(() => import('../pages/MealPlanner'));
+const RecipeSearch = lazy(() => import('../pages/RecipeSearch'));
+const ShoppingList = lazy(() => import('../pages/ShoppingList'));
+const UserProfile = lazy(() => import('../pages/UserProfile'));
+const ViewRecipe = lazy(() => import('../pages/ViewRecipe'));
+const CreateRecipe = lazy(() => import('../pages/CreateRecipe'));
+const EditRecipe = lazy(() => import('../pages/EditRecipe'));
+const Settings = lazy(() => import('../pages/Settings'));
+const Nutrition = lazy(() => import('../pages/Nutrition'));
+const AboutFeedback = lazy(() => import('../pages/AboutFeedback'));
+const PrivacyPolicy = lazy(() => import('../pages/PrivacyPolicy'));
+const TermsOfService = lazy(() => import('../pages/TermsOfService'));
+const Login = lazy(() => import('../pages/Login'));
+const Register = lazy(() => import('../pages/Register'));
 
 // Define which routes are public
 const publicRoutes = ['/login', '/register', '/about-feedback', '/privacy-policy', '/terms-of-service'];
@@ -23,103 +28,86 @@ export const routes = [
   // Public Routes
   {
     path: '/login',
-    component: Login,
-    public: true,
-    section: 'auth'
+    element: <Login />,
+    public: true
   },
   {
     path: '/register',
-    component: Register,
-    public: true,
-    section: 'auth'
-  },
-  {
-    path: '/about-feedback',
-    component: AboutFeedback,
-    public: true,
-    section: 'about'
-  },
-  {
-    path: '/privacy-policy',
-    component: PrivacyPolicy,
-    public: true,
-    section: 'about'
-  },
-  {
-    path: '/terms-of-service',
-    component: TermsOfService,
-    public: true,
-    section: 'about'
+    element: <Register />,
+    public: true
   },
   
   // Protected Routes
   {
     path: '/',
-    component: Home,
-    protected: true,
-    exact: true,
-    section: 'home'
+    element: <ProtectedRoute><Home /></ProtectedRoute>,
+    protected: true
   },
   {
     path: '/meal-planner',
-    component: MealPlanner,
+    element: <ProtectedRoute><MealPlanner /></ProtectedRoute>,
     protected: true,
-    section: 'mealPlanner'
+    skeleton: <MealPlannerSkeleton />
   },
   {
     path: '/recipes',
-    component: RecipeSearch,
+    element: <ProtectedRoute><RecipeSearch /></ProtectedRoute>,
     protected: true,
-    section: 'recipes'
+    skeleton: <RecipeSearchLoading />
   },
   {
     path: '/recipe/:id',
-    component: ViewRecipe,
-    protected: true,
-    section: 'recipes'
+    element: <ProtectedRoute><ViewRecipe /></ProtectedRoute>,
+    protected: true
   },
   {
     path: '/recipes/new',
-    component: CreateRecipe,
-    protected: true,
-    section: 'recipes'
+    element: <ProtectedRoute><CreateRecipe /></ProtectedRoute>,
+    protected: true
   },
   {
     path: '/recipes/edit/:id',
-    component: EditRecipe,
-    protected: true,
-    section: 'recipes'
+    element: <ProtectedRoute><EditRecipe /></ProtectedRoute>,
+    protected: true
   },
   {
     path: '/shopping',
-    component: ShoppingList,
-    protected: true,
-    section: 'shoppingList'
+    element: <ProtectedRoute><ShoppingList /></ProtectedRoute>,
+    protected: true
   },
   {
     path: '/nutrition',
-    component: Nutrition,
-    protected: true,
-    section: 'nutrition'
+    element: <ProtectedRoute><Nutrition /></ProtectedRoute>,
+    protected: true
   },
   {
     path: '/profile',
-    component: UserProfile,
+    element: <ProtectedRoute><UserProfile /></ProtectedRoute>,
     protected: true,
-    section: 'profile'
+    skeleton: <ProfileSkeleton />
   },
   {
     path: '/settings',
-    component: Settings,
-    protected: true,
-    section: 'settings'
+    element: <ProtectedRoute><Settings /></ProtectedRoute>,
+    protected: true
+  },
+  {
+    path: '/about-feedback',
+    element: <AboutFeedback />,
+    public: true
+  },
+  {
+    path: '/privacy-policy',
+    element: <PrivacyPolicy />,
+    public: true,
+    section: 'about'
+  },
+  {
+    path: '/terms-of-service',
+    element: <TermsOfService />,
+    public: true,
+    section: 'about'
   }
 ];
 
-// Helper function to wrap component with ProtectedRoute if needed
-export const getRouteElement = (route) => {
-  if (route.protected) {
-    return <ProtectedRoute>{<route.component />}</ProtectedRoute>;
-  }
-  return <route.component />;
-};
+export default routes;

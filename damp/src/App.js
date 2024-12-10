@@ -1,18 +1,30 @@
 // src/App.js
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-import { Box, CssBaseline, ThemeProvider } from '@mui/material';
+import { Box, CssBaseline, ThemeProvider, CircularProgress } from '@mui/material';
 import Header from './components/Layout/Header';
 import Footer from './components/Layout/Footer';
 import Sidebar from './components/Layout/Sidebar';
 import { routes, getRouteElement } from './routes';
-import RouteTransition from './components/RouteTransition';
 import NotFound from './pages/NotFound';
 import theme from './styles/theme';
 import { initializeDatabase } from './db';
 import ServiceWorkerWrapper from './serviceWorkerRegistration';
 import NetworkStatus from './components/NetworkStatus';
 import { DatabaseProvider } from './contexts/DatabaseContext';
+
+// Loading fallback component
+const MainLoadingFallback = () => (
+  <Box
+    display="flex"
+    justifyContent="center"
+    alignItems="center"
+    minHeight="calc(100vh - 64px)" // Account for header height
+    width="100%"
+  >
+    <CircularProgress />
+  </Box>
+);
 
 function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -50,19 +62,22 @@ function App() {
                 mx: 'auto'
               }}
             >
-              <RouteTransition>
+              <Suspense fallback={<MainLoadingFallback />}>
                 <Routes>
                   {routes.map((route) => (
                     <Route
                       key={route.path}
                       path={route.path}
-                      element={getRouteElement(route)}
+                      element={
+                        <Suspense fallback={route.skeleton || <MainLoadingFallback />}>
+                          {route.element}
+                        </Suspense>
+                      }
                     />
                   ))}
-                  {/* 404 route must be last */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
-              </RouteTransition>
+              </Suspense>
             </Box>
             
             <Footer />

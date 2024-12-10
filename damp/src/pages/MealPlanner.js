@@ -8,7 +8,6 @@ import {
   CardContent, 
   Typography, 
   Button, 
-  CircularProgress,
   LinearProgress,
   Alert,
   Divider,
@@ -31,6 +30,7 @@ import {
   Edit
 } from '@mui/icons-material';
 import NutritionDisplay from '../components/NutritionDisplay';
+import MealPlannerSkeleton from '../components/MealPlannerSkeleton';
 import { sampleNutritionGoals } from '../data/sampleNutritionData';
 import { DEFAULT_NUTRITION_GOALS } from '../constants/nutrition';
 import { fetchMealPlan, updateMealPlan } from '../store/slices/mealPlanSlice';
@@ -137,6 +137,8 @@ const MealPlanner = () => {
   const currentPlan = useSelector(selectCurrentPlan);
   const status = useSelector(selectMealPlanStatus);
   const error = useSelector(selectMealPlanError);
+  // Temporary: Use sample goals until we implement user preferences
+  const [nutritionGoals, setNutritionGoals] = useState(sampleNutritionGoals);
   const nutritionTotals = useSelector(selectDailyNutritionTotals);
   const nutritionProgress = useSelector(state => 
     selectNutritionProgress(state, nutritionGoals)
@@ -233,10 +235,6 @@ const MealPlanner = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-
-  // Temporary: Use sample goals until we implement user preferences
-  const [nutritionGoals, setNutritionGoals] = useState(sampleNutritionGoals);
-
   useEffect(() => {
     // Initialize worker
     const mealPlannerWorker = new Worker(
@@ -326,12 +324,8 @@ const MealPlanner = () => {
     }
   };
 
-  if (status === 'loading') {
-    return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="50vh">
-        <CircularProgress />
-      </Box>
-    );
+  if (status === 'loading' && !currentPlan) {
+    return <MealPlannerSkeleton />;
   }
 
   return (

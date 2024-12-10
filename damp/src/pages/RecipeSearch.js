@@ -20,7 +20,8 @@ import {
   Chip,
   InputAdornment,
   IconButton,
-  CircularProgress
+  CircularProgress,
+  Skeleton
 } from '@mui/material';
 import { Search, Clear, Add } from '@mui/icons-material';
 import { alpha } from '@mui/material/styles';
@@ -35,6 +36,7 @@ import {
 } from '../store/selectors/recipeSelectors';
 import { usePagination } from '../hooks/usePagination';
 import VirtualizedGrid from '../components/VirtualizedGrid';
+import RecipeSearchLoading from './RecipeSearchLoading';
 
 const RecipeSearch = () => {
   const [filters, setFilters] = useState({
@@ -215,6 +217,10 @@ const RecipeSearch = () => {
     },
     [recipes]
   );
+
+  if (status === 'loading') {
+    return <RecipeSearchLoading />;
+  }
 
   return (
     <Grid container spacing={3}>

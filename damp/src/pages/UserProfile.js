@@ -7,7 +7,6 @@ import {
   Grid, 
   Avatar, 
   Typography, 
-  CircularProgress,
   Card,
   CardContent,
   Box,
@@ -31,6 +30,7 @@ import {
 } from '@mui/icons-material';
 import { fetchUserProfileAsync, updateUserProfileAsync } from '../store/slices/userProfileSlice';
 import { useTheme } from '@mui/material/styles';
+import ProfileSkeleton from '../components/ProfileSkeleton';
 
 const DIET_TYPES = [
   'Balanced',
@@ -160,11 +160,7 @@ const UserProfile = () => {
 
   // Loading state
   if (status === 'loading' && !localProfile) {
-    return (
-      <Box display="flex" justifyContent="center" alignItems="center" minHeight="50vh">
-        <CircularProgress sx={{ color: sectionColors.primary }} />
-      </Box>
-    );
+    return <ProfileSkeleton />;
   }
 
   // Error state
