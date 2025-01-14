@@ -1,47 +1,26 @@
 // src/pages/Register.js
-import React, { useState, useEffect } from 'react';
-import { Container, Paper, Typography, TextField, Button, Box, Link, Alert, CircularProgress, Snackbar } from '@mui/material';
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Container, 
+  Paper, 
+  Typography, 
+  TextField, 
+  Button, 
+  Box, 
+  Link, 
+  Alert, 
+  CircularProgress,
+  Snackbar,
+  FormControl,
+  FormLabel,
+  FormGroup,
+  FormHelperText,
+  Divider
+} from '@mui/material';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { registerAsync, clearError } from '../store/slices/authSlice';
-
-// Validation rules
-const validateForm = (formData) => {
-  const errors = {};
-  
-  // Name validation
-  if (!formData.name.trim()) {
-    errors.name = 'Name is required';
-  } else if (formData.name.length < 2) {
-    errors.name = 'Name must be at least 2 characters long';
-  }
-
-  // Email validation
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!formData.email) {
-    errors.email = 'Email is required';
-  } else if (!emailRegex.test(formData.email)) {
-    errors.email = 'Please enter a valid email address';
-  }
-
-  // Password validation
-  if (!formData.password) {
-    errors.password = 'Password is required';
-  } else if (formData.password.length < 8) {
-    errors.password = 'Password must be at least 8 characters long';
-  } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(formData.password)) {
-    errors.password = 'Password must contain at least one uppercase letter, one lowercase letter, and one number';
-  }
-
-  // Confirm password validation
-  if (!formData.confirmPassword) {
-    errors.confirmPassword = 'Please confirm your password';
-  } else if (formData.password !== formData.confirmPassword) {
-    errors.confirmPassword = 'Passwords do not match';
-  }
-
-  return errors;
-};
+import PasswordStrength from '../components/PasswordStrength';
 
 const Register = () => {
   const [formData, setFormData] = useState({
@@ -54,16 +33,97 @@ const Register = () => {
   const [touched, setTouched] = useState({});
   const [showSnackbar, setShowSnackbar] = useState(false);
   
+  // Refs for focus management
+  const nameInputRef = useRef(null);
+  const errorSummaryRef = useRef(null);
+  
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { isLoading, error, isAuthenticated } = useSelector((state) => state.auth);
 
+  // Set initial focus on name field
+  useEffect(() => {
+    nameInputRef.current?.focus();
+  }, []);
+
+  // Handle error summary focus
+  useEffect(() => {
+    if (Object.keys(formErrors).length > 0) {
+      errorSummaryRef.current?.focus();
+    }
+  }, [formErrors]);
+
+  // Redirect after successful registration
   useEffect(() => {
     if (isAuthenticated) {
-      // Redirect to home page after successful registration
       navigate('/');
     }
   }, [isAuthenticated, navigate]);
+
+  // Field-level validation
+  const validateField = (name, value, allValues = formData) => {
+    switch (name) {
+      case 'name':
+        if (!value.trim()) {
+          return 'Name is required';
+        }
+        if (value.length < 2) {
+          return 'Name must be at least 2 characters long';
+        }
+        return '';
+
+      case 'email':
+        if (!value) {
+          return 'Email is required';
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          return 'Please enter a valid email address';
+        }
+        return '';
+
+      case 'password':
+        if (!value) {
+          return 'Password is required';
+        }
+        if (value.length < 8) {
+          return 'Password must be at least 8 characters long';
+        }
+        if (!/(?=.*[a-z])/.test(value)) {
+          return 'Password must contain at least one lowercase letter';
+        }
+        if (!/(?=.*[A-Z])/.test(value)) {
+          return 'Password must contain at least one uppercase letter';
+        }
+        if (!/(?=.*\d)/.test(value)) {
+          return 'Password must contain at least one number';
+        }
+        return '';
+
+      case 'confirmPassword':
+        if (!value) {
+          return 'Please confirm your password';
+        }
+        if (value !== allValues.password) {
+          return 'Passwords do not match';
+        }
+        return '';
+
+      default:
+        return '';
+    }
+  };
+
+  // Form-level validation
+  const validateForm = () => {
+    const errors = {};
+    Object.keys(formData).forEach(field => {
+      const error = validateField(field, formData[field], formData);
+      if (error) {
+        errors[field] = error;
+      }
+    });
+    return errors;
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -72,15 +132,28 @@ const Register = () => {
       [name]: value
     }));
     
-    // Validate field on change if it's been touched
+    // Live validation for touched fields
     if (touched[name]) {
-      const validationErrors = validateForm({
+      const error = validateField(name, value, {
         ...formData,
         [name]: value
       });
       setFormErrors(prev => ({
         ...prev,
-        [name]: validationErrors[name]
+        [name]: error
+      }));
+    }
+
+    // Special handling for password confirmation
+    if (name === 'password' && touched.confirmPassword) {
+      const confirmError = validateField(
+        'confirmPassword',
+        formData.confirmPassword,
+        { ...formData, [name]: value }
+      );
+      setFormErrors(prev => ({
+        ...prev,
+        confirmPassword: confirmError
       }));
     }
   };
@@ -92,11 +165,11 @@ const Register = () => {
       [name]: true
     }));
     
-    // Validate field on blur
-    const validationErrors = validateForm(formData);
+    // Validate on blur
+    const error = validateField(name, formData[name], formData);
     setFormErrors(prev => ({
       ...prev,
-      [name]: validationErrors[name]
+      [name]: error
     }));
   };
 
@@ -104,8 +177,8 @@ const Register = () => {
     e.preventDefault();
     
     // Validate all fields
-    const validationErrors = validateForm(formData);
-    setFormErrors(validationErrors);
+    const errors = validateForm();
+    setFormErrors(errors);
     setTouched({
       name: true,
       email: true,
@@ -114,14 +187,16 @@ const Register = () => {
     });
 
     // If no errors, proceed with registration
-    if (Object.keys(validationErrors).length === 0) {
+    if (Object.keys(errors).length === 0) {
       try {
         const { confirmPassword, ...registrationData } = formData;
         await dispatch(registerAsync(registrationData)).unwrap();
         setShowSnackbar(true);
       } catch (err) {
-        // Error is handled by the reducer
+        errorSummaryRef.current?.focus();
       }
+    } else {
+      errorSummaryRef.current?.focus();
     }
   };
 
@@ -131,98 +206,182 @@ const Register = () => {
     <Container maxWidth="sm">
       <Box sx={{ mt: 8, mb: 4 }}>
         <Paper sx={{ p: 4 }}>
-          <Typography variant="h4" align="center" gutterBottom>
+          {/* Form title */}
+          <Typography 
+            variant="h1" 
+            component="h1"
+            sx={{ 
+              fontSize: 'h4.fontSize',
+              mb: 3,
+              textAlign: 'center'
+            }}
+          >
             Create Account
           </Typography>
-          <Typography variant="body1" align="center" color="text.secondary" gutterBottom>
-            Join DaMP to start planning your meals
-          </Typography>
 
-          <Box component="form" onSubmit={handleSubmit} sx={{ mt: 3 }}>
-            <TextField
-              margin="normal"
-              required
-              fullWidth
-              id="name"
-              label="Full Name"
-              name="name"
-              autoComplete="name"
-              autoFocus
-              value={formData.name}
-              onChange={handleChange}
-              onBlur={handleBlur}
+          {/* Error Summary */}
+          {(hasErrors || error) && (
+            <Alert 
+              severity="error" 
+              ref={errorSummaryRef}
+              tabIndex={-1}
+              sx={{ mb: 3 }}
+              role="alert"
+            >
+              <Typography variant="h6">Please correct the following errors:</Typography>
+              <ul>
+                {Object.entries(formErrors).map(([field, error]) => (
+                  <li key={field}>
+                    <Link href={`#${field}`}>{error}</Link>
+                  </li>
+                ))}
+                {error && <li>{error}</li>}
+              </ul>
+            </Alert>
+          )}
+
+          <Box 
+            component="form" 
+            onSubmit={handleSubmit}
+            noValidate
+            aria-label="Registration form"
+          >
+            {/* Name field */}
+            <FormControl 
+              fullWidth 
               error={touched.name && !!formErrors.name}
-              helperText={touched.name && formErrors.name}
-              disabled={isLoading}
-            />
-            
-            <TextField
-              margin="normal"
-              required
-              fullWidth
-              id="email"
-              label="Email Address"
-              name="email"
-              autoComplete="email"
-              value={formData.email}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              error={touched.email && !!formErrors.email}
-              helperText={touched.email && formErrors.email}
-              disabled={isLoading}
-            />
-            
-            <TextField
-              margin="normal"
-              required
-              fullWidth
-              name="password"
-              label="Password"
-              type="password"
-              id="password"
-              autoComplete="new-password"
-              value={formData.password}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              error={touched.password && !!formErrors.password}
-              helperText={touched.password && formErrors.password}
-              disabled={isLoading}
-            />
-            
-            <TextField
-              margin="normal"
-              required
-              fullWidth
-              name="confirmPassword"
-              label="Confirm Password"
-              type="password"
-              id="confirmPassword"
-              value={formData.confirmPassword}
-              onChange={handleChange}
-              onBlur={handleBlur}
-              error={touched.confirmPassword && !!formErrors.confirmPassword}
-              helperText={touched.confirmPassword && formErrors.confirmPassword}
-              disabled={isLoading}
-            />
+              sx={{ mb: 2 }}
+            >
+              <FormLabel htmlFor="name">Full Name</FormLabel>
+              <TextField
+                id="name"
+                name="name"
+                inputRef={nameInputRef}
+                value={formData.name}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                error={touched.name && !!formErrors.name}
+                helperText={touched.name && formErrors.name}
+                disabled={isLoading}
+                aria-required="true"
+                aria-invalid={touched.name && !!formErrors.name}
+                aria-describedby={formErrors.name ? 'name-error' : undefined}
+                fullWidth
+              />
+              {formErrors.name && (
+                <FormHelperText id="name-error" error>
+                  {formErrors.name}
+                </FormHelperText>
+              )}
+            </FormControl>
 
-            {error && (
-              <Alert severity="error" sx={{ mt: 2 }} onClose={() => dispatch(clearError())}>
-                {error}
-              </Alert>
-            )}
+            {/* Email field */}
+            <FormControl 
+              fullWidth 
+              error={touched.email && !!formErrors.email}
+              sx={{ mb: 2 }}
+            >
+              <FormLabel htmlFor="email">Email Address</FormLabel>
+              <TextField
+                id="email"
+                name="email"
+                type="email"
+                value={formData.email}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                error={touched.email && !!formErrors.email}
+                helperText={touched.email && formErrors.email}
+                disabled={isLoading}
+                aria-required="true"
+                aria-invalid={touched.email && !!formErrors.email}
+                aria-describedby={formErrors.email ? 'email-error' : undefined}
+                fullWidth
+              />
+              {formErrors.email && (
+                <FormHelperText id="email-error" error>
+                  {formErrors.email}
+                </FormHelperText>
+              )}
+            </FormControl>
+
+            {/* Password field */}
+            <FormControl 
+              fullWidth 
+              error={touched.password && !!formErrors.password}
+              sx={{ mb: 2 }}
+            >
+              <FormLabel htmlFor="password">Password</FormLabel>
+              <TextField
+                id="password"
+                name="password"
+                type="password"
+                value={formData.password}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                error={touched.password && !!formErrors.password}
+                helperText={touched.password && formErrors.password}
+                disabled={isLoading}
+                aria-required="true"
+                aria-invalid={touched.password && !!formErrors.password}
+                aria-describedby="password-requirements password-error"
+                fullWidth
+              />
+              <PasswordStrength 
+                password={formData.password}
+                id="password-requirements"
+              />
+              {formErrors.password && (
+                <FormHelperText id="password-error" error>
+                  {formErrors.password}
+                </FormHelperText>
+              )}
+            </FormControl>
+
+            {/* Confirm Password field */}
+            <FormControl 
+              fullWidth 
+              error={touched.confirmPassword && !!formErrors.confirmPassword}
+              sx={{ mb: 3 }}
+            >
+              <FormLabel htmlFor="confirmPassword">Confirm Password</FormLabel>
+              <TextField
+                id="confirmPassword"
+                name="confirmPassword"
+                type="password"
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                error={touched.confirmPassword && !!formErrors.confirmPassword}
+                helperText={touched.confirmPassword && formErrors.confirmPassword}
+                disabled={isLoading}
+                aria-required="true"
+                aria-invalid={touched.confirmPassword && !!formErrors.confirmPassword}
+                aria-describedby={formErrors.confirmPassword ? 'confirm-password-error' : undefined}
+                fullWidth
+              />
+              {formErrors.confirmPassword && (
+                <FormHelperText id="confirm-password-error" error>
+                  {formErrors.confirmPassword}
+                </FormHelperText>
+              )}
+            </FormControl>
 
             <Button
               type="submit"
               fullWidth
               variant="contained"
-              sx={{ mt: 3, mb: 2 }}
               disabled={isLoading || (hasErrors && Object.keys(touched).length > 0)}
+              aria-label={isLoading ? 'Creating account...' : 'Create account'}
             >
               {isLoading ? <CircularProgress size={24} /> : 'Create Account'}
             </Button>
 
-            <Box sx={{ textAlign: 'center' }}>
-              <Link component={RouterLink} to="/login" variant="body2">
+            <Box sx={{ mt: 2, textAlign: 'center' }}>
+              <Link 
+                component={RouterLink} 
+                to="/login"
+                underline="hover"
+              >
                 Already have an account? Sign In
               </Link>
             </Box>
@@ -234,7 +393,8 @@ const Register = () => {
         open={showSnackbar}
         autoHideDuration={6000}
         onClose={() => setShowSnackbar(false)}
-        message="Registration successful! Welcome to DaMP!"
+        message="Account created successfully!"
+        role="status"
       />
     </Container>
   );

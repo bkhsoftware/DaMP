@@ -1,6 +1,21 @@
 // src/pages/Login.js
-import React, { useState, useEffect } from 'react';
-import { Container, Paper, Typography, TextField, Button, Box, Link, Alert, CircularProgress, Snackbar } from '@mui/material';
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  Container, 
+  Paper, 
+  Typography, 
+  TextField, 
+  Button, 
+  Box, 
+  Link, 
+  Alert, 
+  CircularProgress,
+  Snackbar,
+  FormControl,
+  FormLabel,
+  FormGroup,
+  FormHelperText 
+} from '@mui/material';
 import { Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { loginAsync, clearError } from '../store/slices/authSlice';
@@ -11,102 +26,250 @@ const Login = () => {
     email: '',
     password: '',
   });
+  const [formErrors, setFormErrors] = useState({});
+  const [touched, setTouched] = useState({});
+  const [showSnackbar, setShowSnackbar] = useState(false);
+  
+  // Ref for initial focus and error summary
+  const emailInputRef = useRef(null);
+  const errorSummaryRef = useRef(null);
+  
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
   const { isLoading, error, isAuthenticated } = useSelector((state) => state.auth);
-  const [showSnackbar, setShowSnackbar] = useState(false);
 
+  // Set initial focus when component mounts
   useEffect(() => {
-    // If user is already authenticated, redirect to home or intended page
+    emailInputRef.current?.focus();
+  }, []);
+
+  // Focus error summary when errors occur
+  useEffect(() => {
+    if (Object.keys(formErrors).length > 0) {
+      errorSummaryRef.current?.focus();
+    }
+  }, [formErrors]);
+
+  // Handle redirect after authentication
+  useEffect(() => {
     if (isAuthenticated) {
       const { from } = location.state || { from: { pathname: '/' } };
       navigate(from);
     }
   }, [isAuthenticated, navigate, location]);
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
+  // Validate a single field
+  const validateField = (name, value) => {
+    switch (name) {
+      case 'email':
+        if (!value) {
+          return 'Email is required';
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+          return 'Please enter a valid email address';
+        }
+        return '';
+      case 'password':
+        if (!value) {
+          return 'Password is required';
+        }
+        if (value.length < 8) {
+          return 'Password must be at least 8 characters long';
+        }
+        return '';
+      default:
+        return '';
+    }
+  };
+
+  // Validate entire form
+  const validateForm = () => {
+    const errors = {};
+    Object.keys(formData).forEach(field => {
+      const error = validateField(field, formData[field]);
+      if (error) {
+        errors[field] = error;
+      }
     });
+    return errors;
+  };
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+    
+    // Validate field on change if touched
+    if (touched[name]) {
+      const error = validateField(name, value);
+      setFormErrors(prev => ({
+        ...prev,
+        [name]: error
+      }));
+    }
+  };
+
+  const handleBlur = (e) => {
+    const { name } = e.target;
+    setTouched(prev => ({
+      ...prev,
+      [name]: true
+    }));
+    
+    // Validate field on blur
+    const error = validateField(name, formData[name]);
+    setFormErrors(prev => ({
+      ...prev,
+      [name]: error
+    }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    try {
-      await dispatch(loginAsync(formData)).unwrap();
-      setShowSnackbar(true);
-    } catch (err) {
-      // Error is handled by the reducer
+    
+    // Validate all fields
+    const errors = validateForm();
+    setFormErrors(errors);
+    setTouched({
+      email: true,
+      password: true
+    });
+
+    // If no errors, proceed with login
+    if (Object.keys(errors).length === 0) {
+      try {
+        await dispatch(loginAsync(formData)).unwrap();
+        setShowSnackbar(true);
+      } catch (err) {
+        // Focus error summary when server error occurs
+        errorSummaryRef.current?.focus();
+      }
+    } else {
+      // Focus error summary when client validation fails
+      errorSummaryRef.current?.focus();
     }
   };
 
-  const handleCloseSnackbar = () => {
-    setShowSnackbar(false);
-  };
-
-  useEffect(() => {
-    testApiConfig();
-  }, []);
-
   return (
     <Container maxWidth="sm">
-      <Box sx={{ mt: 8 }}>
+      <Box sx={{ mt: 8, mb: 4 }}>
         <Paper sx={{ p: 4 }}>
-          <Typography variant="h4" align="center" gutterBottom>
-            Welcome to DaMP
-          </Typography>
-          <Typography variant="body1" align="center" color="text.secondary" gutterBottom>
-            Sign in to continue
+          {/* Form title */}
+          <Typography 
+            variant="h1" 
+            component="h1"
+            sx={{ 
+              fontSize: 'h4.fontSize',
+              mb: 3,
+              textAlign: 'center'
+            }}
+          >
+            Sign in to DaMP
           </Typography>
 
-          <Box component="form" onSubmit={handleSubmit} sx={{ mt: 3 }}>
-            <TextField
-              margin="normal"
-              required
-              fullWidth
-              id="email"
-              label="Email Address"
-              name="email"
-              autoComplete="email"
-              autoFocus
-              value={formData.email}
-              onChange={handleChange}
-              disabled={isLoading}
-            />
-            <TextField
-              margin="normal"
-              required
-              fullWidth
-              name="password"
-              label="Password"
-              type="password"
-              id="password"
-              autoComplete="current-password"
-              value={formData.password}
-              onChange={handleChange}
-              disabled={isLoading}
-            />
+          {/* Error Summary */}
+          {(Object.keys(formErrors).length > 0 || error) && (
+            <Alert 
+              severity="error" 
+              ref={errorSummaryRef}
+              tabIndex={-1}
+              sx={{ mb: 3 }}
+              role="alert"
+            >
+              <Typography variant="h6">Please correct the following errors:</Typography>
+              <ul>
+                {Object.entries(formErrors).map(([field, error]) => (
+                  <li key={field}>
+                    <Link href={`#${field}`}>{error}</Link>
+                  </li>
+                ))}
+                {error && <li>{error}</li>}
+              </ul>
+            </Alert>
+          )}
 
-            {error && (
-              <Alert severity="error" sx={{ mt: 2 }} onClose={() => dispatch(clearError())}>
-                {error}
-              </Alert>
-            )}
+          <Box 
+            component="form" 
+            onSubmit={handleSubmit}
+            noValidate
+            aria-label="Login form"
+          >
+            <FormControl 
+              fullWidth 
+              error={touched.email && !!formErrors.email}
+              sx={{ mb: 2 }}
+            >
+              <FormLabel htmlFor="email">Email Address</FormLabel>
+              <TextField
+                id="email"
+                name="email"
+                type="email"
+                inputRef={emailInputRef}
+                value={formData.email}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                error={touched.email && !!formErrors.email}
+                helperText={touched.email && formErrors.email}
+                disabled={isLoading}
+                aria-required="true"
+                aria-invalid={touched.email && !!formErrors.email}
+                aria-describedby={formErrors.email ? 'email-error' : undefined}
+                fullWidth
+              />
+              {formErrors.email && (
+                <FormHelperText id="email-error" error>
+                  {formErrors.email}
+                </FormHelperText>
+              )}
+            </FormControl>
+
+            <FormControl 
+              fullWidth 
+              error={touched.password && !!formErrors.password}
+              sx={{ mb: 3 }}
+            >
+              <FormLabel htmlFor="password">Password</FormLabel>
+              <TextField
+                id="password"
+                name="password"
+                type="password"
+                value={formData.password}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                error={touched.password && !!formErrors.password}
+                helperText={touched.password && formErrors.password}
+                disabled={isLoading}
+                aria-required="true"
+                aria-invalid={touched.password && !!formErrors.password}
+                aria-describedby={formErrors.password ? 'password-error' : undefined}
+                fullWidth
+              />
+              {formErrors.password && (
+                <FormHelperText id="password-error" error>
+                  {formErrors.password}
+                </FormHelperText>
+              )}
+            </FormControl>
 
             <Button
               type="submit"
               fullWidth
               variant="contained"
-              sx={{ mt: 3, mb: 2 }}
-              disabled={isLoading}
+              disabled={isLoading || (Object.keys(formErrors).length > 0 && Object.keys(touched).length > 0)}
+              aria-label={isLoading ? 'Signing in...' : 'Sign in'}
             >
               {isLoading ? <CircularProgress size={24} /> : 'Sign In'}
             </Button>
 
-            <Box sx={{ textAlign: 'center' }}>
-              <Link component={RouterLink} to="/register" variant="body2">
+            <Box sx={{ mt: 2, textAlign: 'center' }}>
+              <Link 
+                component={RouterLink} 
+                to="/register"
+                underline="hover"
+              >
                 {"Don't have an account? Sign Up"}
               </Link>
             </Box>
@@ -117,8 +280,9 @@ const Login = () => {
       <Snackbar
         open={showSnackbar}
         autoHideDuration={6000}
-        onClose={handleCloseSnackbar}
+        onClose={() => setShowSnackbar(false)}
         message="Login successful"
+        role="status"
       />
     </Container>
   );

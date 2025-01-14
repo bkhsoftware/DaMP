@@ -235,14 +235,21 @@ const MealPlanner = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  useEffect(() => {
-    // Initialize worker
-    const mealPlannerWorker = new Worker(
-      new URL('../workers/mealPlannerWorker.js', import.meta.url),
-      { type: 'module' }
-    );
+  const initializeWorker = () => {
+    if (process.env.NODE_ENV === 'test') {
+      // Return a mock worker
+      return new Worker();  // This will use our mocked Worker
+    }
+    
+    // Use a simple path for production/development
+    return new Worker('/workers/mealPlannerWorker.js', { type: 'module' });
+  };
 
-    mealPlannerWorker.onmessage = (e) => {
+  worker = initializeWorker();
+
+  useEffect(() => {
+    // Set up worker message handler
+    worker.onmessage = (e) => {
       const { type, payload } = e.data;
       
       switch (type) {
@@ -262,13 +269,11 @@ const MealPlanner = () => {
       }
     };
 
-    setWorker(mealPlannerWorker);
-
     // Load current meal plan
     dispatch(fetchMealPlan());
 
     // Cleanup
-    return () => mealPlannerWorker.terminate();
+    return () => worker.terminate();
   }, [dispatch]);
 
   const handleGenerateMealPlan = async () => {

@@ -2,6 +2,33 @@
 
 All notable changes to the DaMP project will be documented in this file.
 
+## [0.8.0] - 2025-01-14
+
+### Added
+- Comprehensive form accessibility improvements:
+  - Enhanced login and registration forms with ARIA attributes and error handling
+  - Improved password strength component with live announcements
+  - Enhanced recipe form with proper form controls and dynamic content handling
+- New accessibility features:
+  - Error summaries with focusable links to form fields
+  - Live regions for dynamic content updates
+  - Improved keyboard navigation
+  - Better screen reader support
+  - Enhanced focus management
+
+### Changed
+- Updated form validation to provide better feedback
+- Improved form structure with proper ARIA attributes
+- Enhanced user feedback mechanisms
+- Better error state handling and announcements
+
+### Fixed
+- Form accessibility issues:
+  - Missing ARIA attributes
+  - Improper error associations
+  - Focus management problems
+  - Unclear validation feedback
+
 ## [0.7.1] - 2024-10-20
 
 ### Added
