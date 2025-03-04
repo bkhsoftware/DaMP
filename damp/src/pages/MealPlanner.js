@@ -45,59 +45,104 @@ import {
   selectMealPlanStats
 } from '../store/selectors/mealPlanSelectors';
 
-// Simple meal display component
-const MealCard = ({ meal, title }) => {
+// Enhanced MealCard component with improved accessibility
+const MealCard = ({ meal, title, onEdit, onRemove }) => {
   const [expanded, setExpanded] = useState(false);
-  const navigate = useNavigate();
-  const location = useLocation();
   const theme = useTheme();
   const sectionColors = theme.palette.sections.mealPlanner;
+  const cardRef = useRef(null);
 
-  const handleEditMeal = () => {
-    // TODO: Implement meal editing
-    console.log('Edit meal:', meal);
+  // Handle keyboard shortcuts for the card
+  const handleKeyPress = (event) => {
+    switch (event.key) {
+      case 'Enter':
+      case ' ':
+        setExpanded(!expanded);
+        break;
+      case 'e':
+        if (event.ctrlKey || event.metaKey) {
+          onEdit();
+          event.preventDefault();
+        }
+        break;
+      case 'Delete':
+        if (event.ctrlKey || event.metaKey) {
+          onRemove();
+          event.preventDefault();
+        }
+        break;
+      default:
+        break;
+    }
   };
 
+  // Announce changes to meal status
+  useEffect(() => {
+    const announcement = expanded ? 
+      `${title} details expanded` : 
+      `${title} details collapsed`;
+    
+    // Use aria-live to announce the change
+    const liveRegion = document.getElementById('meal-announcer');
+    if (liveRegion) {
+      liveRegion.textContent = announcement;
+    }
+  }, [expanded, title]);
+
   return (
-    <Card sx={{ mb: 2 }}>
+    <Card 
+      ref={cardRef}
+      sx={{ mb: 2 }}
+      role="region"
+      aria-label={`${title} meal details`}
+      aria-expanded={expanded}
+      tabIndex={0}
+      onKeyDown={handleKeyPress}
+    >
       <CardContent>
-        <Box display="flex" justifyContent="space-between" alignItems="center">
-          <Typography variant="h6">{title}</Typography>
+        <Box 
+          display="flex" 
+          justifyContent="space-between" 
+          alignItems="center"
+        >
+          <Typography 
+            variant="h6" 
+            component="h3"
+            id={`${title.toLowerCase()}-title`}
+          >
+            {title}
+          </Typography>
           <Box>
             <IconButton 
-              size="small"
-              onClick={handleEditMeal}
-              sx={{
-                color: sectionColors.primary,
-                '&:hover': {
-                  color: sectionColors.secondary,
-                }
-              }}
+              onClick={onEdit}
+              aria-label={`Edit ${title} meal`}
+              title={`Edit ${title} (Ctrl/Cmd + E)`}
             >
               <Edit />
             </IconButton>
             <IconButton 
-              size="small" 
               onClick={() => setExpanded(!expanded)}
-              sx={{
-                color: sectionColors.primary,
-                '&:hover': {
-                  color: sectionColors.secondary,
-                }
-              }}
+              aria-expanded={expanded}
+              aria-controls={`${title.toLowerCase()}-details`}
+              aria-label={expanded ? `Collapse ${title} details` : `Expand ${title} details`}
             >
               {expanded ? <ExpandLess /> : <ExpandMore />}
             </IconButton>
           </Box>
         </Box>
 
-        <Box sx={{ mt: 1 }}>
+        <Box 
+          id={`${title.toLowerCase()}-details`}
+          role="region"
+          aria-labelledby={`${title.toLowerCase()}-title`}
+        >
           {meal.foods.map((food, index) => (
             <Typography 
               key={index} 
               variant="body2" 
               color="text.secondary"
-              sx={{ mb: 0.5 }}
+              component="div"
+              role="listitem"
             >
               • {food.name} ({food.servingSize})
             </Typography>
@@ -107,24 +152,36 @@ const MealCard = ({ meal, title }) => {
         <Collapse in={expanded}>
           <Box sx={{ mt: 2 }}>
             <Divider sx={{ my: 1 }} />
-            <Typography variant="subtitle2" gutterBottom>Quick Nutrition:</Typography>
-            <Grid container spacing={2}>
-              <Grid item xs={6} sm={3}>
-                <Typography variant="caption" color="text.secondary">Calories</Typography>
-                <Typography variant="body2">{meal.nutritionTotals.calories} kcal</Typography>
-              </Grid>
-              <Grid item xs={6} sm={3}>
-                <Typography variant="caption" color="text.secondary">Protein</Typography>
-                <Typography variant="body2">{meal.nutritionTotals.protein}g</Typography>
-              </Grid>
-              <Grid item xs={6} sm={3}>
-                <Typography variant="caption" color="text.secondary">Carbs</Typography>
-                <Typography variant="body2">{meal.nutritionTotals.carbs}g</Typography>
-              </Grid>
-              <Grid item xs={6} sm={3}>
-                <Typography variant="caption" color="text.secondary">Fat</Typography>
-                <Typography variant="body2">{meal.nutritionTotals.fat}g</Typography>
-              </Grid>
+            <Typography 
+              variant="subtitle2" 
+              gutterBottom
+              id={`${title.toLowerCase()}-nutrition-title`}
+            >
+              Quick Nutrition:
+            </Typography>
+            <Grid 
+              container 
+              spacing={2}
+              role="list"
+              aria-labelledby={`${title.toLowerCase()}-nutrition-title`}
+            >
+              {Object.entries(meal.nutritionTotals).map(([nutrient, value]) => (
+                <Grid 
+                  item 
+                  xs={6} 
+                  sm={3} 
+                  key={nutrient}
+                  role="listitem"
+                >
+                  <Typography variant="caption" color="text.secondary">
+                    {nutrient}
+                  </Typography>
+                  <Typography variant="body2">
+                    {typeof value === 'number' ? value.toFixed(1) : value}
+                    {nutrient === 'calories' ? ' kcal' : 'g'}
+                  </Typography>
+                </Grid>
+              ))}
             </Grid>
           </Box>
         </Collapse>
@@ -132,7 +189,6 @@ const MealCard = ({ meal, title }) => {
     </Card>
   );
 };
-
 const MealPlanner = () => {
   const currentPlan = useSelector(selectCurrentPlan);
   const status = useSelector(selectMealPlanStatus);
