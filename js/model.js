@@ -176,6 +176,14 @@ const over = x => x > 0 ? x : 0;
 const INDEX = Object.fromEntries(Object.keys(FOODS).map((k, i) => [k, i])), seenPlant = new Int32Array(400), seenBuy = new Int32Array(400), seenDish = new Int32Array(400), dishStamp = new Int32Array(400);
 const DISH = Object.fromEntries(DISHES.map((d, i) => [d.id, i]));
 let stamp = 0;
+/** Where the energy comes from, as shares that add up to 1. Fibre gives 2 kcal per gram. */
+export function energySplit(total) {
+  const carb = total[N.carb] * 4 + total[N.fibre] * 2, fat = total[N.fat] * 9, protein = total[N.protein] * 4, sum = carb + fat + protein;
+  return { carb: carb / sum, fat: fat / sum, protein: protein / sum, pufa: total[N.pufa] * 9 / sum };
+}
+/** Recommended ranges for adults, NNR 2023. */
+export const RANGE = { carb: [.45, .60], fat: [.25, .40], protein: [.10, .20], pufa: [.05, .10] };
+
 /**
  * How far a week is from each nutritional goal, as shares of that goal: .05 is 5% short, or 5% over a limit.
  * Zero means that every goal is met.
@@ -190,8 +198,8 @@ function gaps(total, days, need, s) {
   out.sodium = over(total[N.sodium] / DAYS / need.limit.sodium - 1);
   out.satE = over(total[N.sat] * 900 / kcal / need.limit.satE - 1);
   out.freeSugarE = over(total[X.freeSugar] * 400 / kcal / need.limit.freeSugarE - 1);
-  out.fatE = over(1 - total[N.fat] * 9 / kcal / .25) + over(total[N.fat] * 9 / kcal / .40 - 1);
-  out.proteinE = over(total[N.protein] * 4 / kcal / .20 - 1);
+  const split = energySplit(total);
+  for (const k in RANGE) out[`${k}E`] = over(1 - split[k] / RANGE[k][0]) + over(split[k] / RANGE[k][1] - 1);
   // Nordic food-based guidelines
   out.veg = over(1 - total[X.plantsG] / DAYS / 500);
   out.wholegrain = over(1 - total[X.wholegrain] / DAYS / 90);
@@ -331,7 +339,7 @@ function summary(week) {
     ids: Object.fromEntries(ctx.chosen.map(x => [x.key, week.picks[x.key].dish.id])),
     stats: { kcal: day(0), climate: total[X.climate], price: total[X.price], minutes: ctx.chosen.reduce((a, x) => a + week.picks[x.key].dish.min, 0), offSeason: day(X.offSeason), plants: plants.size, buys: new Set(ctx.chosen.flatMap(x => week.picks[x.key].buys)).size,
       nutrients: NUTRIENTS.filter(k => ctx.need.floor[k]).map(k => ({ key: k, got: day(N[k]), need: ctx.need.floor[k], share: day(N[k]) / ctx.need.floor[k] })),
-      sodium: day(N.sodium), satE: total[N.sat] * 900 / total[0], freeSugarE: total[X.freeSugar] * 400 / total[0], fatE: total[N.fat] * 900 / total[0], proteinE: total[N.protein] * 400 / total[0],
+      sodium: day(N.sodium), satE: total[N.sat] * 900 / total[0], freeSugarE: total[X.freeSugar] * 400 / total[0], split: energySplit(total),
       veg: day(X.plantsG), wholegrain: day(X.wholegrain), nuts: day(X.nuts), fish: total[X.fish], fatty: total[X.fatty], red: total[X.red], legumes: total[X.legumes] },
   };
 }

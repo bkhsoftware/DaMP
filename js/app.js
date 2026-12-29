@@ -1,4 +1,4 @@
-import { FOODS, NUTRIENTS, AGES, ACTIVITY, ALLERGENS, DIETS, DEFAULTS, VALUES, NAMES, STAPLES, needs, allowed, planWeek, restore, alternatives, sources, shopping, foodVector } from './model.js';
+import { FOODS, NUTRIENTS, AGES, ACTIVITY, ALLERGENS, DIETS, DEFAULTS, VALUES, NAMES, STAPLES, RANGE, needs, allowed, planWeek, restore, alternatives, sources, shopping, foodVector } from './model.js';
 import { plate } from './plate.js';
 import { aboutView } from './about.js';
 import { t, lang, setLang, name, num, date, list, cap, amount } from './i18n.js';
@@ -10,7 +10,7 @@ const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')
 const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 
 /* ---------- State ---------- */
-const fresh = () => ({ lang: navigator.language?.startsWith('sv') ? 'sv' : 'en', settings: { ...DEFAULTS }, values: { ...VALUES }, seed: 1 + Math.random() * 1e6 | 0, start: iso(today()), ids: null, keep: {}, loves: [], bans: [], got: {}, welcomed: false });
+const fresh = () => ({ lang: navigator.language?.startsWith('sv') ? 'sv' : 'en', settings: { ...DEFAULTS }, values: { ...VALUES }, seed: 1 + Math.random() * 1e6 | 0, start: iso(today()), ids: null, keep: {}, loves: [], bans: [], got: {}, energy: true, welcomed: false });
 let S = load(), plan, base, baseFor, undoState;
 function load() {
   try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.settings) return { ...fresh(), ...o, settings: { ...DEFAULTS, ...o.settings }, values: { ...VALUES, ...o.values }, got: Array.isArray(o.got) ? Object.fromEntries(o.got.map(id => [id, null])) : o.got ?? {} }; } catch { /* storage blocked or damaged: start fresh */ }
@@ -129,6 +129,15 @@ function shoppingView() {
 
 /* ---------- Nutrition ---------- */
 const UNIT = { protein: ['g', 0], fibre: ['g', 0], pufa: ['g', 0], vitA: ['µg', 0], vitD: ['µg', 1], vitE: ['mg', 0], vitC: ['mg', 0], b1: ['mg', 1], b2: ['mg', 1], b3: ['mg', 0], b6: ['mg', 1], folate: ['µg', 0], b12: ['µg', 1], calcium: ['mg', 0], iron: ['mg', 0], zinc: ['mg', 0], magnesium: ['mg', 0], potassium: ['mg', 0], iodine: ['µg', 0], selenium: ['µg', 0], n3: ['g', 1] };
+function energyBlock(st) {
+  const about = x => num(Math.round(x / 50) * 50), need = plan.ctx.need.kcal, pct = x => Math.round(x * 100), keys = ['carb', 'fat', 'protein'];
+  // Whole percentages that add up to 100: the largest share takes the rounding.
+  const share = Object.fromEntries(keys.map(k => [k, pct(st.split[k])])); share[keys.reduce((a, k) => st.split[k] > st.split[a] ? k : a)] += 100 - keys.reduce((a, k) => a + share[k], 0);
+  return `<section class="energy"><h2>${t.energyTitle}</h2><p>${about(st.kcal) === about(need) ? t.energyIs(about(need)) : t.energyDiffers(about(st.kcal), about(need))}</p><p class="soft">${t.energyNote}</p>
+  <h3>${t.energyFrom}</h3><div class="split" aria-hidden="true">${keys.map(k => `<i class="${k}" style="width:${share[k]}%"></i>`).join('')}</div>
+  <ul>${keys.map(k => `<li><i class="${k}"></i><b>${t.split[k]} ${share[k]}%</b><small class="soft">${t.advised(...RANGE[k].map(pct))}</small></li>`).join('')}</ul>
+  <button class="quiet" data-do="energy">${t.hideEnergy}</button></section>`;
+}
 function nutritionView() {
   if (plan.error) return weekView();
   const st = plan.stats, ns = [...st.nutrients].sort((a, b) => a.share - b.share), short = shortList(), s = S.settings, animal = s.diet !== 'vegan';
@@ -137,10 +146,10 @@ function nutritionView() {
   const apart = apartList(), reached = ns.filter(n => !isShort(n)).length;
   const bars = keys => ns.filter(n => keys(n.key)).map(n => { const [u, d] = UNIT[n.key]; return bar(t.n[n.key], `${num(n.got, d)} / ${num(n.need, d)} ${u}, ${num(n.share * 100)}%`, n.share, 1, t.mostly(list(sources(plan, n.key, 3).map(x => lc(x.id)))), isShort(n)); }).join('');
   return `<h1>${reached < ns.length ? t.nutTitleSome(reached, ns.length) : t.nutTitleAll(ns.length)}</h1><p class="lead">${t.nutLead} <a href="#about">${t.method}</a></p>
-  <div class="cols"><div class="stack">
+  ${S.energy ? energyBlock(st) : ''}<div class="cols"><div class="stack">
     ${short.length ? `<section><h2>${t.below}</h2>${bars(k => short.includes(k))}</section>` : ''}
     ${apart.length ? `<section><h2>${t.apartTitle}</h2><p class="soft">${t.apartHelp}</p>${bars(k => apart.includes(k))}</section>` : ''}
-    <section>${short.length || apart.length ? `<h2>${t.reached}</h2>` : ''}${bars(k => !short.includes(k) && !apart.includes(k))}</section></div>
+    <section><h2>${t.reached}</h2>${bars(k => !short.includes(k) && !apart.includes(k))}</section></div>
   <div class="stack">
     ${(short.some(k => ['iodine', 'selenium', 'vitD'].includes(k)) || (!animal && !s.suppB12) || short.includes('iron')) ? `<div class="note text">${short.includes('vitD') ? `<p>${t.tipD}</p>` : ''}${!animal && !s.suppB12 ? `<p>${t.tipB12}</p>` : ''}${short.includes('iodine') || short.includes('selenium') ? `<p>${t.tipIodine}</p>` : ''}${short.includes('iron') ? `<p>${t.tipIron}</p>` : ''}</div>` : ''}
     <section><h2>${t.pattern}</h2>
@@ -163,7 +172,7 @@ function youView() {
   <fieldset><legend>${t.sex}</legend>${radios('sex', ['f', 'm'], o => t.sexes[o])}</fieldset>
   <fieldset><legend>${t.age}</legend>${radios('age', AGES, o => o.replace('-', '–'))}</fieldset>
   <fieldset><legend>${t.activity}</legend>${radios('activity', ACTIVITY, o => t.activities[o])}</fieldset>
-  <fieldset><legend>${t.appetite}</legend>${radios('appetite', [0.9, 1, 1.1, 1.25], o => t.appetites[o])}<p class="soft">${t.energy(num(Math.round(needs(s).kcal / 50) * 50))}</p></fieldset>
+  <fieldset><legend>${t.appetite}</legend>${radios('appetite', [0.9, 1, 1.1, 1.25], o => t.appetites[o])}<p class="soft">${S.energy ? t.energy(num(Math.round(needs(s).kcal / 50) * 50)) : t.energyPlain}</p></fieldset>
   <fieldset class="wide"><legend>${t.cook}</legend><div class="chips">${[0, 1, 2, 3, 4, 5, 6].map(d => `<label><input type="checkbox" name="cook" id="cook-${d}" value="${d}" ${s.cook.includes(d) ? 'checked' : ''}><span>${cap(date(new Date(2024, 0, d + 1), { weekday: 'long' }))}</span></label>`).join('')}</div><p class="soft">${t.cookHelp}</p></fieldset>
   <fieldset><legend>${t.people}</legend><div class="step"><button type="button" data-people="-1" aria-label="−1">−</button><output id="people">${s.people}</output><button type="button" data-people="1" aria-label="+1">+</button></div><p class="soft">${t.peopleHelp}</p></fieldset>
   <fieldset><legend>${t.leftover.split(' ')[0]}</legend><label class="switch"><input type="checkbox" name="leftovers" id="leftovers" ${s.leftovers ? 'checked' : ''}>${t.leftovers}</label></fieldset>
@@ -171,6 +180,7 @@ function youView() {
   <fieldset class="wide"><legend>${t.allergens}</legend><div class="chips">${ALLERGENS.map(a => `<label><input type="checkbox" name="allergens" id="al-${a}" value="${a}" ${s.allergens.includes(a) ? 'checked' : ''}><span>${t.al[a]}</span></label>`).join('')}</div><p class="soft">${t.allergenHelp}</p></fieldset>
   <fieldset><legend>${t.avoid}</legend><select id="avoid" aria-label="${t.avoidAdd}"><option value="">${t.avoidAdd}</option>${free.map(id => `<option value="${id}">${name(FOODS[id])}</option>`).join('')}</select><div class="chips">${s.avoid.filter(id => FOODS[id]).map(id => `<button type="button" data-unavoid="${id}" title="${t.restore}">${name(FOODS[id])} ×</button>`).join('')}</div></fieldset>
   <fieldset><legend>${t.supp}</legend><label class="switch"><input type="checkbox" name="suppD" id="suppD" ${s.suppD ? 'checked' : ''}>${t.suppD}</label><label class="switch"><input type="checkbox" name="suppB12" id="suppB12" ${s.suppB12 ? 'checked' : ''}>${t.suppB12}</label></fieldset>
+  <fieldset><legend>${t.display}</legend><label class="switch"><input type="checkbox" id="energy" ${S.energy ? 'checked' : ''}>${t.showEnergy}</label></fieldset>
   ${S.loves.length ? `<fieldset class="wide"><legend>${t.loved}</legend>${dishes(S.loves, 'unlove').replaceAll('<button', '<button type="button"')}</fieldset>` : ''}
   ${S.bans.length ? `<fieldset class="wide"><legend>${t.hidden}</legend>${dishes(S.bans, 'unban').replaceAll('<button', '<button type="button"')}</fieldset>` : ''}
   <div class="wide note text"><h2>${t.notFor}</h2><p>${t.notForText}</p></div>
@@ -196,6 +206,7 @@ const DO = {
   love: () => { const id = plan.ids[openKey]; S.loves = S.loves.includes(id) ? S.loves.filter(x => x !== id) : [...S.loves, id]; replan(S.ids); render(); openMeal(openKey); sheet.querySelector('[data-do=love]').focus(); },
   ban: () => { snap(); const d = { id: plan.ids[openKey], ...NAMES[plan.ids[openKey]] }; S.bans.push(d.id); S.loves = S.loves.filter(x => x !== d.id); for (const k in S.keep) if (S.keep[k] === d.id) delete S.keep[k]; replan(S.ids); sheet.close(); render(); toast(t.banned(d[lang]), true); },
   copy: async () => { const text = buys().map(([a, items]) => `${t.aisle[a]}\n${items.filter(i => !bought(i)).map(i => `- ${buyName(i.id)}, ${buyAmount(extra(i) ?? i)}`).join('\n')}`).join('\n\n'); try { await navigator.clipboard.writeText(text); toast(t.copied); } catch { toast(t.copyFail); } },
+  energy: () => { S.energy = false; save(); render(); toast(t.energyHidden); },
   clear: () => { S.got = {}; save(); render(); },
   reset: b => { if (b.dataset.sure) { try { localStorage.removeItem(KEY); } catch { /* nothing stored */ } const l = S.lang; S = fresh(); S.lang = l; replan(); location.hash = 'week'; render(); } else { b.dataset.sure = 1; b.textContent = t.resetAsk; } },
 };
@@ -217,6 +228,7 @@ document.addEventListener('change', e => {
   const x = e.target, s = S.settings;
   if (x.dataset.value) { S.values[x.dataset.value] = +x.value; replan(); return render(); }
   if (x.dataset.got) { const id = x.dataset.got; if (x.checked) S.got[id] = shopping(plan).find(i => i.id === id).g; else delete S.got[id]; save(); return render(); }
+  if (x.id === 'energy') { S.energy = x.checked; save(); return render(); }
   if (x.id === 'avoid') { if (x.value) s.avoid.push(x.value); }
   else if (x.name === 'allergens') s.allergens = [...document.querySelectorAll('[name=allergens]:checked')].map(i => i.value);
   else if (x.name === 'cook') s.cook = [...document.querySelectorAll('[name=cook]:checked')].map(i => +i.value);

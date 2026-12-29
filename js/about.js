@@ -14,7 +14,7 @@ const TEXT = {
         ul(['Human needs come first.', 'Your values are weighed openly, and you see what each one changes.', 'You can swap, keep or refuse any meal. DaMP suggests, you decide.', 'It has no account, advertising or tracking, and it never plans for weight loss.'])),
       sec('How a week is made', ul([
         `Of ${DISHES.length} dishes, DaMP keeps those you can eat. It swaps or leaves out foods where that works, in the recipe steps too.`,
-        'It then looks for a week that comes as close as possible to the recommended intakes, the limits for salt, sugar and saturated fat, and the Nordic food guidelines.',
+        'It then looks for a week that comes as close as possible to the recommended intakes, the limits for salt, sugar and saturated fat, the balance between carbohydrates, fat and protein, and the Nordic food guidelines.',
         'Only then do your sliders count. They choose among weeks that meet the goals equally well. If a goal can\'t be reached with the dishes that are left, DaMP gives almost no ground on it, and tells you how far the food gets.',
         'Portions are scaled so that each day gives the energy you need. A leftover lunch is as large as the dinner it came from.']))],
       [sec('How sure the numbers are', p('They are estimates for planning, not a measurement or a medical judgement.'),
@@ -44,7 +44,7 @@ const TEXT = {
         ul(['Mänskliga behov går först.', 'Dina värderingar vägs öppet, och du ser vad var och en av dem ändrar.', 'Du kan byta, behålla eller säga nej till varje måltid. DaMP föreslår, du bestämmer.', 'Den har inget konto, ingen reklam och ingen spårning, och den planerar aldrig för viktnedgång.'])),
       sec('Så blir en vecka till', ul([
         `Av ${DISHES.length} rätter behåller DaMP dem du kan äta. Livsmedel byts ut eller utelämnas där det går, även i receptens steg.`,
-        'Sedan söker den en vecka som kommer så nära som möjligt de rekommenderade intagen, gränserna för salt, socker och mättat fett samt de nordiska kostråden.',
+        'Sedan söker den en vecka som kommer så nära som möjligt de rekommenderade intagen, gränserna för salt, socker och mättat fett, balansen mellan kolhydrater, fett och protein samt de nordiska kostråden.',
         'Först därefter räknas dina reglage. De väljer bland veckor som når målen lika bra. Om ett mål inte går att nå med rätterna som finns kvar ger DaMP nästan inte efter alls, och berättar hur långt maten räcker.',
         'Portionerna anpassas så att varje dag ger den energi du behöver. En lunch av rester är lika stor som middagen den kom från.']))],
       [sec('Hur säkra siffrorna är', p('De är uppskattningar för planering, inte en mätning eller en medicinsk bedömning.'),
