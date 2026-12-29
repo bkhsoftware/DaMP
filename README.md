@@ -1,221 +1,38 @@
-# DaMP: Diet and Meal Planner
+# DaMP: diet and meal planner
 
-DaMP (Diet and Meal Planner) is a Progressive Web Application designed to provide optimal diet plans based on nutritional data from various food sources. It presents meal schedules while considering factors such as daily calorie intake and recommended daily intake (RDI) of nutrients.
+A week of food that starts from what a body needs, then lets your values choose: climate, cost, cooking time and season. In Swedish and English.
 
-## Project Goals
+It is a static page. There is no server, account, tracking or build step, and it works offline after the first visit. What you enter stays in your browser.
 
-- Generate personalized meal plans based on nutritional requirements
-- Present meal schedules in an easy-to-use interface
-- Ensure nutrient intake stays within RDI +/- a specified percentage over a week or month
-- Match generated meal plans with cooking recipes
-- Provide a freely distributable application
+## Put it on GitHub Pages
 
-## Current Status
+1. Place these files at the top level of a branch.
+2. In the repository, open Settings, then Pages. Choose "Deploy from a branch", your branch and `/ (root)`.
 
-- Database structure and food categorization system implemented
-- Core meal planning algorithm implemented with comprehensive nutritional calculations ✨
-- Detailed nutrition tracking and visualization ✨
-- Shopping list generation from meal plans with manual customization ✨
-- Comprehensive test suite with unit tests and performance tests
-- Basic UI implemented for key screens (Home, Meal Planner, Recipes, Shopping List, User Profile)
-- API endpoints implemented for foods, categories, nutrients, meal plans, and user profiles
-- PostgreSQL database set up and connected to the application
-- Error handling and input validation implemented
-- Frontend built with React and Material-UI (MUI)
-- State management implemented with Redux Toolkit
-- Basic PWA functionality implemented
-- IndexedDB implementation with Dexie.js for offline data storage
-- Transaction support for reliable data operations
-- Comprehensive error handling for database operations
-- Integrated brand identity with custom logotype and consistent color theming ✨
-- Section-specific color schemes for improved navigation and user experience ✨
-- Advanced user profile management with health goals and profile pictures ✨
-- Comprehensive nutrition tracking system with trends and calendar view ✨
-- Enhanced performance with memoized Redux selectors ✨
-- Optimized recipe list rendering with virtualization ✨
-- Improved state management for large datasets ✨
+To try it locally: `npm start`, then open http://localhost:8000. To run the tests: `npm test` (Node 22 or later).
 
-## Features
+When you change files, raise `VERSION` in `sw.js` so that returning visitors get a clean offline copy.
 
-- Food database with nutritional information
-- Food categorization system
-- Advanced meal planning functionality with:
-  - Detailed nutritional analysis and tracking
-  - Meal scores and recommendations
-  - Shopping list generation
-  - Multiple view options (Meals, Nutrition, Shopping)
-- Enhanced user profile management:
-  - Profile picture upload and management
-  - Health goals tracking with categorized presets
-  - Diet type and physical metrics tracking
-  - Persistent profile data storage
-- Advanced nutrition tracking:
-  - Daily nutrition summaries and progress tracking
-  - Interactive trend analysis
-  - Calendar-based historical view
-  - Detailed vitamin and mineral tracking
-  - Meal scoring system
-- Recipe search and integration
-- Shopping list management:
-  - Automatic generation from meal plans
-  - Manual item management
-  - Category organization
-  - Multiple sorting and filtering options
-- Offline functionality (PWA)
-- Cohesive visual design:
-  - Custom logotype integration
-  - Section-specific color themes
-  - Consistent brand identity throughout the application
+## How it plans
 
+The planner (`js/model.js`) picks dishes by simulated annealing and scales each day's portions to the energy target. Nutrient shortfalls cost far more than anything else, so the value sliders only choose between weeks that are nutritionally good enough. A week takes about 0.2 seconds on a laptop.
 
-## Setup
+## Change it
 
-### Backend
-1. Clone the repository
-2. Navigate to the `/damp-server` directory
-3. Install required packages: `npm install`
-4. Set up environment variables in a `.env` file
-5. Start the server: `npm start`
+- **Dishes:** `data/dishes.js`. Copy a block and edit it. The tests catch misspelt ingredients and missing translations.
+- **Ingredients, allergens, prices, climate figures and seasons:** `tools/foods.txt`, then rebuild `data/foods.js` with `tools/build-foods.mjs` (instructions at the top of that file).
 
-### Frontend
-1. Navigate to the `/damp` directory
-2. Install required packages: `npm install`
-3. Start the development server: `npm start`
+## Where the numbers come from
 
-## Running Tests
+- **Needs:** Nordic Nutrition Recommendations 2023.
+- **Nutrients:** USDA National Nutrient Database for Standard Reference, release 28 (public domain). Fortified oat, pea and soy products use typical label values. Foods marked `proxy` borrow the values of a close relative.
+- **Climate:** RISE Öppna listan v1.7 (2020) for foods marked `R`. Foods marked `E` are estimates.
+- **Prices and seasons:** hand-made estimates for Sweden. Please improve them.
 
-- To run backend tests: `npm test` in the `/damp-server` directory
-- To run frontend tests: `npm test` in the `/damp` directory
+Iodine and selenium are not counted, because the American table doesn't describe Swedish food well there. Livsmedelsverket's open food database (CC BY 4.0) would be the natural replacement.
 
-## File & folder structure
-DaMP
-├── ARCHITECTURE.md
-├── CHANGELOG.md
-├── damp
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── public
-│   └── src
-│       ├── App.css
-│       ├── App.js
-│       ├── App.test.js
-│       ├── components
-│       │   ├── DailyNutritionSummary.js
-│       │   ├── Layout
-│       │   │   ├── Footer.js
-│       │   │   ├── Header.js
-│       │   │   ├── LogoSvg.js
-│       │   │   └── Sidebar.js
-│       │   ├── MealItem.js
-│       │   ├── NetworkStatus.js
-│       │   ├── NutritionCalendar.js
-│       │   ├── NutritionDisplay.js
-│       │   ├── NutritionTrends.js
-│       │   ├── PasswordStrength.js
-│       │   ├── ProtectedRoute.js
-│       │   ├── RecipeCard.js
-│       │   ├── RecipeForm.js
-│       │   ├── RouteTransition.js
-│       │   └── VersionHistory.js
-│       ├── constants
-│       │   └── nutrition.js
-│       ├── contexts
-│       │   └── DatabaseContext.js
-│       ├── data
-│       │   └── sampleNutritionData.js
-│       ├── db
-│       │   └── index.js
-│       ├── index.css
-│       ├── index.js
-│       ├── logo.svg
-│       ├── pages
-│       │   ├── AboutFeedback.js
-│       │   ├── CreateRecipe.js
-│       │   ├── EditRecipe.js
-│       │   ├── ForgotPassword.js
-│       │   ├── Home.js
-│       │   ├── Login.js
-│       │   ├── MealPlanner.js
-│       │   ├── NotFound.js
-│       │   ├── Nutrition.js
-│       │   ├── PrivacyPolicy.js
-│       │   ├── RecipeSearch.js
-│       │   ├── Register.js
-│       │   ├── Settings.js
-│       │   ├── ShoppingList.js
-│       │   ├── TermsOfService.js
-│       │   ├── UserProfile.js
-│       │   └── ViewRecipe.js
-│       ├── reportWebVitals.js
-│       ├── routes
-│       │   └── index.js
-│       ├── services
-│       │   ├── api.js
-│       │   └── authApi.js
-│       ├── service-worker.js
-│       ├── serviceWorkerRegistration.js
-│       ├── setupTests.js
-│       ├── store
-│       │   ├── index.js
-│       │   ├── slices
-│       │   │   ├── authSlice.js
-│       │   │   ├── mealPlanSlice.js
-│       │   │   ├── recipesSlice.js
-│       │   │   ├── shoppingListSlice.js
-│       │   │   └── userProfileSlice.js
-│       │   └── userSlice.js
-│       ├── styles
-│       │   └── theme.js
-│       ├── utils
-│       │   ├── apiConfigTest.js
-│       │   └── errorHandler.js
-│       └── workers
-│           └── mealPlannerWorker.js
-├── damp-server
-│   ├── create_tables.sql
-│   ├── package.json
-│   ├── package-lock.json
-│   ├── scripts
-│   │   ├── generateSecret.js
-│   │   ├── initDb.js
-│   │   ├── init.sql
-│   │   ├── test-endpoints.js
-│   │   └── test-login.js
-│   ├── src
-│   │   └── server.js
-│   └── tests
-│       └── auth.test.js
-├── docs
-│   ├── ADRs
-│   ├── architecture
-│   ├── database
-│   ├── design
-│   ├── mockups
-│   └── plan
-├── eslintrc.js
-├── LICENSE
-├── README.md
-└── TODO
+DaMP is for healthy adults. It is not made for children, pregnancy, breastfeeding or illness, and it doesn't plan for weight loss.
 
-## Usage
+## Licence
 
-For detailed usage instructions, please refer to the [User Guide](docs/user_guide.md).
-
-## Contributing
-
-Contact bjorn.kenneth.holmstrom@gmail.com with the subject 'DaMP contribution request' if you'd like to contribute to the project.
-
-## License
-
-See the file LICENSE
-
-## Roadmap
-
-- Enhance offline functionality and sync mechanism
-- Implement user authentication and authorization
-- Improve UI/UX based on user feedback
-- Optimize performance for large datasets
-- Implement advanced meal planning algorithms
-- Add data visualization for nutritional information
-- Expand recipe database and matching functionality
-- Implement multi-language support
+DaMP: see `LICENSE`. The typeface, Familjen Grotesk, is under the SIL Open Font License (`fonts/OFL.txt`).

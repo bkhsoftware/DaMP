@@ -1,0 +1,111 @@
+const T = {
+en: {
+  week:'Week', shopping:'Shopping', nutrition:'Nutrition', you:'You', skip:'Skip to content', other:'Svenska',
+  weekTitle:d=>`Your week from ${d}`,
+  lead:(p,n)=>`${p} different plants. ${n}`, allMet:'On average, the week covers every nutrient DaMP counts.', someShort:l=>`A little short on ${l}.`,
+  matters:'What matters to you', mattersHelp:'Nutrition always comes first. These choose between the weeks that are good enough.',
+  climate:'Climate', cost:'Cost', time:'Less cooking', season:'In season', levels:['Off','A little','Much','Most'],
+  eClimate:v=>`${v} kg CO₂e a week`, eCost:v=>`about ${v} kr a week`, eTime:v=>`${v} of cooking a week`, eSeason:v=>`${v} g a day out of season`,
+  vs:'The percentages compare with a week planned on nutrition alone. Climate and cost are per person.',
+  newWeek:'Suggest a new week', undo:'Undo', madeWeek:'New week suggested', kept:'Meals you keep stay when the week changes.',
+  b:'Breakfast', l:'Lunch', d:'Dinner', s:'Snack', min:m=>`${m} min`, hours:(h,m)=>h?`${h} h ${m} min`:`${m} min`,
+  leftover:'Leftovers from yesterday', today:'today',
+  setup:'This week is planned for a woman of 25–50 with ordinary activity who eats everything.', setupBtn:'Make it fit you', setupClose:'It fits as it is',
+  close:'Close', amounts:n=>`For ${n} ${n===1?'portion':'portions'}`, double:'Dinner today and lunch tomorrow. Chill the leftovers within two hours and heat them until steaming.',
+  how:'How to make it', swapped:(a,b)=>b?`${b} instead of ${a.toLowerCase()}`:`Without ${a.toLowerCase()}`,
+  gives:'One portion gives you', change:'Choose something else', best:'Fits the week just as well', ok:'Fits the week fairly well', worse:'Makes the week less balanced',
+  keep:'Keep this meal', keeping:'Keeping this meal', love:'More of this', loving:'You like this', ban:'Never suggest this', banned:d=>`${d} won't be suggested again`, swappedTo:d=>`Changed to ${d}`,
+  shopTitle:n=>n===1?'Shopping for one':`Shopping for ${n}`, shopLead:c=>`About ${c} kr in all, from rough prices. Weights include peel and core.`, copy:'Copy list', copied:'List copied', copyFail:'Copying was blocked by the browser', left:n=>`${n} left to buy`, allDone:'Everything is ticked off', clear:'Untick all',
+  aisle:{veg:'Fruit and vegetables',fish:'Fish counter',meat:'Meat',fridge:'Fridge',frozen:'Freezer',bread:'Bread',dry:'Dry goods and tins',home:'Check at home first'},
+  nutTitleAll:n=>`The week covers all ${n} nutrients`, nutTitleSome:(k,n)=>`The week covers ${k} of ${n} nutrients`,
+  nutLead:'Average per day, compared with the Nordic Nutrition Recommendations 2023 for your age and sex. The line marks the recommended intake.',
+  mostly:l=>`Mostly from ${l}`, limits:'Worth keeping low', pattern:'The food behind the numbers', upTo:v=>`up to ${v}`, atLeast:v=>`at least ${v}`,
+  salt:'Salt', satE:'Saturated fat', freeSugarE:'Free sugar', ofEnergy:'of energy',
+  veg:'Vegetables, fruit and berries', wholegrain:'Wholegrain', nuts:'Nuts', fish:'Fish', red:'Red meat', perDay:'a day', perWeek:'a week',
+  tipD:'Vitamin D is hard to get from food alone, above all in the dark half of the year. Fatty fish and fortified milk help most. If you take a supplement, say so under You.',
+  tipB12:'Vitamin B12 only occurs in animal foods and fortified ones. On a vegan diet, a supplement is needed.',
+  tipIron:'Iron needs vary a lot. Vitamin C in the same meal helps the body absorb iron from plants.',
+  notCounted:'What the numbers leave out',
+  notCountedText:'Iodine and selenium are not counted. The nutrient table is American, and it lacks iodine, while American grain holds far more selenium than Swedish grain. Use iodised salt. Fish, eggs and dairy give both.',
+  notCounted2:'Cooking losses are rounded averages, and real foods vary. Treat the figures as a good compass rather than a measurement.',
+  youTitle:'Who eats?', youLead:'Everything you enter stays in this browser. Nothing is sent anywhere.',
+  sex:'Recommendations for', sexes:{f:'Women',m:'Men'}, age:'Age', activity:'Daily life', activities:{low:'Mostly sitting',medium:'Ordinary',high:'Active'},
+  appetite:'Portions', appetites:{'0.9':'Smaller','1':'As calculated','1.1':'Larger','1.25':'Much larger'}, energy:k=>`${k} kcal a day. The recommendations assume an average body, so trust your hunger over the number.`,
+  people:'People at the table', peopleHelp:'Everyone gets the same portion.', leftovers:'Cook dinner for two days, and eat it as lunch the day after',
+  diet:'I eat', diets:{everything:'Everything',pescetarian:'Fish and vegetarian',vegetarian:'Vegetarian',vegan:'Vegan'},
+  allergens:'Allergies and intolerances', allergenHelp:'DaMP removes these foods or swaps them. Recipes and brands vary, so always read the label too.',
+  al:{gluten:'Gluten',milk:'Milk',egg:'Egg',fish:'Fish',shellfish:'Shellfish',nuts:'Nuts',peanut:'Peanut',soy:'Soy',sesame:'Sesame',celery:'Celery',mustard:'Mustard',sulphites:'Sulphites'},
+  avoid:'Foods to leave out', avoidAdd:'Add a food', supp:'I take supplements with', suppD:'Vitamin D', suppB12:'Vitamin B12',
+  hidden:'Dishes you never want', restore:'Allow again', loved:'Dishes you like',
+  notFor:'Who DaMP is not for', notForText:'DaMP plans ordinary food for healthy adults. It isn\'t made for children, pregnancy or breastfeeding, and it doesn\'t replace advice from a doctor or dietitian if you have an illness or a difficult relationship with food. It never plans for weight loss.',
+  errTitle:'No week fits these choices', err:t=>`There is no ${t.toLowerCase()} left with these allergies and exclusions. Allow a food or a dish again, and DaMP will plan the week.`, toYou:'Change my choices',
+  reset:'Erase everything saved here', resetAsk:'Press again to erase', sources:'Sources',
+  srcText:'Nutrients: USDA National Nutrient Database, SR28. Needs: Nordic Nutrition Recommendations 2023. Climate: RISE Öppna listan v1.7 (2020) where it covers the food, otherwise estimates. Prices: rough estimates for Sweden, 2026.',
+  n:{protein:'Protein',fibre:'Fibre',pufa:'Polyunsaturated fat',vitA:'Vitamin A',vitD:'Vitamin D',vitE:'Vitamin E',vitC:'Vitamin C',b1:'Thiamin',b2:'Riboflavin',b3:'Niacin',b6:'Vitamin B6',folate:'Folate',b12:'Vitamin B12',calcium:'Calcium',iron:'Iron',zinc:'Zinc',magnesium:'Magnesium',potassium:'Potassium'},
+  u:{st:['',''],skiva:['slice','slices'],klyfta:['clove','cloves'],burk:['tin','tins'],'tärning':['cube','cubes'],msk:['tbsp','tbsp'],tsk:['tsp','tsp'],dl:['dl','dl']}, and:'and',
+},
+sv: {
+  week:'Veckan', shopping:'Handla', nutrition:'Näring', you:'Du', skip:'Hoppa till innehållet', other:'English',
+  weekTitle:d=>`Din vecka från ${d}`,
+  lead:(p,n)=>`${p} olika växter. ${n}`, allMet:'I snitt täcker veckan alla näringsämnen som DaMP räknar.', someShort:l=>`Lite för lite ${l}.`,
+  matters:'Vad är viktigt för dig?', mattersHelp:'Näringen går alltid först. Här väljer du mellan de veckor som är bra nog.',
+  climate:'Klimat', cost:'Kostnad', time:'Mindre matlagning', season:'I säsong', levels:['Av','Lite','Mycket','Mest'],
+  eClimate:v=>`${v} kg CO₂e i veckan`, eCost:v=>`cirka ${v} kr i veckan`, eTime:v=>`${v} matlagning i veckan`, eSeason:v=>`${v} g om dagen utanför säsong`,
+  vs:'Procenten jämför med en vecka som bara planerats efter näring. Klimat och kostnad gäller per person.',
+  newWeek:'Föreslå en ny vecka', undo:'Ångra', madeWeek:'Ny vecka föreslagen', kept:'Måltider du behåller ligger kvar när veckan ändras.',
+  b:'Frukost', l:'Lunch', d:'Middag', s:'Mellanmål', min:m=>`${m} min`, hours:(h,m)=>h?`${h} tim ${m} min`:`${m} min`,
+  leftover:'Rester från i går', today:'i dag',
+  setup:'Veckan är planerad för en kvinna på 25–50 år med vanlig aktivitet som äter allt.', setupBtn:'Anpassa efter dig', setupClose:'Den passar som den är',
+  close:'Stäng', amounts:n=>`För ${n} ${n===1?'portion':'portioner'}`, double:'Middag i dag och lunch i morgon. Kyl resterna inom två timmar och värm dem rykande heta.',
+  how:'Gör så här', swapped:(a,b)=>b?`${b} i stället för ${a.toLowerCase()}`:`Utan ${a.toLowerCase()}`,
+  gives:'En portion ger dig', change:'Välj något annat', best:'Passar veckan lika bra', ok:'Passar veckan ganska bra', worse:'Gör veckan mindre balanserad',
+  keep:'Behåll måltiden', keeping:'Måltiden behålls', love:'Mer av det här', loving:'Du gillar det här', ban:'Föreslå aldrig det här', banned:d=>`${d} föreslås inte igen`, swappedTo:d=>`Bytt till ${d}`,
+  shopTitle:n=>n===1?'Handla för en':`Handla för ${n}`, shopLead:c=>`Cirka ${c} kr totalt, enligt grova priser. Vikterna är med skal och kärnhus.`, copy:'Kopiera listan', copied:'Listan är kopierad', copyFail:'Webbläsaren stoppade kopieringen', left:n=>`${n} kvar att köpa`, allDone:'Allt är avbockat', clear:'Avmarkera alla',
+  aisle:{veg:'Frukt och grönt',fish:'Fisk',meat:'Kött',fridge:'Kyl',frozen:'Frys',bread:'Bröd',dry:'Torrvaror och konserver',home:'Kolla hemma först'},
+  nutTitleAll:n=>`Veckan täcker alla ${n} näringsämnen`, nutTitleSome:(k,n)=>`Veckan täcker ${k} av ${n} näringsämnen`,
+  nutLead:'Snitt per dag, jämfört med Nordiska näringsrekommendationer 2023 för din ålder och ditt kön. Strecket visar rekommenderat intag.',
+  mostly:l=>`Mest från ${l}`, limits:'Bra att hålla nere', pattern:'Maten bakom siffrorna', upTo:v=>`högst ${v}`, atLeast:v=>`minst ${v}`,
+  salt:'Salt', satE:'Mättat fett', freeSugarE:'Fritt socker', ofEnergy:'av energin',
+  veg:'Grönsaker, frukt och bär', wholegrain:'Fullkorn', nuts:'Nötter', fish:'Fisk', red:'Rött kött', perDay:'om dagen', perWeek:'i veckan',
+  tipD:'D-vitamin är svårt att få i sig från enbart mat, särskilt under den mörka delen av året. Fet fisk och berikad mjölk ger mest. Tar du tillskott kan du ange det under Du.',
+  tipB12:'Vitamin B12 finns bara i animalisk och berikad mat. Den som äter veganskt behöver tillskott.',
+  tipIron:'Järnbehovet varierar mycket. C-vitamin i samma måltid hjälper kroppen att ta upp järn från växter.',
+  notCounted:'Vad siffrorna inte visar',
+  notCountedText:'Jod och selen räknas inte. Näringstabellen är amerikansk och saknar jod, och amerikansk spannmål innehåller mycket mer selen än svensk. Använd salt med jod. Fisk, ägg och mejeriprodukter ger båda.',
+  notCounted2:'Förluster vid tillagning är avrundade snitt, och riktig mat varierar. Se siffrorna som en bra kompass snarare än en mätning.',
+  youTitle:'Vem äter?', youLead:'Allt du anger stannar i den här webbläsaren. Inget skickas någonstans.',
+  sex:'Rekommendationer för', sexes:{f:'Kvinnor',m:'Män'}, age:'Ålder', activity:'Vardag', activities:{low:'Mest stillasittande',medium:'Vanlig',high:'Aktiv'},
+  appetite:'Portioner', appetites:{'0.9':'Mindre','1':'Som beräknat','1.1':'Större','1.25':'Mycket större'}, energy:k=>`${k} kcal om dagen. Rekommendationerna utgår från en genomsnittlig kropp, så lita mer på din hunger än på siffran.`,
+  people:'Personer vid bordet', peopleHelp:'Alla får samma portion.', leftovers:'Laga middag för två dagar och ät den som lunch dagen efter',
+  diet:'Jag äter', diets:{everything:'Allt',pescetarian:'Fisk och vegetariskt',vegetarian:'Vegetariskt',vegan:'Veganskt'},
+  allergens:'Allergier och intoleranser', allergenHelp:'DaMP tar bort eller byter ut de här livsmedlen. Recept och märken varierar, så läs alltid förpackningen också.',
+  al:{gluten:'Gluten',milk:'Mjölk',egg:'Ägg',fish:'Fisk',shellfish:'Skaldjur',nuts:'Nötter',peanut:'Jordnöt',soy:'Soja',sesame:'Sesam',celery:'Selleri',mustard:'Senap',sulphites:'Sulfit'},
+  avoid:'Livsmedel att hoppa över', avoidAdd:'Lägg till livsmedel', supp:'Jag tar tillskott med', suppD:'D-vitamin', suppB12:'Vitamin B12',
+  hidden:'Rätter du aldrig vill ha', restore:'Tillåt igen', loved:'Rätter du gillar',
+  notFor:'Vem DaMP inte är till för', notForText:'DaMP planerar vanlig mat för friska vuxna. Den är inte gjord för barn, graviditet eller amning, och ersätter inte råd från läkare eller dietist om du har en sjukdom eller ett svårt förhållande till mat. Den planerar aldrig för viktnedgång.',
+  errTitle:'Ingen vecka passar de här valen', err:t=>`Det finns ingen ${t.toLowerCase()} kvar med de här allergierna och undantagen. Tillåt ett livsmedel eller en rätt igen, så planerar DaMP veckan.`, toYou:'Ändra mina val',
+  reset:'Radera allt som sparats här', resetAsk:'Tryck igen för att radera', sources:'Källor',
+  srcText:'Näring: USDA National Nutrient Database, SR28. Behov: Nordiska näringsrekommendationer 2023. Klimat: RISE Öppna listan v1.7 (2020) där den täcker livsmedlet, annars uppskattningar. Priser: grova uppskattningar för Sverige 2026.',
+  n:{protein:'Protein',fibre:'Fibrer',pufa:'Fleromättat fett',vitA:'Vitamin A',vitD:'Vitamin D',vitE:'Vitamin E',vitC:'Vitamin C',b1:'Tiamin',b2:'Riboflavin',b3:'Niacin',b6:'Vitamin B6',folate:'Folat',b12:'Vitamin B12',calcium:'Kalcium',iron:'Järn',zinc:'Zink',magnesium:'Magnesium',potassium:'Kalium'},
+  u:{st:['st','st'],skiva:['skiva','skivor'],klyfta:['klyfta','klyftor'],burk:['burk','burkar'],'tärning':['tärning','tärningar'],msk:['msk','msk'],tsk:['tsk','tsk'],dl:['dl','dl']}, and:'och',
+} };
+export let lang = 'en', t = T.en;
+export function setLang(l) { lang = l === 'sv' ? 'sv' : 'en'; t = T[lang]; }
+export const name = f => f[lang];
+export const num = (x, d = 0) => new Intl.NumberFormat(lang === 'sv' ? 'sv-SE' : 'en-GB', { maximumFractionDigits: d }).format(x);
+export const date = (d, o) => new Intl.DateTimeFormat(lang === 'sv' ? 'sv-SE' : 'en-GB', o).format(d);
+export const list = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} ${t.and} ${a.at(-1)}`;
+export const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+/** Grams as a cook would say it. */
+export function amount(f, g) {
+  const half = x => { const r = Math.max(.5, Math.round(x * 2) / 2), w = Math.floor(r); return [r, (w || '') + (r % 1 ? '½' : '')]; };
+  // Very small amounts: Swedish has a 1 ml measure, English counts quarter teaspoons.
+  const ml = g * ({ tsk: 5, msk: 15, dl: 100 }[f.unit?.[0]] ?? 0) / (f.unit?.[1] ?? 1);
+  if (ml && ml < 4) return lang === 'sv' ? `${half(ml)[1]} krm` : `${['¼', '½', '¾'][Math.min(2, Math.max(0, Math.round(ml / 1.25) - 1))]} tsp`;
+  const grams = `${num(g < 30 ? g : Math.round(g / 5) * 5)} g`;
+  if (!f.unit) return grams;
+  let [u, w] = f.unit;
+  if (u === 'msk' && g / w < .75) { u = 'tsk'; w /= 3; }
+  const [n, txt] = half(g / w), label = t.u[u][n > 1 ? 1 : 0];
+  return `${txt}${label ? ' ' + label : ''}${u === 'msk' || u === 'tsk' ? '' : ` (${grams})`}`;
+}
