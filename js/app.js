@@ -1,19 +1,19 @@
-import { FOODS, DISHES, NUTRIENTS, AGES, ACTIVITY, ALLERGENS, DIETS, DEFAULTS, VALUES, STAPLES, FETCHED, needs, allowed, planWeek, restore, alternatives, sources, shopping, foodVector } from './model.js';
+import { FOODS, NUTRIENTS, AGES, ACTIVITY, ALLERGENS, DIETS, DEFAULTS, VALUES, NAMES, STAPLES, needs, allowed, planWeek, restore, alternatives, sources, shopping, foodVector } from './model.js';
 import { plate } from './plate.js';
+import { aboutView } from './about.js';
 import { t, lang, setLang, name, num, date, list, cap, amount } from './i18n.js';
 
 const $ = s => document.querySelector(s), main = $('#main'), sheet = $('#meal');
-const KEY = 'damp.v1', VIEWS = ['week', 'shopping', 'nutrition', 'you'];
+const KEY = 'damp.v1', VIEWS = ['week', 'shopping', 'nutrition', 'you'], REPO = 'https://github.com/bkhsoftware/DaMP';
 const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-const dishById = Object.fromEntries(DISHES.map(d => [d.id, d]));
 
 /* ---------- State ---------- */
-const fresh = () => ({ lang: navigator.language?.startsWith('sv') ? 'sv' : 'en', settings: { ...DEFAULTS }, values: { ...VALUES }, seed: 1 + Math.random() * 1e6 | 0, start: iso(today()), ids: null, keep: {}, loves: [], bans: [], got: [], welcomed: false });
+const fresh = () => ({ lang: navigator.language?.startsWith('sv') ? 'sv' : 'en', settings: { ...DEFAULTS }, values: { ...VALUES }, seed: 1 + Math.random() * 1e6 | 0, start: iso(today()), ids: null, keep: {}, loves: [], bans: [], got: {}, welcomed: false });
 let S = load(), plan, base, baseFor, undoState;
 function load() {
-  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.settings) return { ...fresh(), ...o, settings: { ...DEFAULTS, ...o.settings }, values: { ...VALUES, ...o.values } }; } catch { /* storage blocked or damaged: start fresh */ }
+  try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.settings) return { ...fresh(), ...o, settings: { ...DEFAULTS, ...o.settings }, values: { ...VALUES, ...o.values }, got: Array.isArray(o.got) ? Object.fromEntries(o.got.map(id => [id, null])) : o.got ?? {} }; } catch { /* storage blocked or damaged: start fresh */ }
   return fresh();
 }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* still works, just isn't remembered */ } };
@@ -28,6 +28,8 @@ function replan(ids) {
   // The yardstick for the sliders: the same person, planned on nutrition alone.
   const same = JSON.stringify([S.settings, S.loves, S.bans, S.seed, S.start]);
   if (same !== baseFor) { const b = planWeek({ ...input(), values: { climate: 0, cost: 0, time: 0, season: 0, shop: 0 }, seed: S.seed }); base = b.error ? null : b.stats; baseFor = same; }
+  // Lists saved by older versions only remembered that a food was ticked: take that as today's amount.
+  if (!plan.error) { const need = Object.fromEntries(shopping(plan).map(i => [i.id, i.g])); for (const id in S.got) S.got[id] ??= need[id] ?? 0; }
   save();
 }
 const snap = () => { undoState = JSON.stringify(S); };
@@ -52,12 +54,12 @@ wide.addEventListener('change', () => render());
 document.addEventListener('toggle', e => { if (e.target.closest?.('.weigh')) weighOpen = e.target.open; }, true);
 function weekView() {
   if (plan.error) return `<div class="head"><h1>${t.errTitle}</h1><p class="lead">${t.err(t[plan.error])}</p><p><a class="btn" style="display:inline-block;text-decoration:none" href="#you">${t.toYou}</a></p></div>`;
-  const st = plan.stats, short = shortList();
+  const st = plan.stats, short = shortList(), apart = apartList();
   const effects = { climate: [t.eClimate(num(st.climate, 1)), st.climate, base?.climate], cost: [t.eCost(num(Math.round(st.price / 10) * 10)), st.price, base?.price], time: [t.eTime(clock(st.minutes)), st.minutes, base?.minutes], season: [t.eSeason(num(Math.round(st.offSeason / 10) * 10)), st.offSeason, base?.offSeason], shop: [t.eShop(num(st.buys)), st.buys, base?.buys] };
   const diff = (a, b) => { if (!b) return ''; const p = Math.round((a / b - 1) * 100); return p ? ` (${p > 0 ? '+' : '−'}${Math.abs(p)}%)` : ''; };
   const snacks = plan.meals.filter(m => m.day === 0 && m.type === 's').length;
   return `<div class="week">
-  <div class="head"><h1>${t.weekTitle(date(parse(S.start), { weekday: 'long', day: 'numeric', month: 'long' }))}</h1><p class="lead">${t.lead(num(st.plants), short.length ? t.someShort(list(short.map(k => t.n[k].replace(/^[A-ZÅÄÖ](?=[a-zåäö])/, c => c.toLowerCase())))) : t.allMet)}</p></div>
+  <div class="head"><h1>${t.weekTitle(date(parse(S.start), { weekday: 'long', day: 'numeric', month: 'long' }))}</h1><p class="lead">${t.lead(num(st.plants), [short.length ? t.someShort(list(short.map(low))) : apart.length ? '' : t.allMet(st.nutrients.length), apart.length ? t.apart(list(apart.map(low))) : ''].filter(Boolean).join(' '))}</p></div>
   ${S.welcomed ? '' : `<div class="setup"><p><strong>${t.setup}</strong></p><button class="btn" data-do="setup">${t.setupBtn}</button><button class="quiet" data-do="welcomed">${t.setupClose}</button></div>`}
   <section class="weigh" aria-labelledby="mh"><button class="btn" data-do="new" id="new">${t.newWeek}</button><details ${wide.matches || weighOpen ? 'open' : ''}><summary><h2 id="mh">${t.matters}</h2></summary><div class="sliders"><p class="soft">${t.mattersHelp}</p>
     ${Object.keys(VALUES).map(k => `<div class="row"><label for="v-${k}">${t[k]} <span>${t.levels[S.values[k]]}</span></label><input type="range" id="v-${k}" min="0" max="3" step="1" value="${S.values[k]}" data-value="${k}" style="--p:${S.values[k] / 3 * 100}%" aria-valuetext="${t.levels[S.values[k]]}"><small class="soft">${effects[k][0]}${diff(effects[k][1], effects[k][2])}</small></div>`).join('')}
@@ -65,7 +67,11 @@ function weekView() {
   <div class="days" style="--n:${3 + snacks}">${Array.from({ length: 7 }, (_, d) => `<section class="day"><h2>${cap(date(dayDate(d), { weekday: 'long' }))}<small>${date(dayDate(d), { day: 'numeric', month: 'short' })}${iso(dayDate(d)) === iso(today()) ? `, ${t.today}` : ''}</small></h2><div class="meals">${plan.meals.filter(m => m.day === d).map(mealButton).join('')}</div></section>`).join('')}</div></div>`;
 }
 const mealButton = m => `<button class="meal${m.from ? ' rest' : ''}" data-meal="${m.key}">${plate(m.dish)}<span>${m.from ? `<small>${t[m.type]}</small><b>${t.leftover}</b><small>${m.dish[lang]}</small>` : `<small>${t[m.type]}${m.dish.min > 5 ? `, ${t.min(m.dish.min)}` : ''}</small><b>${m.dish[lang]}</b>`}</span>${!m.from && S.keep[m.key] ? `<span class="mark" role="img" aria-label="${t.keeping}">${ICON.lock}</span>` : ''}</button>`;
-const shortList = () => plan.stats.nutrients.filter(n => n.share < .95 && !((n.key === 'vitD' && S.settings.suppD) || (n.key === 'b12' && S.settings.suppB12))).map(n => n.key);
+const low = k => t.n[k].replace(/^[A-ZÅÄÖ](?=[a-zåäö])/, c => c.toLowerCase());
+// Reached means 100%, give or take rounding. Supplements never count as food.
+const separate = k => (k === 'vitD' && S.settings.suppD) || (k === 'b12' && S.settings.suppB12), isShort = n => n.share < .995;
+const shortList = () => plan.stats.nutrients.filter(n => isShort(n) && !separate(n.key)).map(n => n.key);
+const apartList = () => plan.stats.nutrients.filter(n => isShort(n) && separate(n.key)).map(n => n.key);
 
 /* ---------- One meal ---------- */
 let openKey;
@@ -86,11 +92,12 @@ function openMeal(key) {
       ${d.changes.length ? `<p class="note">${d.changes.map(([a, b]) => t.swapped(plain(a), b && plain(b))).join('. ')}.</p>` : ''}</section>
     ${steps.length ? `<section><h2>${t.how}</h2><ol class="steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol></section>` : ''}
     <section><h2>${t.gives}</h2><div>${best.map(([k, x]) => bar(t.n[k], `${num(x * 100)}%`, x, 1)).join('')}</div></section>
-    <section><h2>${t.change}</h2><div class="alts">${alts.map(a => `<button data-swap="${a.dish.id}">${plate(a.dish)}<span><b>${a.dish[lang]}</b><small class="soft">${a.delta < 1.5 ? t.best : a.delta < 5 ? t.ok : t.worse}, ${t.min(a.dish.min)}</small></span></button>`).join('')}</div></section>
+    <section><h2>${t.change}</h2><div class="alts">${alts.map(a => `<button data-swap="${a.dish.id}">${plate(a.dish)}<span><b>${a.dish[lang]}</b><small class="soft">${verdict(a)}, ${t.min(a.dish.min)}</small></span></button>`).join('')}</div></section>
   </div></div>`;
   sheet.setAttribute('aria-labelledby', 'mt');
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
 }
+const verdict = a => { if (a.fits) return t.best; if (a.need <= plan.score.need + .04) return t.near; const [k, x] = a.drops[0]; return t.n[k] ? t.drop(t.n[k], Math.floor(x * 100)) : t.worse[k]; };
 /** `line` is where the target sits; the bar runs to twice the target. */
 const bar = (label, value, share, line, note = '', low = false) => `<div class="nut"><div>${label}<span>${value}</span></div><div class="track${low ? ' low' : ''}"><i style="width:${Math.min(100, share * 50)}%"></i>${line ? '<u style="left:50%"></u>' : ''}</div>${note ? `<small class="soft">${note}</small>` : ''}</div>`;
 
@@ -99,6 +106,9 @@ const HOME = STAPLES;
 const ORDER = ['veg', 'bread', 'fridge', 'fish', 'meat', 'frozen', 'dry', 'home'];
 const buys = () => { const by = {}; for (const i of shopping(plan)) (by[HOME.has(i.id) ? 'home' : FOODS[i.id].aisle] ??= []).push(i); return ORDER.filter(a => by[a]).map(a => [a, by[a].sort((x, y) => name(FOODS[x.id]).localeCompare(name(FOODS[y.id]), lang))]); };
 const buyName = id => id === 'lemon' ? (lang === 'sv' ? 'Citron' : 'Lemons') : name(FOODS[id]);
+// A tick remembers how much was bought. If the plan now needs clearly more, only the difference comes back.
+const bought = i => S.got[i.id] !== undefined && i.g <= S.got[i.id] * 1.1;
+const extra = i => { const had = S.got[i.id]; if (!had || bought(i)) return null; const share = 1 - had / i.g; return { ...i, g: i.g * share, bought: i.bought * share }; };
 function buyAmount(i) {
   const f = FOODS[i.id], [u, w] = f.unit ?? [];
   if (i.id === 'lemon') return `${Math.ceil(i.g / 45 - .2)} ${t.u.st[0]}`.trim();
@@ -111,10 +121,10 @@ function buyAmount(i) {
 }
 function shoppingView() {
   if (plan.error) return weekView();
-  const all = buys(), left = all.filter(([a]) => a !== 'home').flatMap(x => x[1]).filter(i => !S.got.includes(i.id)).length;
+  const all = buys(), left = all.filter(([a]) => a !== 'home').flatMap(x => x[1]).filter(i => !bought(i)).length;
   return `<h1>${t.shopTitle(S.settings.people)}</h1><p class="lead">${t.shopLead(num(Math.round(plan.stats.price * S.settings.people / 10) * 10))}</p>
   <div class="bar"><button class="btn" data-do="copy">${t.copy}</button><button class="quiet" data-do="clear">${t.clear}</button><span id="left">${left ? t.left(left) : t.allDone}</span></div>
-  <div class="aisles">${all.map(([a, items]) => `<section><h2>${t.aisle[a]}</h2>${items.map(i => `<label><input type="checkbox" id="g-${i.id}" data-got="${i.id}" ${S.got.includes(i.id) ? 'checked' : ''}><span>${buyName(i.id)}</span><span>${buyAmount(i)}</span></label>`).join('')}</section>`).join('')}</div>`;
+  <div class="aisles">${all.map(([a, items]) => `<section><h2>${t.aisle[a]}</h2>${items.map(i => `<label><input type="checkbox" id="g-${i.id}" data-got="${i.id}" ${bought(i) ? 'checked' : ''}><span>${buyName(i.id)}</span><span>${extra(i) ? t.more(buyAmount(extra(i))) : buyAmount(i)}</span></label>`).join('')}</section>`).join('')}</div>`;
 }
 
 /* ---------- Nutrition ---------- */
@@ -124,8 +134,13 @@ function nutritionView() {
   const st = plan.stats, ns = [...st.nutrients].sort((a, b) => a.share - b.share), short = shortList(), s = S.settings, animal = s.diet !== 'vegan';
   const lc = id => name(FOODS[id]).toLowerCase().replace(/,.*$/, '');
   const row = (k, got, target, text, atLeast) => bar(t[k], text, got / target, 1, '', atLeast ? got < target * .95 : got > target * 1.02);
-  return `<h1>${short.length ? t.nutTitleSome(ns.length - short.length, ns.length) : t.nutTitleAll(ns.length)}</h1><p class="lead">${t.nutLead}</p>
-  <div class="cols"><section>${ns.map(n => { const [u, d] = UNIT[n.key]; return bar(t.n[n.key], `${num(n.got, d)} / ${num(n.need, d)} ${u}`, n.share, 1, t.mostly(list(sources(plan, n.key, 3).map(x => lc(x.id)))), short.includes(n.key)); }).join('')}</section>
+  const apart = apartList(), reached = ns.filter(n => !isShort(n)).length;
+  const bars = keys => ns.filter(n => keys(n.key)).map(n => { const [u, d] = UNIT[n.key]; return bar(t.n[n.key], `${num(n.got, d)} / ${num(n.need, d)} ${u}, ${num(n.share * 100)}%`, n.share, 1, t.mostly(list(sources(plan, n.key, 3).map(x => lc(x.id)))), isShort(n)); }).join('');
+  return `<h1>${reached < ns.length ? t.nutTitleSome(reached, ns.length) : t.nutTitleAll(ns.length)}</h1><p class="lead">${t.nutLead} <a href="#about">${t.method}</a></p>
+  <div class="cols"><div class="stack">
+    ${short.length ? `<section><h2>${t.below}</h2>${bars(k => short.includes(k))}</section>` : ''}
+    ${apart.length ? `<section><h2>${t.apartTitle}</h2><p class="soft">${t.apartHelp}</p>${bars(k => apart.includes(k))}</section>` : ''}
+    <section>${short.length || apart.length ? `<h2>${t.reached}</h2>` : ''}${bars(k => !short.includes(k) && !apart.includes(k))}</section></div>
   <div class="stack">
     ${(short.some(k => ['iodine', 'selenium', 'vitD'].includes(k)) || (!animal && !s.suppB12) || short.includes('iron')) ? `<div class="note text">${short.includes('vitD') ? `<p>${t.tipD}</p>` : ''}${!animal && !s.suppB12 ? `<p>${t.tipB12}</p>` : ''}${short.includes('iodine') || short.includes('selenium') ? `<p>${t.tipIodine}</p>` : ''}${short.includes('iron') ? `<p>${t.tipIron}</p>` : ''}</div>` : ''}
     <section><h2>${t.pattern}</h2>
@@ -133,8 +148,8 @@ function nutritionView() {
       ${plan.ctx.s.nutsOk ? row('nuts', st.nuts, 20, `${num(st.nuts)} g ${t.perDay}, ${t.atLeast(20)}`, true) : ''}${plan.ctx.s.fishOk ? row('fish', st.fish, 300, `${num(st.fish)} g ${t.perWeek}, ${t.atLeast(300)}`, true) : ''}
       ${s.diet === 'everything' ? row('red', st.red, 350, `${num(st.red)} g ${t.perWeek}, ${t.upTo(350)}`, false) : ''}</section>
     <section><h2>${t.limits}</h2>${row('salt', st.sodium, 2300, `${num(st.sodium * 2.5 / 1000, 1)} g, ${t.upTo(num(5.75, 2))}`, false)}${row('satE', st.satE, 10, `${num(st.satE)}% ${t.ofEnergy}, ${t.upTo(10)}`, false)}${row('freeSugarE', st.freeSugarE, 10, `${num(st.freeSugarE)}% ${t.ofEnergy}, ${t.upTo(10)}`, false)}</section>
+    <section class="text"><h2>${t.notAssessed}</h2><p>${t.notAssessedText}</p></section>
     <section class="text"><h2>${t.notCounted}</h2><p>${t.notCountedText}</p><p>${t.notCounted2}</p></section>
-    <section class="text"><h2>${t.sources}</h2><p>${t.srcText(FETCHED)}</p></section>
   </div></div>`;
 }
 
@@ -143,7 +158,7 @@ function youView() {
   const s = S.settings;
   const radios = (key, opts, label) => `<div class="chips" role="radiogroup">${opts.map(o => `<label><input type="radio" name="${key}" id="${key}-${o}" value="${o}" ${String(s[key]) === String(o) ? 'checked' : ''}><span>${label(o)}</span></label>`).join('')}</div>`;
   const free = Object.keys(FOODS).filter(id => !s.avoid.includes(id) && allowed(id, s) && id !== 'salt').sort((a, b) => name(FOODS[a]).localeCompare(name(FOODS[b]), lang));
-  const dishes = (ids, act) => `<div class="chips">${ids.map(id => dishById[id] && `<button data-${act}="${id}" title="${t.restore}">${dishById[id][lang]} ×</button>`).filter(Boolean).join('')}</div>`;
+  const dishes = (ids, act) => `<div class="chips">${ids.map(id => NAMES[id] && `<button data-${act}="${id}" title="${t.restore}">${NAMES[id][lang]} ×</button>`).filter(Boolean).join('')}</div>`;
   return `<h1>${t.youTitle}</h1><p class="lead">${t.youLead}</p><form class="form" id="form">
   <fieldset><legend>${t.sex}</legend>${radios('sex', ['f', 'm'], o => t.sexes[o])}</fieldset>
   <fieldset><legend>${t.age}</legend>${radios('age', AGES, o => o.replace('-', '–'))}</fieldset>
@@ -163,24 +178,25 @@ function youView() {
 }
 
 /* ---------- Drawing and events ---------- */
-const view = () => { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : 'week'; };
+const view = () => { const h = location.hash.slice(1); return VIEWS.includes(h) || h === 'about' ? h : 'week'; };
 function render() {
   setLang(S.lang); document.documentElement.lang = lang; document.body.dataset.view = view();
   $('#skip').textContent = t.skip; $('#lang').textContent = t.other; $('#lang').lang = lang === 'sv' ? 'en' : 'sv';
   $('#nav').innerHTML = VIEWS.map(v => `<a href="#${v}" ${v === view() ? 'aria-current="page"' : ''}>${t[v]}</a>`).join('');
   const focus = document.activeElement?.id;
-  main.innerHTML = { week: weekView, shopping: shoppingView, nutrition: nutritionView, you: youView }[view()]();
+  main.innerHTML = { week: weekView, shopping: shoppingView, nutrition: nutritionView, you: youView, about: () => aboutView(lang, REPO) }[view()]();
+  $('#foot').innerHTML = `<a href="#about" ${view() === 'about' ? 'aria-current="page"' : ''}>${t.about}</a><a href="${REPO}">${t.code}</a>`;
   if (focus && focus !== 'main') document.getElementById(focus)?.focus({ preventScroll: true });
 }
 const DO = {
   undo, close: () => sheet.close(),
   setup: () => { S.welcomed = true; save(); location.hash = 'you'; }, welcomed: () => { S.welcomed = true; save(); render(); },
-  new: () => { snap(); S.seed = 1 + Math.random() * 1e6 | 0; S.start = iso(today()); S.got = []; replan(); render(); toast(t.madeWeek, true); },
+  new: () => { snap(); S.seed = 1 + Math.random() * 1e6 | 0; S.start = iso(today()); S.got = {}; replan(); render(); toast(t.madeWeek, true); },
   keep: () => { if (S.keep[openKey]) delete S.keep[openKey]; else S.keep[openKey] = plan.ids[openKey]; save(); render(); openMeal(openKey); sheet.querySelector('[data-do=keep]').focus(); },
   love: () => { const id = plan.ids[openKey]; S.loves = S.loves.includes(id) ? S.loves.filter(x => x !== id) : [...S.loves, id]; replan(S.ids); render(); openMeal(openKey); sheet.querySelector('[data-do=love]').focus(); },
-  ban: () => { snap(); const d = dishById[plan.ids[openKey]]; S.bans.push(d.id); S.loves = S.loves.filter(x => x !== d.id); for (const k in S.keep) if (S.keep[k] === d.id) delete S.keep[k]; replan(S.ids); sheet.close(); render(); toast(t.banned(d[lang]), true); },
-  copy: async () => { const text = buys().map(([a, items]) => `${t.aisle[a]}\n${items.filter(i => !S.got.includes(i.id)).map(i => `- ${buyName(i.id)}, ${buyAmount(i)}`).join('\n')}`).join('\n\n'); try { await navigator.clipboard.writeText(text); toast(t.copied); } catch { toast(t.copyFail); } },
-  clear: () => { S.got = []; save(); render(); },
+  ban: () => { snap(); const d = { id: plan.ids[openKey], ...NAMES[plan.ids[openKey]] }; S.bans.push(d.id); S.loves = S.loves.filter(x => x !== d.id); for (const k in S.keep) if (S.keep[k] === d.id) delete S.keep[k]; replan(S.ids); sheet.close(); render(); toast(t.banned(d[lang]), true); },
+  copy: async () => { const text = buys().map(([a, items]) => `${t.aisle[a]}\n${items.filter(i => !bought(i)).map(i => `- ${buyName(i.id)}, ${buyAmount(extra(i) ?? i)}`).join('\n')}`).join('\n\n'); try { await navigator.clipboard.writeText(text); toast(t.copied); } catch { toast(t.copyFail); } },
+  clear: () => { S.got = {}; save(); render(); },
   reset: b => { if (b.dataset.sure) { try { localStorage.removeItem(KEY); } catch { /* nothing stored */ } const l = S.lang; S = fresh(); S.lang = l; replan(); location.hash = 'week'; render(); } else { b.dataset.sure = 1; b.textContent = t.resetAsk; } },
 };
 document.addEventListener('click', e => {
@@ -189,7 +205,7 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.do) DO[d.do](b);
   else if (d.meal) openMeal(d.meal);
-  else if (d.swap) { snap(); S.ids = { ...plan.ids, [openKey]: d.swap }; if (S.keep[openKey]) S.keep[openKey] = d.swap; replan(S.ids); sheet.close(); render(); toast(t.swappedTo(dishById[d.swap][lang]), true); }
+  else if (d.swap) { snap(); S.ids = { ...plan.ids, [openKey]: d.swap }; if (S.keep[openKey]) S.keep[openKey] = d.swap; replan(S.ids); sheet.close(); render(); toast(t.swappedTo(plan.meals.find(m => m.dish.id === d.swap).dish[lang]), true); }
   else if (d.people) { S.settings.people = Math.min(12, Math.max(1, S.settings.people + +d.people)); $('#people').textContent = S.settings.people; replan(S.ids); }
   else if (d.unavoid) { S.settings.avoid = S.settings.avoid.filter(x => x !== d.unavoid); replan(S.ids); render(); }
   else if (d.unban) { S.bans = S.bans.filter(x => x !== d.unban); replan(S.ids); render(); }
@@ -200,7 +216,7 @@ document.addEventListener('input', e => { const k = e.target.dataset.value; if (
 document.addEventListener('change', e => {
   const x = e.target, s = S.settings;
   if (x.dataset.value) { S.values[x.dataset.value] = +x.value; replan(); return render(); }
-  if (x.dataset.got) { S.got = x.checked ? [...S.got, x.dataset.got] : S.got.filter(i => i !== x.dataset.got); save(); const n = buys().filter(([a]) => a !== 'home').flatMap(b => b[1]).filter(i => !S.got.includes(i.id)).length; $('#left').textContent = n ? t.left(n) : t.allDone; return; }
+  if (x.dataset.got) { const id = x.dataset.got; if (x.checked) S.got[id] = shopping(plan).find(i => i.id === id).g; else delete S.got[id]; save(); return render(); }
   if (x.id === 'avoid') { if (x.value) s.avoid.push(x.value); }
   else if (x.name === 'allergens') s.allergens = [...document.querySelectorAll('[name=allergens]:checked')].map(i => i.value);
   else if (x.name === 'cook') s.cook = [...document.querySelectorAll('[name=cook]:checked')].map(i => +i.value);

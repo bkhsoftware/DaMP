@@ -8,7 +8,7 @@ const get = async url => { for (let i = 0; ; i++) { const r = await fetch(url); 
 const foods = {};
 for (const id of ids) {
   const [food, values] = [await get(`${API}/${id}?sprak=1`), await get(`${API}/${id}/naringsvarden?sprak=1`)];
-  foods[id] = { name: food.namn.trim(), version: food.version.slice(0, 10), values: Object.fromEntries(values.map(v => [v.euroFIRkod === 'ENERC' ? `ENERC_${v.enhet}` : v.euroFIRkod, v.varde])) };
+  foods[id] = { name: food.namn.trim(), version: food.version.slice(0, 10), type: food.livsmedelsTypId === 2 ? 'calculated' : 'analysed', values: Object.fromEntries(values.map(v => [v.euroFIRkod === 'ENERC' ? `ENERC_${v.enhet}` : v.euroFIRkod, v.varde])) };
 }
 writeFileSync(new URL('livsmedelsverket.json', here), `{\n "source": "Livsmedelsverket, Livsmedelsdatabasen, CC BY 4.0",\n "fetched": "${new Date().toISOString().slice(0, 10)}",\n "foods": {\n${Object.entries(foods).map(([k, v]) => `  "${k}": ${JSON.stringify(v)}`).join(',\n')}\n }\n}\n`);
 console.log(ids.length, 'foods fetched');

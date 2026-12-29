@@ -26,6 +26,7 @@ for (const line of readFileSync(new URL('foods.txt', here), 'utf8').split('\n'))
   }
   const [color = '#ccc', form = 'none'] = look.split(' ').filter(Boolean);
   const f = { sv, en, aisle, group, allergens: allergens ? allergens.split(',') : [], color, form, climate: parseFloat(climate), climateSource: climate.endsWith('R') ? 'RISE' : 'estimate', price: +price, ref, n: NUTRIENTS.map(k => +(v[k] ?? 0).toFixed(3)) };
+  f.basis = ref === 'manual' ? 'label' : ref.startsWith('U') ? 'usda' : slv.foods[ref].type;
   if (measure) { const [u, g] = measure.split(':'); if (!(+g > 0)) throw Error(`${id}: can't read the measure ${measure}`); f.unit = [u, +g]; }
   f.edible = x.ed ? +x.ed : +(1 - waste / 100).toFixed(2);
   if (x.ff) f.fatty = true;

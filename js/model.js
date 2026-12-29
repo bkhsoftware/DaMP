@@ -1,6 +1,7 @@
 // The planner itself. No DOM in here, so it can be tested with `node --test`.
 import { FOODS, NUTRIENTS, FETCHED } from '../data/foods.js';
 import { DISHES } from '../data/dishes.js';
+import { WORDS } from '../data/words.js';
 
 export { FOODS, NUTRIENTS, DISHES, FETCHED };
 export const DAYS = 7;
@@ -62,22 +63,52 @@ const RECIPES = DISHES.map(d => ({ ...d, items: d.what.split(',').map(t => {
   return { id: m[1], g: +m[2], raw: m[3].includes('!'), optional: m[3].includes('?'), fixed: m[3].includes('*') };
 }) }));
 
-/** The dish as this person can eat it, or null. */
+/**
+ * Fills in a recipe text (the notation is explained in data/dishes.js).
+ * `now` maps each original food to what is used instead: itself, another food, or null if left out.
+ */
+export function render(text, now, lang) {
+  let i = 0;
+  const read = stop => {
+    let out = '';
+    while (i < text.length && !stop.includes(text[i])) {
+      if (text[i] !== '{') { out += text[i++]; continue; }
+      const m = /^\{(\?=?)?(\w+)(!)?:/.exec(text.slice(i));
+      if (!m) throw Error(`Can't read "${text}"`);
+      const [all, test, id, definite] = m, used = now[id];
+      if (used === undefined) throw Error(`"${text}" mentions ${id}, which isn't in the dish`);
+      i += all.length;
+      const yes = read('|}'), no = text[i] === '|' ? (i++, read('}')) : '';
+      i++;
+      if (test) out += (test === '?=' ? used !== null : used === id) ? yes : no;
+      else if (used === id) out += yes;
+      else if (used) { const w = WORDS[used]?.[lang]; if (!w) throw Error(`data/words.js has no ${lang} word for ${used}`); out += Array.isArray(w) ? w[definite ? 1 : 0] : w; }
+    }
+    return out;
+  };
+  return read('').replace(/(^|[.!?] )(\p{Ll})/gu, (_, a, b) => a + b.toUpperCase());
+}
+const say = (dish, now) => ({ sv: render(dish.sv, now, 'sv'), en: render(dish.en, now, 'en'), stepsSv: dish.stepsSv.map(x => render(x, now, 'sv')), stepsEn: dish.stepsEn.map(x => render(x, now, 'en')) });
+
+/** The dish as this person can eat it, with its name and steps to match, or null. */
 export function adapt(dish, s) {
-  const items = new Map(), changes = [];
+  const items = new Map(), changes = [], now = {};
   for (const it of dish.items) {
     let id = it.id, g = it.g;
     if (!allowed(id, s)) {
       const swap = it.fixed ? null : (SWAPS[id] ?? []).map(x => Array.isArray(x) ? x : [x, 1]).find(([x]) => allowed(x, s));
       if (swap) { id = swap[0]; g *= swap[1]; changes.push([it.id, id]); }
-      else if (it.optional) { changes.push([it.id, null]); continue; }
+      else if (it.optional) { changes.push([it.id, null]); now[it.id] = null; continue; }
       else return null;
     }
+    now[it.id] = id;
     const old = items.get(id);
     items.set(id, { id, g: g + (old?.g ?? 0), raw: it.raw && (old?.raw ?? true) });
   }
-  return { ...dish, items: [...items.values()], changes };
+  return { ...dish, ...say(dish, now), items: [...items.values()], changes };
 }
+/** Dish names as written, for lists that aren't tied to one person's restrictions. */
+export const NAMES = Object.fromEntries(RECIPES.map(d => { const now = Object.fromEntries(d.items.map(i => [i.id, i.id])); return [d.id, { sv: render(d.sv, now, 'sv'), en: render(d.en, now, 'en') }]; }));
 
 /* ---------- Adding up a portion ---------- */
 // Share left after ordinary home cooking. Rounded, cautious values.
@@ -118,13 +149,10 @@ export const VALUES = { climate: 1, cost: 1, time: 1, season: 1, shop: 2 };
 
 export function optionsFor(s, month, bans = []) {
   const out = { b: [], l: [], d: [], s: [] };
-  for (const r of RECIPES) {
-    if (bans.includes(r.id)) continue;
-    const d = adapt(r, s);
-    if (d) out[r.slot].push(option(d, month));
-  }
+  for (const d of dishesFor(s, bans)) out[d.slot].push(option(d, month));
   return out;
 }
+export const dishesFor = (s, bans = []) => RECIPES.filter(r => !bans.includes(r.id)).map(r => adapt(r, s)).filter(Boolean);
 
 /**
  * Which meals the week holds. `first` is the weekday it starts on, 0 for Monday.
@@ -148,29 +176,40 @@ const over = x => x > 0 ? x : 0;
 const INDEX = Object.fromEntries(Object.keys(FOODS).map((k, i) => [k, i])), seenPlant = new Int32Array(400), seenBuy = new Int32Array(400), seenDish = new Int32Array(400), dishStamp = new Int32Array(400);
 const DISH = Object.fromEntries(DISHES.map((d, i) => [d.id, i]));
 let stamp = 0;
-/** Lower is better. Nutrition weighs far more than anything else; values then choose among good weeks. */
-function judge(total, days, need, s, values, loves, picked) {
-  const kcal = total[0] / DAYS;
-  let bad = 0;
+/**
+ * How far a week is from each nutritional goal, as shares of that goal: .05 is 5% short, or 5% over a limit.
+ * Zero means that every goal is met.
+ */
+function gaps(total, days, need, s) {
+  const out = {};
   for (const k in need.floor) {
     if ((k === 'vitD' && s.suppD) || (k === 'b12' && s.suppB12)) continue;
-    const gap = over(1 - total[N[k]] / DAYS / need.floor[k]);
-    bad += (k === 'vitD' ? 5 : 10) * gap + 40 * gap * gap;
+    out[k] = over(1 - total[N[k]] / DAYS / need.floor[k]);
   }
-  const lim = x => 10 * x + 40 * x * x;
-  bad += lim(over(total[N.sodium] / DAYS / need.limit.sodium - 1));
-  bad += lim(over(total[N.sat] * 9 / total[0] * 100 / need.limit.satE - 1));
-  bad += lim(over(total[X.freeSugar] * 4 / total[0] * 100 / need.limit.freeSugarE - 1));
-  const fatE = total[N.fat] * 9 / total[0];
-  bad += 40 * (over(.25 - fatE) + over(fatE - .40));
-  bad += 40 * over(total[N.protein] * 4 / total[0] - .20);
-  // Food patterns: Nordic food-based guidelines
-  bad += 5 * over(1 - total[X.plantsG] / DAYS / 500) + 3 * over(1 - total[X.wholegrain] / DAYS / 90);
-  bad += 6 * over(total[X.red] / 350 - 1);
-  if (s.nutsOk) bad += 2 * over(1 - total[X.nuts] / DAYS / 20);
-  if (s.fishOk) bad += 4 * over(1 - total[X.fish] / 300) + 2 * over(1 - total[X.fatty] / 200) + 2 * over(total[X.fish] / 450 - 1);
-  // Days shouldn't need extreme portions to add up
-  for (const d of days) bad += 6 * over(Math.abs(d.scale - d.want));
+  const kcal = total[0];
+  out.sodium = over(total[N.sodium] / DAYS / need.limit.sodium - 1);
+  out.satE = over(total[N.sat] * 900 / kcal / need.limit.satE - 1);
+  out.freeSugarE = over(total[X.freeSugar] * 400 / kcal / need.limit.freeSugarE - 1);
+  out.fatE = over(1 - total[N.fat] * 9 / kcal / .25) + over(total[N.fat] * 9 / kcal / .40 - 1);
+  out.proteinE = over(total[N.protein] * 4 / kcal / .20 - 1);
+  // Nordic food-based guidelines
+  out.veg = over(1 - total[X.plantsG] / DAYS / 500);
+  out.wholegrain = over(1 - total[X.wholegrain] / DAYS / 90);
+  out.red = over(total[X.red] / 350 - 1);
+  if (s.nutsOk) out.nuts = over(1 - total[X.nuts] / DAYS / 20);
+  if (s.fishOk) out.fish = over(1 - total[X.fish] / 300) + over(1 - total[X.fatty] / 200);
+  out.energy = days.reduce((a, d) => a + Math.abs(d.scale - d.want), 0) / DAYS;
+  return out;
+}
+
+/**
+ * Two separate scores, lower is better. `need` adds up the nutritional gaps. `wish` holds values, taste
+ * and variety. They are never traded against each other: see planWeek.
+ */
+function judge(total, days, need, s, values, loves, picked) {
+  const g = gaps(total, days, need, s);
+  let lack = 0;
+  for (const k in g) lack += g[k];
   // Values, 0-3 each. One unit is a difference people would notice in a week: 2 kg CO2e,
   // 40 kr, 25 minutes, 500 g out of season or 6 things to buy.
   const w = k => [0, .5, 1.3, 3][values[k]];
@@ -197,7 +236,8 @@ function judge(total, days, need, s, values, loves, picked) {
     for (const p of opt.buyIdx) if (seenBuy[p] !== stamp) { seenBuy[p] = stamp; buys++; }
   }
   val += w('time') * minutes / 25 + (w('shop') / 6 + .02) * buys;
-  return 4 * bad + val + taste - .02 * plants;
+  if (s.fishOk) taste += 2 * over(total[X.fish] / 450 - 1);
+  return { need: lack, wish: val + taste - .02 * plants };
 }
 
 function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -205,25 +245,43 @@ function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; 
 class Week {
   constructor(ctx, picks) { this.ctx = ctx; this.picks = picks; this.days = Array.from({ length: DAYS }, () => ({ v: new Float64Array(LEN), scale: 1, want: 1 })); for (let d = 0; d < DAYS; d++) this.day(d); }
   opt(slot) { return this.picks[slot.from ?? slot.key]; }
-  day(d) {
-    const { v } = this.days[d]; v.fill(0);
-    for (const slot of this.ctx.byDay[d]) { const o = this.opt(slot).v; for (let i = 0; i < LEN; i++) v[i] += o[i]; }
-    const want = this.ctx.need.kcal / v[0];
-    this.days[d].want = want; this.days[d].scale = Math.min(1.7, Math.max(.7, want));
+  /** A leftover lunch is as large as the dinner it came from. The other meals that day fill the rest. */
+  day(from) {
+    for (let d = from; d < DAYS; d++) {
+      const { v } = this.days[d], rest = this.ctx.byDay[d].find(x => x.from);
+      if (d > from && !rest) return;
+      v.fill(0);
+      for (const slot of this.ctx.byDay[d]) if (!slot.from) { const o = this.opt(slot).v; for (let i = 0; i < LEN; i++) v[i] += o[i]; }
+      const day = this.days[d]; day.rest = rest ? this.opt(rest).v : null; day.restScale = rest ? this.days[d - 1].scale : 0;
+      day.want = (this.ctx.need.kcal - (rest ? day.rest[0] * day.restScale : 0)) / v[0];
+      day.scale = Math.min(1.7, Math.max(.7, day.want));
+    }
   }
-  total() { const t = new Float64Array(LEN); for (const { v, scale } of this.days) for (let i = 0; i < LEN; i++) t[i] += v[i] * scale; return t; }
+  total() {
+    const t = new Float64Array(LEN);
+    for (const { v, scale, rest, restScale } of this.days) for (let i = 0; i < LEN; i++) t[i] += v[i] * scale + (rest ? rest[i] * restScale : 0);
+    return t;
+  }
   score() { const c = this.ctx; return judge(this.total(), this.days, c.need, c.s, c.values, c.loves, c.chosen.map(sl => ({ type: sl.type, pool: sl.pool, opt: this.picks[sl.key] }))); }
-  set(slot, o) { this.picks[slot.key] = o; this.day(slot.day); if (this.ctx.feeds.has(slot.key)) this.day(slot.day + 1); }
+  set(slot, o) { this.picks[slot.key] = o; this.day(slot.day); }
 }
 
 export function context({ settings, values, loves = [], bans = [], month = new Date().getMonth() + 1, first = 0 }) {
   const s = { ...DEFAULTS, ...settings }, need = needs(s), opts = optionsFor(s, month, bans), slots = slotsFor(s, first);
   s.fishOk = ['salmon', 'herring', 'mackerel', 'cod', 'sardines', 'tuna'].some(f => allowed(f, s));
   s.nutsOk = ['almonds', 'walnuts', 'hazelnuts', 'peanutbutter'].some(f => allowed(f, s));
-  return { s, need, opts, slots, values: { ...VALUES, ...values }, loves, month, chosen: slots.filter(x => !x.from), feeds: new Set(slots.map(x => x.from)), byDay: Array.from({ length: DAYS }, (_, d) => slots.filter(x => x.day === d)) };
+  return { s, need, opts, slots, values: { ...VALUES, ...values }, loves, month, chosen: slots.filter(x => !x.from), byDay: Array.from({ length: DAYS }, (_, d) => slots.filter(x => x.day === d)) };
 }
 
-/** Finds a week by simulated annealing. `keep` maps slot keys to dish ids that must stay. */
+const MET = 1e-6;
+/**
+ * Finds a week by simulated annealing, in two steps:
+ *   1. Come as close to the nutritional goals as these dishes allow.
+ *   2. Suit the person's values and taste, but only among weeks that are no worse than that.
+ * So if every goal can be met, no preference can undo it. If some can't (vitamin D is a common case),
+ * the second step may give up at most a tenth of the remaining gap plus one percentage point.
+ * `keep` maps slot keys to dish ids that must stay.
+ */
 export function planWeek(input) {
   const c = context(input), keep = input.keep ?? {}, rand = rng(input.seed ?? 1);
   for (const x of c.chosen) if (!c.opts[x.pool].length) return { error: x.type, ctx: c };
@@ -233,20 +291,28 @@ export function planWeek(input) {
     picks[slot.key] = held || any(c.opts[slot.pool]);
     if (!held) free.push(slot);
   }
-  const w = new Week(c, picks);
-  let cur = w.score(), best = cur, bestPicks = { ...picks };
-  const steps = input.steps ?? 36000, mates = Object.fromEntries(['b', 'l', 'd', 's'].map(k => [k, free.filter(x => x.pool === k)]));
-  if (free.length) for (let i = 0; i < steps; i++) {
-    const temp = 4 * Math.pow(.02, i / steps), slot = any(free), old = picks[slot.key];
-    let undo;
-    if (rand() < .25) { // trade places with another meal of the same kind
-      const other = any(mates[slot.pool]), o2 = picks[other.key];
-      w.set(slot, o2); w.set(other, old); undo = () => { w.set(slot, old); w.set(other, o2); };
-    } else { w.set(slot, any(c.opts[slot.pool])); undo = () => w.set(slot, old); }
-    const next = w.score();
-    if (next <= cur || rand() < Math.exp((cur - next) / temp)) { cur = next; if (cur < best) { best = cur; bestPicks = { ...picks }; } } else undo();
-  }
-  return summary(new Week(c, bestPicks));
+  const w = new Week(c, picks), mates = Object.fromEntries(['b', 'l', 'd', 's'].map(k => [k, free.filter(x => x.pool === k)]));
+  const steps = input.steps ?? 36000;
+  let best = { ...w.score(), picks: { ...picks } }, limit = 0;
+  const search = (n, hot, cost, better) => {
+    let cur = cost(w.score());
+    for (let i = 0; i < n && free.length; i++) {
+      const slot = any(free), old = picks[slot.key];
+      let undo;
+      if (rand() < .25) { // trade places with another meal of the same kind
+        const other = any(mates[slot.pool]), o2 = picks[other.key];
+        w.set(slot, o2); w.set(other, old); undo = () => { w.set(slot, old); w.set(other, o2); };
+      } else { w.set(slot, any(c.opts[slot.pool])); undo = () => w.set(slot, old); }
+      const found = w.score(), next = cost(found);
+      if (better(found)) best = { ...found, picks: { ...picks } };
+      if (next <= cur || rand() < Math.exp((cur - next) / (hot * Math.pow(.02, i / n)))) cur = next; else undo();
+    }
+  };
+  search(steps * .35, 4, x => 60 * x.need + .5 * x.wish, x => x.need < best.need - MET || (x.need <= best.need + MET && x.wish < best.wish));
+  limit = best.need <= MET ? MET : best.need * 1.1 + .01;
+  for (const slot of free) w.set(slot, best.picks[slot.key]);
+  search(steps * .65, 2.5, x => x.wish + (x.need > limit ? 1 + 60 * (x.need - limit) : 0), x => x.need <= limit && x.wish < best.wish);
+  return summary(new Week(c, best.picks));
 }
 
 /** Rebuilds a saved week. Meals no longer possible are reported so the caller can refill them. */
@@ -258,10 +324,10 @@ export function restore(input, ids) {
 
 function summary(week) {
   const { ctx } = week, total = week.total(), plants = new Set();
-  const meals = ctx.slots.map(slot => { const o = week.opt(slot); o.plants.forEach(p => plants.add(p)); return { ...slot, dish: o.dish, scale: week.days[slot.day].scale }; });
+  const meals = ctx.slots.map(slot => { const o = week.opt(slot); o.plants.forEach(p => plants.add(p)); return { ...slot, dish: o.dish, scale: week.days[slot.from ? slot.day - 1 : slot.day].scale }; });
   const day = k => total[k] / DAYS;
   return {
-    ctx, week, meals, total, score: week.score(),
+    ctx, week, meals, total, score: week.score(), gaps: gaps(total, week.days, ctx.need, ctx.s),
     ids: Object.fromEntries(ctx.chosen.map(x => [x.key, week.picks[x.key].dish.id])),
     stats: { kcal: day(0), climate: total[X.climate], price: total[X.price], minutes: ctx.chosen.reduce((a, x) => a + week.picks[x.key].dish.min, 0), offSeason: day(X.offSeason), plants: plants.size, buys: new Set(ctx.chosen.flatMap(x => week.picks[x.key].buys)).size,
       nutrients: NUTRIENTS.filter(k => ctx.need.floor[k]).map(k => ({ key: k, got: day(N[k]), need: ctx.need.floor[k], share: day(N[k]) / ctx.need.floor[k] })),
@@ -270,12 +336,19 @@ function summary(week) {
   };
 }
 
-/** Other dishes for one meal, best for the whole week first. */
+/**
+ * Other dishes for one meal. Those that keep the week's nutrition as good as it is come first, best liked first.
+ * For the rest, `drops` lists the goals that would suffer, worst first, as [goal, share reached].
+ */
 export function alternatives(plan, key) {
-  const { ctx, week } = plan, slot = ctx.chosen.find(x => x.key === key), now = week.picks[key];
-  const list = ctx.opts[slot.pool].filter(o => o !== now).map(o => { week.set(slot, o); return { dish: o.dish, delta: week.score() - plan.score, climate: o.v[X.climate], price: o.v[X.price] }; });
+  const { ctx, week } = plan, slot = ctx.chosen.find(x => x.key === key), now = week.picks[key], limit = plan.score.need + .01;
+  const list = ctx.opts[slot.pool].filter(o => o !== now).map(o => {
+    week.set(slot, o);
+    const { need, wish } = week.score(), g = gaps(week.total(), week.days, ctx.need, ctx.s);
+    return { dish: o.dish, need, wish, fits: need <= limit, drops: Object.keys(g).filter(k => g[k] > plan.gaps[k] + .005).sort((a, b) => g[b] - g[a]).map(k => [k, 1 - g[k]]) };
+  });
   week.set(slot, now);
-  return list.sort((a, b) => a.delta - b.delta);
+  return list.sort((a, b) => b.fits - a.fits || (a.fits ? a.wish - b.wish : a.need - b.need));
 }
 
 /** Which foods give the most of one nutrient over the week. */
