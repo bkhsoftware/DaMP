@@ -1,6 +1,6 @@
 # DaMP: diet and meal planner
 
-A week of food that starts from what a body needs, then lets your values choose: climate, cost, cooking time and season. In Swedish and English.
+A week of food that starts from what a body needs, then lets your values choose: climate, cost, cooking time, season and a short shopping list. You choose which evenings to cook. The other dinners are rolls, wraps and salads. In Swedish and English.
 
 It is a static page. There is no server, account, tracking or build step, and it works offline after the first visit. What you enter stays in your browser.
 
@@ -20,16 +20,14 @@ The planner (`js/model.js`) picks dishes by simulated annealing and scales each 
 ## Change it
 
 - **Dishes:** `data/dishes.js`. Copy a block and edit it. The tests catch misspelt ingredients and missing translations.
-- **Ingredients, allergens, prices, climate figures and seasons:** `tools/foods.txt`, then rebuild `data/foods.js` with `tools/build-foods.mjs` (instructions at the top of that file).
+- **Ingredients, allergens, prices, climate figures and seasons:** `tools/foods.txt`, then `npm run foods`. It downloads the latest values from Livsmedelsverket and rebuilds `data/foods.js`.
 
 ## Where the numbers come from
 
 - **Needs:** Nordic Nutrition Recommendations 2023.
-- **Nutrients:** USDA National Nutrient Database for Standard Reference, release 28 (public domain). Fortified oat, pea and soy products use typical label values. Foods marked `proxy` borrow the values of a close relative.
+- **Nutrients:** Livsmedelsverket (the Swedish Food Agency), Livsmedelsdatabasen, CC BY 4.0. Keep that credit if you publish a copy. Five seasonings come from USDA SR28 (public domain), and pea drink uses typical label values.
 - **Climate:** RISE Öppna listan v1.7 (2020) for foods marked `R`. Foods marked `E` are estimates.
 - **Prices and seasons:** hand-made estimates for Sweden. Please improve them.
-
-Iodine and selenium are not counted, because the American table doesn't describe Swedish food well there. Livsmedelsverket's open food database (CC BY 4.0) would be the natural replacement.
 
 DaMP is for healthy adults. It is not made for children, pregnancy, breastfeeding or illness, and it doesn't plan for weight loss.
 

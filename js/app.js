@@ -1,4 +1,4 @@
-import { FOODS, DISHES, NUTRIENTS, AGES, ACTIVITY, ALLERGENS, DIETS, DEFAULTS, VALUES, needs, allowed, planWeek, restore, alternatives, sources, shopping, foodVector } from './model.js';
+import { FOODS, DISHES, NUTRIENTS, AGES, ACTIVITY, ALLERGENS, DIETS, DEFAULTS, VALUES, STAPLES, FETCHED, needs, allowed, planWeek, restore, alternatives, sources, shopping, foodVector } from './model.js';
 import { plate } from './plate.js';
 import { t, lang, setLang, name, num, date, list, cap, amount } from './i18n.js';
 
@@ -17,7 +17,7 @@ function load() {
   return fresh();
 }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* still works, just isn't remembered */ } };
-const input = () => ({ settings: S.settings, values: S.values, loves: S.loves, bans: S.bans, month: parse(S.start).getMonth() + 1 });
+const input = () => ({ settings: S.settings, values: S.values, loves: S.loves, bans: S.bans, month: parse(S.start).getMonth() + 1, first: (parse(S.start).getDay() + 6) % 7 });
 
 /** Plans again. Kept meals stay; with `ids`, that exact week is rebuilt if it still can be. */
 function replan(ids) {
@@ -27,7 +27,7 @@ function replan(ids) {
   if (!plan.error) S.ids = plan.ids;
   // The yardstick for the sliders: the same person, planned on nutrition alone.
   const same = JSON.stringify([S.settings, S.loves, S.bans, S.seed, S.start]);
-  if (same !== baseFor) { const b = planWeek({ ...input(), values: { climate: 0, cost: 0, time: 0, season: 0 }, seed: S.seed }); base = b.error ? null : b.stats; baseFor = same; }
+  if (same !== baseFor) { const b = planWeek({ ...input(), values: { climate: 0, cost: 0, time: 0, season: 0, shop: 0 }, seed: S.seed }); base = b.error ? null : b.stats; baseFor = same; }
   save();
 }
 const snap = () => { undoState = JSON.stringify(S); };
@@ -53,7 +53,7 @@ document.addEventListener('toggle', e => { if (e.target.closest?.('.weigh')) wei
 function weekView() {
   if (plan.error) return `<div class="head"><h1>${t.errTitle}</h1><p class="lead">${t.err(t[plan.error])}</p><p><a class="btn" style="display:inline-block;text-decoration:none" href="#you">${t.toYou}</a></p></div>`;
   const st = plan.stats, short = shortList();
-  const effects = { climate: [t.eClimate(num(st.climate, 1)), st.climate, base?.climate], cost: [t.eCost(num(Math.round(st.price / 10) * 10)), st.price, base?.price], time: [t.eTime(clock(st.minutes)), st.minutes, base?.minutes], season: [t.eSeason(num(Math.round(st.offSeason / 10) * 10)), st.offSeason, base?.offSeason] };
+  const effects = { climate: [t.eClimate(num(st.climate, 1)), st.climate, base?.climate], cost: [t.eCost(num(Math.round(st.price / 10) * 10)), st.price, base?.price], time: [t.eTime(clock(st.minutes)), st.minutes, base?.minutes], season: [t.eSeason(num(Math.round(st.offSeason / 10) * 10)), st.offSeason, base?.offSeason], shop: [t.eShop(num(st.buys)), st.buys, base?.buys] };
   const diff = (a, b) => { if (!b) return ''; const p = Math.round((a / b - 1) * 100); return p ? ` (${p > 0 ? '+' : '−'}${Math.abs(p)}%)` : ''; };
   const snacks = plan.meals.filter(m => m.day === 0 && m.type === 's').length;
   return `<div class="week">
@@ -86,7 +86,7 @@ function openMeal(key) {
       ${d.changes.length ? `<p class="note">${d.changes.map(([a, b]) => t.swapped(plain(a), b && plain(b))).join('. ')}.</p>` : ''}</section>
     ${steps.length ? `<section><h2>${t.how}</h2><ol class="steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol></section>` : ''}
     <section><h2>${t.gives}</h2><div>${best.map(([k, x]) => bar(t.n[k], `${num(x * 100)}%`, x, 1)).join('')}</div></section>
-    <section><h2>${t.change}</h2><div class="alts">${alts.map(a => `<button data-swap="${a.dish.id}">${plate(a.dish)}<span><b>${a.dish[lang]}</b><small class="soft">${a.delta < .6 ? t.best : a.delta < 2.5 ? t.ok : t.worse}, ${t.min(a.dish.min)}</small></span></button>`).join('')}</div></section>
+    <section><h2>${t.change}</h2><div class="alts">${alts.map(a => `<button data-swap="${a.dish.id}">${plate(a.dish)}<span><b>${a.dish[lang]}</b><small class="soft">${a.delta < 1.5 ? t.best : a.delta < 5 ? t.ok : t.worse}, ${t.min(a.dish.min)}</small></span></button>`).join('')}</div></section>
   </div></div>`;
   sheet.setAttribute('aria-labelledby', 'mt');
   if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0;
@@ -95,7 +95,7 @@ function openMeal(key) {
 const bar = (label, value, share, line, note = '', low = false) => `<div class="nut"><div>${label}<span>${value}</span></div><div class="track${low ? ' low' : ''}"><i style="width:${Math.min(100, share * 50)}%"></i>${line ? '<u style="left:50%"></u>' : ''}</div>${note ? `<small class="soft">${note}</small>` : ''}</div>`;
 
 /* ---------- Shopping ---------- */
-const HOME = new Set(['salt', 'curry', 'cumin', 'paprika', 'cinnamon', 'oregano', 'canola', 'olive', 'sesameoil', 'soysauce', 'tamari', 'stock', 'mustard', 'honey', 'flour', 'starch', 'tompaste', 'capers']);
+const HOME = STAPLES;
 const ORDER = ['veg', 'bread', 'fridge', 'fish', 'meat', 'frozen', 'dry', 'home'];
 const buys = () => { const by = {}; for (const i of shopping(plan)) (by[HOME.has(i.id) ? 'home' : FOODS[i.id].aisle] ??= []).push(i); return ORDER.filter(a => by[a]).map(a => [a, by[a].sort((x, y) => name(FOODS[x.id]).localeCompare(name(FOODS[y.id]), lang))]); };
 const buyName = id => id === 'lemon' ? (lang === 'sv' ? 'Citron' : 'Lemons') : name(FOODS[id]);
@@ -118,7 +118,7 @@ function shoppingView() {
 }
 
 /* ---------- Nutrition ---------- */
-const UNIT = { protein: ['g', 0], fibre: ['g', 0], pufa: ['g', 0], vitA: ['µg', 0], vitD: ['µg', 1], vitE: ['mg', 0], vitC: ['mg', 0], b1: ['mg', 1], b2: ['mg', 1], b3: ['mg', 0], b6: ['mg', 1], folate: ['µg', 0], b12: ['µg', 1], calcium: ['mg', 0], iron: ['mg', 0], zinc: ['mg', 0], magnesium: ['mg', 0], potassium: ['mg', 0] };
+const UNIT = { protein: ['g', 0], fibre: ['g', 0], pufa: ['g', 0], vitA: ['µg', 0], vitD: ['µg', 1], vitE: ['mg', 0], vitC: ['mg', 0], b1: ['mg', 1], b2: ['mg', 1], b3: ['mg', 0], b6: ['mg', 1], folate: ['µg', 0], b12: ['µg', 1], calcium: ['mg', 0], iron: ['mg', 0], zinc: ['mg', 0], magnesium: ['mg', 0], potassium: ['mg', 0], iodine: ['µg', 0], selenium: ['µg', 0], n3: ['g', 1] };
 function nutritionView() {
   if (plan.error) return weekView();
   const st = plan.stats, ns = [...st.nutrients].sort((a, b) => a.share - b.share), short = shortList(), s = S.settings, animal = s.diet !== 'vegan';
@@ -127,14 +127,14 @@ function nutritionView() {
   return `<h1>${short.length ? t.nutTitleSome(ns.length - short.length, ns.length) : t.nutTitleAll(ns.length)}</h1><p class="lead">${t.nutLead}</p>
   <div class="cols"><section>${ns.map(n => { const [u, d] = UNIT[n.key]; return bar(t.n[n.key], `${num(n.got, d)} / ${num(n.need, d)} ${u}`, n.share, 1, t.mostly(list(sources(plan, n.key, 3).map(x => lc(x.id)))), short.includes(n.key)); }).join('')}</section>
   <div class="stack">
-    ${(short.includes('vitD') || (!animal && !s.suppB12) || short.includes('iron')) ? `<div class="note text">${short.includes('vitD') ? `<p>${t.tipD}</p>` : ''}${!animal && !s.suppB12 ? `<p>${t.tipB12}</p>` : ''}${short.includes('iron') ? `<p>${t.tipIron}</p>` : ''}</div>` : ''}
+    ${(short.some(k => ['iodine', 'selenium', 'vitD'].includes(k)) || (!animal && !s.suppB12) || short.includes('iron')) ? `<div class="note text">${short.includes('vitD') ? `<p>${t.tipD}</p>` : ''}${!animal && !s.suppB12 ? `<p>${t.tipB12}</p>` : ''}${short.includes('iodine') || short.includes('selenium') ? `<p>${t.tipIodine}</p>` : ''}${short.includes('iron') ? `<p>${t.tipIron}</p>` : ''}</div>` : ''}
     <section><h2>${t.pattern}</h2>
       ${row('veg', st.veg, 500, `${num(st.veg)} g ${t.perDay}, ${t.atLeast(500)}`, true)}${row('wholegrain', st.wholegrain, 90, `${num(st.wholegrain)} g ${t.perDay}, ${t.atLeast(90)}`, true)}
       ${plan.ctx.s.nutsOk ? row('nuts', st.nuts, 20, `${num(st.nuts)} g ${t.perDay}, ${t.atLeast(20)}`, true) : ''}${plan.ctx.s.fishOk ? row('fish', st.fish, 300, `${num(st.fish)} g ${t.perWeek}, ${t.atLeast(300)}`, true) : ''}
       ${s.diet === 'everything' ? row('red', st.red, 350, `${num(st.red)} g ${t.perWeek}, ${t.upTo(350)}`, false) : ''}</section>
     <section><h2>${t.limits}</h2>${row('salt', st.sodium, 2300, `${num(st.sodium * 2.5 / 1000, 1)} g, ${t.upTo(num(5.75, 2))}`, false)}${row('satE', st.satE, 10, `${num(st.satE)}% ${t.ofEnergy}, ${t.upTo(10)}`, false)}${row('freeSugarE', st.freeSugarE, 10, `${num(st.freeSugarE)}% ${t.ofEnergy}, ${t.upTo(10)}`, false)}</section>
     <section class="text"><h2>${t.notCounted}</h2><p>${t.notCountedText}</p><p>${t.notCounted2}</p></section>
-    <section class="text"><h2>${t.sources}</h2><p>${t.srcText}</p></section>
+    <section class="text"><h2>${t.sources}</h2><p>${t.srcText(FETCHED)}</p></section>
   </div></div>`;
 }
 
@@ -149,6 +149,7 @@ function youView() {
   <fieldset><legend>${t.age}</legend>${radios('age', AGES, o => o.replace('-', '–'))}</fieldset>
   <fieldset><legend>${t.activity}</legend>${radios('activity', ACTIVITY, o => t.activities[o])}</fieldset>
   <fieldset><legend>${t.appetite}</legend>${radios('appetite', [0.9, 1, 1.1, 1.25], o => t.appetites[o])}<p class="soft">${t.energy(num(Math.round(needs(s).kcal / 50) * 50))}</p></fieldset>
+  <fieldset class="wide"><legend>${t.cook}</legend><div class="chips">${[0, 1, 2, 3, 4, 5, 6].map(d => `<label><input type="checkbox" name="cook" id="cook-${d}" value="${d}" ${s.cook.includes(d) ? 'checked' : ''}><span>${cap(date(new Date(2024, 0, d + 1), { weekday: 'long' }))}</span></label>`).join('')}</div><p class="soft">${t.cookHelp}</p></fieldset>
   <fieldset><legend>${t.people}</legend><div class="step"><button type="button" data-people="-1" aria-label="−1">−</button><output id="people">${s.people}</output><button type="button" data-people="1" aria-label="+1">+</button></div><p class="soft">${t.peopleHelp}</p></fieldset>
   <fieldset><legend>${t.leftover.split(' ')[0]}</legend><label class="switch"><input type="checkbox" name="leftovers" id="leftovers" ${s.leftovers ? 'checked' : ''}>${t.leftovers}</label></fieldset>
   <fieldset class="wide"><legend>${t.diet}</legend>${radios('diet', DIETS, o => t.diets[o])}</fieldset>
@@ -202,6 +203,7 @@ document.addEventListener('change', e => {
   if (x.dataset.got) { S.got = x.checked ? [...S.got, x.dataset.got] : S.got.filter(i => i !== x.dataset.got); save(); const n = buys().filter(([a]) => a !== 'home').flatMap(b => b[1]).filter(i => !S.got.includes(i.id)).length; $('#left').textContent = n ? t.left(n) : t.allDone; return; }
   if (x.id === 'avoid') { if (x.value) s.avoid.push(x.value); }
   else if (x.name === 'allergens') s.allergens = [...document.querySelectorAll('[name=allergens]:checked')].map(i => i.value);
+  else if (x.name === 'cook') s.cook = [...document.querySelectorAll('[name=cook]:checked')].map(i => +i.value);
   else if (x.type === 'checkbox') s[x.name] = x.checked;
   else if (x.type === 'radio') s[x.name] = x.name === 'appetite' ? +x.value : x.value;
   else return;

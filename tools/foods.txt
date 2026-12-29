@@ -1,123 +1,140 @@
-# id | USDA SR28 number (or "manual") | Swedish | English | aisle | group | allergens | colour, form | climate kg CO2e/kg + source | price kr/kg | measure (unit:grams) | extras
+# id | Livsmedelsverket food number (U + number: USDA SR28; manual: see build-foods.mjs) | Swedish | English | aisle | group | allergens | colour, form | climate kg CO2e/kg + source | price kr/kg | measure (unit:grams) | extras
 # Climate source: R = RISE Öppna listan v1.7 (2020). E = estimate from comparable foods.
 # Price: hand-made rough estimates for Sweden, 2026. Edit freely.
-# Extras: s=months in Swedish season, wg=wholegrain share, fs=free sugar share, ff=fatty fish, ed=edible share override, proxy=uses values of a close relative
-oats|08120|Havregryn|Rolled oats|dry|grain|gluten|#e9d3a4 field|0.5E|22|dl:35|wg=1
-oats_gf|08120|Glutenfria havregryn|Gluten-free oats|dry|grain||#e9d3a4 field|0.5E|55|dl:35|wg=1
-buckwheat|20009|Bovete, helt|Buckwheat groats|dry|grain||#c9a36b field|0.6E|45|dl:75|wg=1
-crisp|18216|Knäckebröd av råg|Rye crispbread|bread|grain|gluten|#b98a4e field|0.3R|40|st:12|wg=0.95
-bread|18075|Fullkornsbröd|Wholegrain bread|bread|grain|gluten|#a8743c field|0.5R|45|skiva:40|wg=0.5
-bread_gf|28339|Glutenfritt fullkornsbröd|Gluten-free wholegrain bread|bread|grain|egg|#c79a63 field|0.8E|110|skiva:35|wg=0.3
-pasta|20124|Fullkornspasta|Wholegrain pasta|dry|grain|gluten|#d9a95b field|0.8R|28||wg=1
-pasta_gf|20036|Glutenfri rårispasta|Gluten-free brown rice pasta|dry|grain||#dcb97a field|2.5E|60||wg=1;proxy
-noodles|20133|Risnudlar|Rice noodles|dry|grain||#f3ead6 field|2.5E|60||
-rice|20036|Råris|Brown rice|dry|grain||#dcc79a field|3.1R|40|dl:85|wg=1
-bulgur|20012|Bulgur|Bulgur|dry|grain|gluten|#d8b06a field|0.5R|32|dl:75|wg=1
-barley|20005|Matkorn|Pearl barley|dry|grain|gluten|#e0c78f field|0.5R|30|dl:85|wg=0.5
-quinoa|20035|Quinoa|Quinoa|dry|grain||#e3cf9d field|1.2E|85|dl:75|wg=1
-flour|20481|Vetemjöl|Wheat flour|dry|other|gluten|#f5ecd9 none|0.6E|14|msk:9|
-starch|20027|Majsstärkelse|Cornflour|dry|other|||0.8E|30|msk:8|
-potato|11352|Potatis|Potatoes|veg|potato||#f2cf63 field|0.1R|18|st:110|ed=0.92
-sweetpotato|11507|Sötpotatis|Sweet potato|veg|veg||#ef7b2d field|0.4E|32|st:250|ed=0.88
-carrot|11124|Morot|Carrots|veg|veg||#ff8a2b field|0.2E|16|st:80|s=1,2,3,7,8,9,10,11,12
-beet|11080|Rödbeta|Beetroot|veg|veg||#9c1f5c field|0.2E|25|st:100|s=1,2,7,8,9,10,11,12;ed=0.85
-parsnip|11298|Palsternacka|Parsnip|veg|veg||#f0dfae field|0.2E|35|st:120|s=1,2,3,9,10,11,12
-swede|11435|Kålrot|Swede|veg|veg||#f0bf6a field|0.2E|20||s=1,2,3,9,10,11,12
-celeriac|11141|Rotselleri|Celeriac|veg|veg|celery|#efe6c8 field|0.2E|30||s=1,2,3,9,10,11,12
-onion|11282|Gul lök|Onion|veg|veg||#e8c98a none|0.2E|15|st:100|
-redonion|11282|Rödlök|Red onion|veg|veg||#a24a86 dot|0.2E|25|st:90|
-leek|11246|Purjolök|Leek|veg|veg||#a9cf72 disc|0.3E|40|st:180|s=1,2,8,9,10,11,12;ed=0.75
-garlic|11215|Vitlök|Garlic|veg|other||#f4efe0 none|0.6E|100|klyfta:4|
-cabbage|11109|Vitkål|White cabbage|veg|veg||#cfe3a0 field|0.2E|15||s=1,2,3,7,8,9,10,11,12
-redcabbage|11112|Rödkål|Red cabbage|veg|veg||#7b3f98 field|0.2E|20||s=1,2,3,9,10,11,12
-kale|11233|Grönkål|Kale|veg|veg||#2f7d3b field|0.3E|80||s=1,2,8,9,10,11,12
-broccoli|11090|Broccoli|Broccoli|veg|veg||#3f9a41 field|0.5E|38||s=7,8,9,10;ed=0.8
-cauliflower|11135|Blomkål|Cauliflower|veg|veg||#f3edd6 field|0.4E|35||s=7,8,9,10;ed=0.7
-spinach|11457|Fryst bladspenat|Frozen leaf spinach|frozen|veg||#2d8a43 field|0.5E|40||
-lettuce|11251|Romansallat|Romaine lettuce|veg|veg||#8cc84b field|0.5E|60||s=6,7,8,9
-tomato|11529|Tomat|Tomatoes|veg|veg||#e8402f disc|1.0E|40|st:90|s=6,7,8,9
-crushedtom|11693|Krossade tomater|Crushed tomatoes|dry|veg||#dd4b30 field|0.9E|25|burk:400|
-tompaste|11546|Tomatpuré|Tomato purée|dry|other||#b83222 none|1.5E|50|msk:16|
-pepper|11821|Röd paprika|Red pepper|veg|veg||#e2342d field|1.0E|50|st:130|s=7,8,9
-cucumber|11205|Gurka|Cucumber|veg|veg||#a8d86a disc|0.8E|30||s=5,6,7,8,9
-zucchini|11477|Zucchini|Courgette|veg|veg||#86b84a disc|0.4E|35|st:200|s=7,8,9
-mushroom|11260|Champinjoner|Mushrooms|veg|veg||#cbb59a field|0.8E|75||
-fennel|11957|Fänkål|Fennel|veg|veg||#dcecc0 field|0.4E|50|st:200|s=7,8,9,10
-greenbeans|11052|Frysta gröna bönor|Frozen green beans|frozen|veg||#58a83e field|0.5E|35||ed=1
-peas|11312|Frysta ärter|Frozen peas|frozen|veg||#7cc142 dot|0.5E|28|dl:60|
-corn|11178|Fryst majs|Frozen sweetcorn|frozen|veg||#ffd23f dot|0.6E|32|dl:65|
-edamame|11212|Edamamebönor|Edamame beans|frozen|legume|soy|#8ecf4d dot|0.8E|70|dl:65|
-pickle|11937|Inlagd gurka|Pickled gherkin|dry|veg|mustard|#8fae3c disc|0.7E|45||
-lentils|16069|Gröna linser, torkade|Green lentils, dried|dry|legume||#8a7a3f field|0.5R|45|dl:80|
-redlentils|16144|Röda linser, torkade|Red lentils, dried|dry|legume||#f0813a field|0.5R|40|dl:85|
-yellowpeas|16085|Gula ärter, torkade|Yellow peas, dried|dry|legume||#f1c542 field|0.4E|25|dl:85|proxy
-chickpeas|16359|Kokta kikärter|Cooked chickpeas|dry|legume||#e3bd6f dot|0.5E|32|burk:240|
-blackbeans|16018|Kokta svarta bönor|Cooked black beans|dry|legume||#3a2b3f dot|0.5E|32|burk:240|
-whitebeans|16051|Kokta vita bönor|Cooked white beans|dry|legume||#f3e6c9 dot|0.5E|30|burk:240|
-tofu|16426|Tofu|Tofu|fridge|legume|soy|#f8f1de field|2.0E|75||
-hummus|16158|Hummus|Hummus|fridge|legume|sesame|#e6c88f field|1.0E|90|msk:18|
-soydrink|16222|Sojadryck, berikad|Soy drink, fortified|fridge|dairyalt|soy|#f7efd9 none|0.4E|22|dl:103|
-oatdrink|manual|Havredryck, berikad|Oat drink, fortified|fridge|dairyalt|gluten|#f3e6c8 none|0.4E|22|dl:103|
+# Extras: s=months in Swedish season, ff=fatty fish, ed=edible share where it differs from the source (fillets, shelled nuts)
+oats|702|Havregryn|Rolled oats|dry|grain|gluten|#e9d3a4 field|0.5E|22|dl:35|
+oats_gf|702|Glutenfria havregryn|Gluten-free oats|dry|grain||#e9d3a4 field|0.5E|55|dl:35|
+buckwheat|825|Bovete, helt|Buckwheat groats|dry|grain||#c9a36b field|0.6E|45|dl:75|
+crisp|169|Knäckebröd av råg|Rye crispbread|bread|grain|gluten|#b98a4e field|0.3R|40|st:12|
+bread|3794|Fullkornsbröd|Wholegrain bread|bread|grain|gluten|#a8743c field|0.5R|45|skiva:40|
+bread_gf|227|Glutenfritt fullkornsbröd|Gluten-free wholegrain bread|bread|grain|egg,milk|#c79a63 field|0.8E|110|skiva:35|
+pasta|848|Fullkornspasta|Wholegrain pasta|dry|grain|gluten|#d9a95b field|0.8R|28||
+pasta_gf|2220|Glutenfri rårispasta|Gluten-free brown rice pasta|dry|grain||#dcb97a field|2.5E|60||
+noodles|4447|Risnudlar|Rice noodles|dry|grain||#f3ead6 field|2.5E|60||
+rice|2478|Råris|Brown rice|dry|grain||#dcc79a field|3.1R|40|dl:85|
+bulgur|829|Bulgur|Bulgur|dry|grain|gluten|#d8b06a field|0.5R|32|dl:75|
+barley|705|Matkorn|Pearl barley|dry|grain|gluten|#e0c78f field|0.5R|30|dl:85|
+quinoa|7025|Quinoa|Quinoa|dry|grain||#e3cf9d field|1.2E|85|dl:75|
+flour|1941|Vetemjöl|Wheat flour|dry|other|gluten|#f5ecd9 none|0.6E|14|msk:9|
+starch|1945|Majsstärkelse|Cornflour|dry|other|||0.8E|30|msk:8|
+potato|4457|Potatis|Potatoes|veg|potato||#f2cf63 field|0.1R|18|st:110|ed=0.92
+sweetpotato|3765|Sötpotatis|Sweet potato|veg|veg||#ef7b2d field|0.4E|32|st:250|ed=0.88
+carrot|289|Morot|Carrots|veg|veg||#ff8a2b field|0.2E|16|st:80|s=1,2,3,7,8,9,10,11,12
+beet|294|Rödbeta|Beetroot|veg|veg||#9c1f5c field|0.2E|25|st:100|s=1,2,7,8,9,10,11,12;ed=0.85
+parsnip|290|Palsternacka|Parsnip|veg|veg||#f0dfae field|0.2E|35|st:120|s=1,2,3,9,10,11,12
+swede|288|Kålrot|Swede|veg|veg||#f0bf6a field|0.2E|20||s=1,2,3,9,10,11,12
+celeriac|292|Rotselleri|Celeriac|veg|veg|celery|#efe6c8 field|0.2E|30||s=1,2,3,9,10,11,12
+onion|344|Gul lök|Onion|veg|veg||#e8c98a none|0.2E|15|st:100|
+redonion|4947|Rödlök|Red onion|veg|veg||#a24a86 dot|0.2E|25|st:90|
+leek|354|Purjolök|Leek|veg|veg||#a9cf72 disc|0.3E|40|st:180|s=1,2,8,9,10,11,12;ed=0.75
+garlic|371|Vitlök|Garlic|veg|other||#f4efe0 none|0.6E|100|klyfta:4|
+cabbage|370|Vitkål|White cabbage|veg|veg||#cfe3a0 field|0.2E|15||s=1,2,3,7,8,9,10,11,12
+redcabbage|355|Rödkål|Red cabbage|veg|veg||#7b3f98 field|0.2E|20||s=1,2,3,9,10,11,12
+kale|337|Grönkål|Kale|veg|veg||#2f7d3b field|0.3E|80||s=1,2,8,9,10,11,12
+broccoli|325|Broccoli|Broccoli|veg|veg||#3f9a41 field|0.5E|38||s=7,8,9,10;ed=0.8
+cauliflower|322|Blomkål|Cauliflower|veg|veg||#f3edd6 field|0.4E|35||s=7,8,9,10;ed=0.7
+spinach|361|Fryst bladspenat|Frozen leaf spinach|frozen|veg||#2d8a43 field|0.5E|40||
+lettuce|2559|Romansallat|Romaine lettuce|veg|veg||#8cc84b field|0.5E|60||s=6,7,8,9
+tomato|364|Tomat|Tomatoes|veg|veg||#e8402f disc|1.0E|40|st:90|s=6,7,8,9
+crushedtom|422|Krossade tomater|Crushed tomatoes|dry|veg||#dd4b30 field|0.9E|25|burk:400|
+tompaste|410|Tomatpuré|Tomato purée|dry|other||#b83222 none|1.5E|50|msk:16|
+pepper|351|Röd paprika|Red pepper|veg|veg||#e2342d field|1.0E|50|st:130|s=7,8,9
+cucumber|339|Gurka|Cucumber|veg|veg||#a8d86a disc|0.8E|30||s=5,6,7,8,9
+zucchini|362|Zucchini|Courgette|veg|veg||#86b84a disc|0.4E|35|st:200|s=7,8,9
+mushroom|333|Champinjoner|Mushrooms|veg|veg||#cbb59a field|0.8E|75||
+fennel|336|Fänkål|Fennel|veg|veg||#dcecc0 field|0.4E|50|st:200|s=7,8,9,10
+greenbeans|332|Frysta gröna bönor|Frozen green beans|frozen|veg||#58a83e field|0.5E|35||ed=1
+peas|374|Frysta ärter|Frozen peas|frozen|veg||#7cc142 dot|0.5E|28|dl:60|
+corn|347|Fryst majs|Frozen sweetcorn|frozen|veg||#ffd23f dot|0.6E|32|dl:65|
+edamame|5860|Edamamebönor|Edamame beans|frozen|legume|soy|#8ecf4d dot|0.8E|70|dl:65|
+pickle|491|Inlagd gurka|Pickled gherkin|dry|veg|mustard|#8fae3c disc|0.7E|45||
+lentils|884|Gröna linser, torkade|Green lentils, dried|dry|legume||#8a7a3f field|0.5R|45|dl:80|
+redlentils|884|Röda linser, torkade|Red lentils, dried|dry|legume||#f0813a field|0.5R|40|dl:85|
+yellowpeas|891|Gula ärter, torkade|Yellow peas, dried|dry|legume||#f1c542 field|0.4E|25|dl:85|
+chickpeas|3815|Kokta kikärter|Cooked chickpeas|dry|legume||#e3bd6f dot|0.5E|32|burk:240|
+blackbeans|3817|Kokta svarta bönor|Cooked black beans|dry|legume||#3a2b3f dot|0.5E|32|burk:240|
+whitebeans|3761|Kokta vita bönor|Cooked white beans|dry|legume||#f3e6c9 dot|0.5E|30|burk:240|
+tofu|905|Tofu|Tofu|fridge|legume|soy|#f8f1de field|2.0E|75||
+hummus|3051|Hummus|Hummus|fridge|legume|sesame|#e6c88f field|1.0E|90|msk:18|
+soydrink|6902|Sojadryck, berikad|Soy drink, fortified|fridge|dairyalt|soy|#f7efd9 none|0.4E|22|dl:103|
+oatdrink|700|Havredryck, berikad|Oat drink, fortified|fridge|dairyalt|gluten|#f3e6c8 none|0.4E|22|dl:103|
 peadrink|manual|Ärtdryck, berikad|Pea drink, fortified|fridge|dairyalt||#f6efdc none|0.4E|27|dl:103|
-soyyog|manual|Sojayoghurt, naturell|Plain soy yoghurt|fridge|dairyalt|soy|#fbf6ea field|0.7E|45|dl:103|
-milk|01082|Mellanmjölk|Low-fat milk|fridge|dairy|milk|#ffffff none|0.9R|15|dl:103|
-yoghurt|01117|Naturell yoghurt|Plain yoghurt|fridge|dairy|milk|#fdfcf6 field|1.0E|28|dl:103|
-quark|01256|Kvarg, naturell|Plain quark|fridge|dairy|milk|#fdfcf6 field|1.8E|45|dl:103|proxy
-cottage|01015|Keso|Cottage cheese|fridge|dairy|milk|#fdf9ec field|2.5E|60|dl:100|
-cheese|01022|Hårdost|Hard cheese|fridge|dairy|milk|#f7c948 field|5.3R|110|skiva:12|
-feta|01019|Fetaost|Feta|fridge|dairy|milk|#fbf8ee dot|5.3E|130||
-parmesan|01033|Lagrad hårdost, typ parmesan|Aged hard cheese, parmesan type|fridge|dairy|milk|#f3dc94 dot|5.3E|230||
-cremefraiche|01055|Lätt crème fraiche|Light crème fraiche|fridge|dairy|milk|#fdfaf0 none|2.2R|55|msk:15|proxy
-egg|01123|Ägg|Eggs|fridge|egg|egg|#ffc61a egg|1.1R|50|st:55|ed=0.88
-salmon|15236|Lax, odlad|Salmon, farmed|fish|fish|fish|#ff8f73 field|6.1R|230||ff
-herring|15039|Sill, filé|Herring fillets|fish|fish|fish|#8fa9b8 field|0.8R|110||ff
-mackerel|15046|Makrill, filé|Mackerel fillets|fish|fish|fish|#7596a8 field|0.9E|150||ff
-sardines|15088|Sardiner på burk i olja|Tinned sardines in oil|dry|fish|fish|#8d9da8 field|1.5E|160|burk:85|ff
-pickledherring|15041|Inlagd sill|Pickled herring|fridge|fish|fish|#a9bcc6 field|1.0E|120||ff;fs=0.07
-cod|15065|Sej, filé|Saithe fillets|fish|fish|fish|#f1ede4 field|1.5R|140||proxy
-shrimp|15149|Räkor, skalade|Peeled prawns|frozen|fish|shellfish|#ff9d86 dot|7.0E|220||
-chicken|05096|Kycklinglårfilé|Chicken thigh fillet|meat|poultry||#e8b98a field|2.6R|120||ed=1
-beef|23562|Nötfärs|Minced beef|meat|red||#8a4a36 field|28R|140||
-pork|10024|Fläskytterfilé|Pork loin|meat|red||#e3a694 field|4.1R|120||ed=1
-canola|04582|Rapsolja|Rapeseed oil|dry|oil||#f4c430 none|2.0E|45|msk:13|
-olive|04053|Olivolja|Olive oil|dry|oil||#b7b23a none|3.5E|120|msk:13|
-sesameoil|04058|Sesamolja|Sesame oil|dry|oil|sesame|#b98b3d none|4.0E|250|tsk:4.5|
-almonds|12061|Mandlar|Almonds|dry|nut|nuts|#b9773f dot|2.5E|170||ed=1
-walnuts|12155|Valnötter|Walnuts|dry|nut|nuts|#a87a4a dot|1.5E|200||ed=1
-hazelnuts|12120|Hasselnötter|Hazelnuts|dry|nut|nuts|#94602f dot|1.5E|220||ed=1
-peanutbutter|16398|Osaltat jordnötssmör|Unsalted peanut butter|dry|nut|peanut|#c58a45 field|1.8E|90|msk:16|
-sunflower|12036|Solrosfrön|Sunflower seeds|dry|seed||#a79f86 dot|1.0E|50|msk:9|ed=1
-pumpkinseed|12014|Pumpafrön|Pumpkin seeds|dry|seed||#6f8f3a dot|1.2E|110|msk:9|ed=1
-flax|12220|Krossade linfrön|Crushed flaxseed|dry|seed||#7b4a28 dot|1.0E|50|msk:8|
-chia|12006|Chiafrön|Chia seeds|dry|seed||#4b4652 dot|1.5E|140|msk:11|
-tahini|12166|Tahini|Tahini|dry|seed|sesame|#d9b978 none|1.8E|130|msk:15|
-apple|09003|Äpple|Apple|veg|fruit||#d8362f field|0.2R|30|st:140|s=1,2,8,9,10,11,12
-pear|09252|Päron|Pear|veg|fruit||#c9cf4e field|0.4E|32|st:150|s=8,9,10,11
-banana|09040|Banan|Banana|veg|fruit||#ffe066 disc|0.7R|28|st:110|
-orange|09200|Apelsin|Orange|veg|fruit||#ff9d1e field|0.5R|28|st:150|
-kiwi|09148|Kiwi|Kiwi|veg|fruit||#7fb23a disc|0.7E|50|st:70|
-blueberries|09053|Frysta blåbär|Frozen bilberries|frozen|fruit||#3f4aa0 dot|0.5E|75|dl:55|
-raspberries|09518|Frysta hallon|Frozen raspberries|frozen|fruit||#d6336c dot|0.9E|85|dl:55|
-strawberries|09318|Frysta jordgubbar|Frozen strawberries|frozen|fruit||#e5383b dot|0.6E|65|dl:60|
-lingon|09078|Frysta lingon|Frozen lingonberries|frozen|fruit||#c1121f dot|0.4E|70|dl:55|proxy
-avocado|09037|Avokado|Avocado|veg|fruit||#a7c957 field|1.5E|80|st:140|
-raisins|09298|Russin|Raisins|dry|other||#5b2f45 dot|1.0E|70|msk:10|
-apricots|09032|Torkade aprikoser|Dried apricots|dry|other|sulphites|#f08a24 disc|1.2E|120|st:8|
-lemon|09152|Citronsaft|Lemon juice|veg|other||#fff176 none|0.5E|60|msk:15|ed=1
-ginger|11216|Färsk ingefära|Fresh ginger|veg|other||#e6cf8e none|1.0E|80|msk:8|
-dill|02045|Dill|Dill|veg|other||#5f9e45 speck|0.6E|250||ed=1
-parsley|11297|Persilja|Parsley|veg|other||#4c9a3f speck|0.6E|250||ed=1
-coconutmilk|12118|Kokosmjölk|Coconut milk|dry|other||#fbf8f0 none|1.8E|45|dl:100|
-soysauce|16123|Sojasås|Soy sauce|dry|other|soy,gluten|#3b2314 none|1.0E|70|msk:17|
-tamari|16124|Tamari, glutenfri sojasås|Tamari, gluten-free soy sauce|dry|other|soy|#3b2314 none|1.0E|140|msk:17|
-stock|06080|Grönsaksbuljong, tärning|Vegetable stock cube|dry|other|celery|#d9a441 none|2.0E|200|tärning:10|proxy
-mustard|02046|Senap|Mustard|dry|other|mustard|#d8a319 none|1.0E|50|msk:15|
-capers|02054|Kapris|Capers|dry|other||#6d7f35 speck|1.0E|200|msk:9|
-honey|19296|Honung|Honey|dry|other||#eaa221 none|1.0E|120|msk:21|fs=0.82
-chocolate|19904|Mörk choklad, 70 %|Dark chocolate, 70%|dry|other|soy,milk|#4a2c20 field|4.0E|250||fs=0.29
-salt|02047|Salt med jod|Iodised salt|dry|other|||0.2E|10|tsk:5|
-curry|02015|Curry|Curry powder|dry|other|mustard,celery|#e0a01b none|3.0E|600|tsk:2|
-cumin|02014|Spiskummin|Cumin|dry|other||#8a6a35 none|3.0E|600|tsk:2|
-paprika|02028|Paprikapulver|Paprika powder|dry|other||#c0392b none|3.0E|500|tsk:2|
-cinnamon|02010|Kanel|Cinnamon|dry|other||#a5612e none|3.0E|500|tsk:2.5|
-oregano|02027|Torkad oregano|Dried oregano|dry|other||#6c7d3b speck|3.0E|600|tsk:1|
+soyyog|7145|Sojayoghurt, naturell|Plain soy yoghurt|fridge|dairyalt|soy|#fbf6ea field|0.7E|45|dl:103|
+milk|150|Mellanmjölk|Low-fat milk|fridge|dairy|milk|#ffffff none|0.9R|15|dl:103|
+yoghurt|124|Naturell yoghurt|Plain yoghurt|fridge|dairy|milk|#fdfcf6 field|1.0E|28|dl:103|
+quark|3243|Kvarg, naturell|Plain quark|fridge|dairy|milk|#fdfcf6 field|1.8E|45|dl:103|
+cottage|70|Keso|Cottage cheese|fridge|dairy|milk|#fdf9ec field|2.5E|60|dl:100|
+cheese|96|Hårdost|Hard cheese|fridge|dairy|milk|#f7c948 field|5.3R|110|skiva:12|
+feta|94|Fetaost|Feta|fridge|dairy|milk|#fbf8ee dot|5.3E|130||
+parmesan|103|Lagrad hårdost, typ parmesan|Aged hard cheese, parmesan type|fridge|dairy|milk|#f3dc94 dot|5.3E|230||
+cremefraiche|7139|Lätt crème fraiche|Light crème fraiche|fridge|dairy|milk|#fdfaf0 none|2.2R|55|msk:15|
+egg|1225|Ägg|Eggs|fridge|egg|egg|#ffc61a egg|1.1R|50|st:55|ed=0.88
+salmon|1255|Lax, odlad|Salmon, farmed|fish|fish|fish|#ff8f73 field|6.1R|230||ff;ed=1
+herring|1241|Sill, filé|Herring fillets|fish|fish|fish|#8fa9b8 field|0.8R|110||ff;ed=1
+mackerel|1260|Makrill, filé|Mackerel fillets|fish|fish|fish|#7596a8 field|0.9E|150||ff;ed=1
+sardines|1271|Sardiner på burk i olja|Tinned sardines in oil|dry|fish|fish|#8d9da8 field|1.5E|160|burk:85|ff;ed=1
+pickledherring|4608|Inlagd sill|Pickled herring|fridge|fish|fish|#a9bcc6 field|1.0E|120||ff
+cod|1202|Sej, filé|Saithe fillets|fish|fish|fish|#f1ede4 field|1.5R|140||ed=1
+shrimp|1395|Räkor, skalade|Peeled prawns|frozen|fish|shellfish|#ff9d86 dot|7.0E|220||ed=1
+chicken|1174|Kycklinglårfilé|Chicken thigh fillet|meat|poultry||#e8b98a field|2.6R|120||ed=1
+beef|951|Nötfärs|Minced beef|meat|red||#8a4a36 field|28R|140||
+pork|982|Fläskytterfilé|Pork loin|meat|red||#e3a694 field|4.1R|120||ed=1
+canola|2189|Rapsolja|Rapeseed oil|dry|oil||#f4c430 none|2.0E|45|msk:13|
+olive|35|Olivolja|Olive oil|dry|oil||#b7b23a none|3.5E|120|msk:13|
+sesameoil|38|Sesamolja|Sesame oil|dry|oil|sesame|#b98b3d none|4.0E|250|tsk:4.5|
+almonds|1575|Mandlar|Almonds|dry|nut|nuts|#b9773f dot|2.5E|170||ed=1
+walnuts|1576|Valnötter|Walnuts|dry|nut|nuts|#a87a4a dot|1.5E|200||ed=1
+hazelnuts|1558|Hasselnötter|Hazelnuts|dry|nut|nuts|#94602f dot|1.5E|220||ed=1
+peanutbutter|1559|Jordnötssmör|Peanut butter|dry|nut|peanut|#c58a45 field|1.8E|90|msk:16|
+sunflower|1574|Solrosfrön|Sunflower seeds|dry|seed||#a79f86 dot|1.0E|50|msk:9|ed=1
+pumpkinseed|1571|Pumpafrön|Pumpkin seeds|dry|seed||#6f8f3a dot|1.2E|110|msk:9|ed=1
+flax|1567|Krossade linfrön|Crushed flaxseed|dry|seed||#7b4a28 dot|1.0E|50|msk:8|
+chia|6157|Chiafrön|Chia seeds|dry|seed||#4b4652 dot|1.5E|140|msk:11|
+tahini|3602|Tahini|Tahini|dry|seed|sesame|#d9b978 none|1.8E|130|msk:15|
+apple|588|Äpple|Apple|veg|fruit||#d8362f field|0.2R|30|st:140|s=1,2,8,9,10,11,12
+pear|583|Päron|Pear|veg|fruit||#c9cf4e field|0.4E|32|st:150|s=8,9,10,11
+banana|553|Banan|Banana|veg|fruit||#ffe066 disc|0.7R|28|st:110|
+orange|551|Apelsin|Orange|veg|fruit||#ff9d1e field|0.5R|28|st:150|
+kiwi|565|Kiwi|Kiwi|veg|fruit||#7fb23a disc|0.7E|50|st:70|
+blueberries|556|Frysta blåbär|Frozen bilberries|frozen|fruit||#3f4aa0 dot|0.5E|75|dl:55|
+raspberries|590|Frysta hallon|Frozen raspberries|frozen|fruit||#d6336c dot|0.9E|85|dl:55|
+strawberries|593|Frysta jordgubbar|Frozen strawberries|frozen|fruit||#e5383b dot|0.6E|65|dl:60|
+lingon|573|Frysta lingon|Frozen lingonberries|frozen|fruit||#c1121f dot|0.4E|70|dl:55|
+avocado|320|Avokado|Avocado|veg|fruit||#a7c957 field|1.5E|80|st:140|
+raisins|610|Russin|Raisins|dry|other||#5b2f45 dot|1.0E|70|msk:10|
+apricots|599|Torkade aprikoser|Dried apricots|dry|other|sulphites|#f08a24 disc|1.2E|120|st:8|
+lemon|645|Citronsaft|Lemon juice|veg|other||#fff176 none|0.5E|60|msk:15|ed=1
+ginger|2269|Färsk ingefära|Fresh ginger|veg|other||#e6cf8e none|1.0E|80|msk:8|
+dill|377|Dill|Dill|veg|other||#5f9e45 speck|0.6E|250||ed=1
+parsley|352|Persilja|Parsley|veg|other||#4c9a3f speck|0.6E|250||ed=1
+coconutmilk|1566|Lätt kokosmjölk|Light coconut milk|dry|other||#fbf8f0 none|1.8E|45|dl:100|
+soysauce|909|Sojasås|Soy sauce|dry|other|soy,gluten|#3b2314 none|1.0E|70|msk:17|
+tamari|U16124|Tamari, glutenfri sojasås|Tamari, gluten-free soy sauce|dry|other|soy|#3b2314 none|1.0E|140|msk:17|
+stock|535|Grönsaksbuljong, tärning|Vegetable stock cube|dry|other|celery|#d9a441 none|2.0E|200|tärning:10|
+mustard|1972|Senap|Mustard|dry|other|mustard|#d8a319 none|1.0E|50|msk:15|
+capers|U02054|Kapris|Capers|dry|other||#6d7f35 speck|1.0E|200|msk:9|
+honey|1896|Honung|Honey|dry|other||#eaa221 none|1.0E|120|msk:21|
+chocolate|6907|Mörk choklad, 70 %|Dark chocolate, 70%|dry|other|soy,milk|#4a2c20 field|4.0E|250||
+salt|1975|Salt med jod|Iodised salt|dry|other|||0.2E|10|tsk:5|
+curry|U02015|Curry|Curry powder|dry|other|mustard,celery|#e0a01b none|3.0E|600|tsk:2|
+cumin|7199|Spiskummin|Cumin|dry|other||#8a6a35 none|3.0E|600|tsk:2|
+paprika|U02028|Paprikapulver|Paprika powder|dry|other||#c0392b none|3.0E|500|tsk:2|
+cinnamon|2306|Kanel|Cinnamon|dry|other||#a5612e none|3.0E|500|tsk:2.5|
+oregano|U02027|Torkad oregano|Dried oregano|dry|other||#6c7d3b speck|3.0E|600|tsk:1|
+roll|6759|Fröfralla av fullkorn|Seeded wholegrain roll|bread|grain|gluten,sesame|#a8743c field|0.5R|80|st:75|
+tortilla|5974|Mjuk vetetortilla|Soft wheat tortilla|bread|grain|gluten|#f0dfba field|0.6E|60|st:62|
+tortilla_gf|6878|Glutenfri tortilla|Gluten-free tortilla|bread|grain||#f3e6c4 field|0.8E|130|st:60|
+couscous|831|Couscous|Couscous|dry|grain|gluten|#ecd59a field|0.6E|35|dl:85|
+smokedsalmon|1288|Varmrökt lax|Hot-smoked salmon|fridge|fish|fish|#f58d6c field|6.5E|300||ff;ed=1
+smokedmackerel|1289|Varmrökt makrill|Hot-smoked mackerel|fridge|fish|fish|#8799a3 field|1.2E|220||ff;ed=1
+mackereltom|1296|Makrill i tomatsås|Mackerel in tomato sauce|dry|fish|fish|#d4553a field|1.2E|110|burk:125|ff
+tuna|1278|Tonfisk i vatten, avrunnen|Tinned tuna in water, drained|dry|fish|fish|#e5c3ad field|3.5E|150|burk:130|
+cookedchicken|3594|Färdiglagad kycklingfilé|Ready-cooked chicken breast|fridge|poultry||#f0cfa6 field|3.0E|190||
+falafel|6284|Färdig falafel|Ready-made falafel|frozen|legume|gluten|#a97a35 disc|1.2E|90|st:17|
+mozzarella|2255|Mozzarella|Mozzarella|fridge|dairy|milk|#fffaf0 disc|5.3E|110||
+tinnedlentils|3824|Kokta gröna linser|Cooked green lentils|dry|legume||#8a7a3f field|0.5E|35|burk:240|
+rocket|2561|Ruccola|Rocket|veg|veg||#5fa032 field|0.6E|180||s=5,6,7,8,9
+cashews|1557|Osaltade cashewnötter|Unsalted cashews|dry|nut|nuts|#ecd7a6 dot|1.8E|200||ed=1
+olives|402|Svarta oliver|Black olives|dry|veg|sulphites|#33262f dot|1.0E|110||
+pesto|2004|Pesto|Pesto|dry|other|milk,nuts|#6a9a3a none|2.5E|150|msk:15|
+crisp_gf|168|Glutenfritt knäckebröd|Gluten-free crispbread|bread|grain||#e3cfa0 field|0.8E|130|st:10|

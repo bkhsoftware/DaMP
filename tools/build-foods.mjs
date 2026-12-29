@@ -1,40 +1,37 @@
-// Builds data/foods.js from tools/foods.txt and the USDA SR28 table.
-//   npm pack fda-nutrient-database && tar xzf fda-nutrient-database-*.tgz
-//   node tools/build-foods.mjs package/data/ABBREV.txt
+// Builds data/foods.js from tools/foods.txt and the nutrient values beside it:
+//   livsmedelsverket.json  Swedish Food Agency, fetched by fetch-foods.mjs
+//   usda.json              USDA SR28, for five seasonings the Swedish database lacks
 import { readFileSync, writeFileSync } from 'node:fs';
-const here = new URL('.', import.meta.url);
-const sr = new Map(readFileSync(process.argv[2], 'latin1').split(/\r?\n/).filter(Boolean).map(l => { const r = l.split('^'); return [r[0].replaceAll('~', ''), r]; }));
-export const NUTRIENTS = ['kcal','protein','fat','sat','pufa','carb','fibre','sugar','sodium','calcium','iron','magnesium','potassium','zinc','vitA','vitD','vitE','vitC','b1','b2','b3','b6','folate','b12'];
-const COL = [3, 4, 5, 44, 46, 7, 8, 9, 15, 10, 11, 12, 14, 16, 33, 41, 40, 20, 21, 22, 23, 25, 29, 31];
-// Typical label values for Swedish fortified plant products, per 100 g.
-const MANUAL = {
-  oatdrink: { kcal: 46, protein: 1, fat: 1.5, sat: .2, pufa: .5, carb: 6.7, fibre: .8, sugar: 4, sodium: 40, calcium: 120, vitD: 1.1, b2: .21, b12: .38 },
-  peadrink: { kcal: 40, protein: 2, fat: 2.3, sat: .3, pufa: .7, carb: 2.5, sugar: 2.2, sodium: 50, calcium: 120, vitD: 1, b2: .21, b12: .38 },
-  soyyog: { kcal: 50, protein: 4, fat: 2.3, sat: .4, pufa: 1.4, carb: 2.4, fibre: 1, sugar: 2, sodium: 100, calcium: 120, vitD: .75, b2: .21, b12: .38 },
-};
+const here = new URL('.', import.meta.url), json = f => JSON.parse(readFileSync(new URL(f, here), 'utf8'));
+const slv = json('livsmedelsverket.json'), usda = json('usda.json');
+const CODE = { kcal: 'ENERC_kcal', protein: 'PROT', fat: 'FAT', sat: 'FASAT', pufa: 'FAPU', carb: 'CHO', fibre: 'FIBT', sodium: 'NA', calcium: 'CA', iron: 'FE', magnesium: 'MG', potassium: 'K', zinc: 'ZN', selenium: 'SE', iodine: 'ID', vitA: 'VITA', vitD: 'VITD', vitE: 'VITE', vitC: 'VITC', b1: 'THIACLHCL', b2: 'RIBF', b3: 'NIAEQ', b6: 'VITB6', folate: 'FOL', b12: 'VITB12', freeSugar: 'SUGFR', wholegrain: 'WHOLET' };
+const OMEGA3 = ['F18:3', 'F20:5', 'F22:5', 'F22:6'];
+const NUTRIENTS = [...Object.keys(CODE), 'n3'];
+// Typical label values, per 100 g, for a product in neither source.
+const MANUAL = { peadrink: { kcal: 40, protein: 2, fat: 2.3, sat: .3, pufa: .7, carb: 2.5, sodium: 50, calcium: 120, vitD: 1, b2: .21, b12: .38 } };
 const out = {};
 for (const line of readFileSync(new URL('foods.txt', here), 'utf8').split('\n')) {
   if (!line.trim() || line.startsWith('#')) continue;
-  const [id, ndb, sv, en, aisle, group, allergens, look, climate, price, measure, extra = ''] = line.split('|').map(s => s.trim());
-  let n;
-  if (ndb === 'manual') n = NUTRIENTS.map(k => MANUAL[id][k] ?? 0);
-  else { const r = sr.get(ndb); if (!r) throw Error(`${id}: no SR28 row ${ndb}`); n = COL.map(i => +r[i] || 0); }
-  // Niacin equivalents: preformed niacin plus 1/60 of tryptophan, taken as 1.1% of protein.
-  n[20] = +(n[20] + n[1] * 11 / 60).toFixed(2);
+  const [id, ref, sv, en, aisle, group, allergens, look, climate, price, measure, extra = ''] = line.split('|').map(s => s.trim());
   const x = Object.fromEntries(extra.split(';').filter(Boolean).map(s => { const [k, v] = s.split('='); return [k, v ?? true]; }));
-  const refuse = ndb === 'manual' ? 0 : (+sr.get(ndb)[52] || 0) / 100;
+  if (Object.keys(x).some(k => !['s', 'ff', 'ed'].includes(k))) throw Error(`${id}: unknown extra ${extra}`);
+  let v, waste = 0;
+  if (ref === 'manual') v = MANUAL[id];
+  else if (ref.startsWith('U')) v = usda[ref.slice(1)];
+  else {
+    const r = slv.foods[ref]?.values; if (!r) throw Error(`${id}: ${ref} is missing, run fetch-foods.mjs`);
+    v = Object.fromEntries(Object.entries(CODE).map(([k, c]) => { if (r[c] == null) throw Error(`${id}: no ${c}`); return [k, r[c]]; }));
+    v.n3 = OMEGA3.reduce((a, c) => a + (r[c] ?? 0), 0); waste = r.WASTE;
+    if (group !== 'grain') v.wholegrain = 0;
+  }
   const [color = '#ccc', form = 'none'] = look.split(' ').filter(Boolean);
-  const f = { sv, en, aisle, group, allergens: allergens ? allergens.split(',') : [], color, form, climate: parseFloat(climate), climateSource: climate.endsWith('R') ? 'RISE' : 'estimate', price: +price, n };
-  if (measure) { const [u, g] = measure.split(':'); f.unit = [u, +g]; }
-  f.edible = x.ed ? +x.ed : +(1 - refuse).toFixed(2);
-  if (x.wg) f.wholegrain = +x.wg;
-  if (x.fs) f.freeSugar = +x.fs;
+  const f = { sv, en, aisle, group, allergens: allergens ? allergens.split(',') : [], color, form, climate: parseFloat(climate), climateSource: climate.endsWith('R') ? 'RISE' : 'estimate', price: +price, ref, n: NUTRIENTS.map(k => +(v[k] ?? 0).toFixed(3)) };
+  if (measure) { const [u, g] = measure.split(':'); if (!(+g > 0)) throw Error(`${id}: can't read the measure ${measure}`); f.unit = [u, +g]; }
+  f.edible = x.ed ? +x.ed : +(1 - waste / 100).toFixed(2);
   if (x.ff) f.fatty = true;
-  if (x.proxy) f.proxy = true;
   if (x.s) f.season = x.s.split(',').map(Number);
-  if (sr.get(ndb)) f.usda = ndb;
+  if (out[id]) throw Error(`${id} is listed twice`);
   out[id] = f;
 }
-const rows = Object.entries(out).map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`).join('\n');
-writeFileSync(new URL('../data/foods.js', here), `// Generated by tools/build-foods.mjs. Edit tools/foods.txt, then rebuild.\n// Nutrients per 100 g edible, raw or as sold: ${NUTRIENTS.join(', ')}\nexport const NUTRIENTS = ${JSON.stringify(NUTRIENTS)};\nexport const FOODS = {\n${rows}\n};\n`);
+writeFileSync(new URL('../data/foods.js', here), `// Generated by tools/build-foods.mjs. Edit tools/foods.txt, then rebuild.\n// Nutrients per 100 g edible. Source: ${slv.source}, fetched ${slv.fetched}.\nexport const FETCHED = ${JSON.stringify(slv.fetched)};\nexport const NUTRIENTS = ${JSON.stringify(NUTRIENTS)};\nexport const FOODS = {\n${Object.entries(out).map(([k, v]) => `  ${k}: ${JSON.stringify(v)},`).join('\n')}\n};\n`);
 console.log(Object.keys(out).length, 'foods');
